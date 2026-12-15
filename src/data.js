@@ -1,5 +1,5 @@
 /* ---------- exercise library (Urdu) ---------- */
-const CATS=[['all','سب'],['arms','بازو'],['shoulders','کندھے'],['chest','سینہ'],['back','کمر'],['legs','ٹانگیں'],['core','پیٹ / کور'],['cardio','کارڈیو']];
+const CATS=['all','arms','shoulders','chest','back','legs','core','cardio'];
 const EXD=[
 {id:'curl',cat:['arms'],ur:'ڈمبل بائسپس کرل',en:'Dumbbell biceps curl',mus:'بائسپس، یعنی بازو کا اگلا حصہ',sets:'3 سیٹ × 10–12 ریپس',
  steps:['سیدھے کھڑے ہوں، ڈمبل ہاتھوں میں، ہتھیلیاں سامنے کی طرف۔','کہنیاں پسلیوں کے ساتھ لگا کر رکھیں اور ڈمبل کندھوں کی طرف اٹھائیں۔','اوپر ایک سیکنڈ رکیں، پھر 2–3 سیکنڈ میں آہستہ نیچے لائیں۔'],
@@ -69,9 +69,20 @@ const EXI=Object.fromEntries(EXD.map((d,i)=>[d.id,i]));
 
 /* ---------- smart planner ---------- */
 const SPLITS={
- A:{ur:'اوپری جسم',items:[{id:'pushup',u:'bw',lo:8,hi:15,s:3,inc:2},{id:'press',u:'kg',lo:8,hi:12,s:3,inc:2,k0:5},{id:'row',u:'kg',lo:10,hi:12,s:3,inc:2,k0:6},{id:'curl',u:'kg',lo:10,hi:12,s:3,inc:1,k0:5},{id:'triceps',u:'kg',lo:10,hi:12,s:3,inc:1,k0:6},{id:'lateral',u:'kg',lo:12,hi:15,s:2,inc:1,k0:3}]},
- B:{ur:'ٹانگیں اور پیٹ',items:[{id:'squat',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'lunge',u:'bw',lo:8,hi:12,s:3,inc:1},{id:'rdl',u:'kg',lo:10,hi:12,s:3,inc:2,k0:8},{id:'bridge',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'calf',u:'bw',lo:15,hi:25,s:2,inc:3},{id:'plank',u:'s',lo:20,hi:60,s:3,inc:5}]},
- C:{ur:'کارڈیو اور کور',items:[{id:'ell',u:'min',lo:20,hi:40,s:1,inc:3},{id:'climber',u:'s',lo:20,hi:45,s:3,inc:5},{id:'crunch',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'jacks',u:'s',lo:30,hi:60,s:3,inc:5}]}
+ A:{items:[{id:'pushup',u:'bw',lo:8,hi:15,s:3,inc:2},{id:'press',u:'kg',lo:8,hi:12,s:3,inc:2,k0:5},{id:'row',u:'kg',lo:10,hi:12,s:3,inc:2,k0:6},{id:'curl',u:'kg',lo:10,hi:12,s:3,inc:1,k0:5},{id:'triceps',u:'kg',lo:10,hi:12,s:3,inc:1,k0:6},{id:'lateral',u:'kg',lo:12,hi:15,s:2,inc:1,k0:3}]},
+ B:{items:[{id:'squat',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'lunge',u:'bw',lo:8,hi:12,s:3,inc:1},{id:'rdl',u:'kg',lo:10,hi:12,s:3,inc:2,k0:8},{id:'bridge',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'calf',u:'bw',lo:15,hi:25,s:2,inc:3},{id:'plank',u:'s',lo:20,hi:60,s:3,inc:5}]},
+ C:{items:[{id:'ell',u:'min',lo:20,hi:40,s:1,inc:3},{id:'climber',u:'s',lo:20,hi:45,s:3,inc:5},{id:'crunch',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'jacks',u:'s',lo:30,hi:60,s:3,inc:5}]}
 };
 const MET={walk:4.3,run:8.3,bike:6.8,ell:5.0};
-const CT={walk:'تیز واک',run:'دوڑ',bike:'سائیکل',ell:'کراس ٹرینر'};
+
+
+/* ---------- foods: [kcal, protein g] per portion ---------- */
+const FOOD={egg:[78,6.3],chapati:[120,3.5],rice:[205,4.3],chicken:[165,31],curry:[300,25],dal:[230,18],chana:[270,15],sabzi:[150,4],fish:[150,24],yogurt:[150,8.5],milk:[150,8],oats:[150,5],bread:[80,4],pb:[95,4],banana:[105,1.3],apple:[95,.5],almonds:[70,2.5],salad:[50,2],tea:[40,1.5]};
+/* meal share of the day and two template options per meal */
+const MEALS={b:{sh:.25,opt:[[['egg',2],['chapati',1],['tea',1]],[['oats',1],['milk',1],['banana',1]]]},
+ l:{sh:.35,opt:[[['rice',1],['curry',1],['salad',1]],[['chapati',2],['dal',1],['yogurt',1],['salad',1]]]},
+ s:{sh:.10,opt:[[['apple',1],['almonds',1]],[['egg',2]]]},
+ n:{sh:.30,opt:[[['chicken',1.5],['sabzi',1],['chapati',1]],[['fish',1.5],['salad',1],['rice',.5]]]}};
+/* VO2max cut-offs (ml/kg/min) for fair, good, excellent, superior by age band; approximate, after ACSM / Cooper Institute norms */
+const VO2T={m:[[29,[33,37,42,46]],[39,[31,35,40,44]],[49,[29,33,37,42]],[59,[26,30,34,39]],[200,[23,27,31,36]]],
+ f:[[29,[28,32,37,41]],[39,[26,30,34,39]],[49,[24,28,32,36]],[59,[22,26,30,34]],[200,[20,23,27,31]]]};

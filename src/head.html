@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SehatFit 3D</title>
-<meta name="claude:search" content="SehatFit 3D is an Urdu-first fitness web app with a dashboard, health calculators and a library of exercises shown as animated 3D figures. People work out BMI, calorie and protein needs, body fat and heart rate zones, follow a smart workout planner, and log weight, cardio and strength sessions with charts. It looks like a dark navy sports app with orange highlights, similar to a gym tracker or fitness calculator.">
-<meta name="description" content="SehatFit 3D: BMI، کیلوری، باڈی فیٹ کیلکولیٹر، 3D ورزش گائیڈ، اسمارٹ ورک آؤٹ پلانر اور فٹنس ریکارڈ — اردو میں۔">
+<meta name="claude:search" content="SehatFit 3D is a multilingual fitness web app (Urdu, English, Arabic, French, Turkish, Russian) with a dashboard, health calculators and a library of exercises shown as animated 3D figures. People work out BMI, calorie and protein needs, body fat and heart rate zones, follow a smart workout planner, and log weight, cardio and strength sessions with charts. It looks like a dark navy sports app with orange highlights, similar to a gym tracker or fitness calculator.">
+<meta name="description" content="SehatFit 3D: BMI, calorie, body fat and VO2max calculators, 3D exercise guide, diet plan, smart workout planner and fitness log in Urdu, English, Arabic, French, Turkish and Russian.">
 <meta name="theme-color" content="#0d1b2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%23ff6b1a%22/%3E%3Cpath d=%22M7 17h4l2-6 4 12 3-8 2 2h3%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#08111b);--ink:light-dark(#0d1b2a,#e9eff6);--mut:light-dark(#55626f,#9fb1c4);--card:light-dark(#f5f2ec,#111f2e);--card2:light-dark(#ece7de,#182a3d);--line:light-dark(#e2ddd4,#22364d);--hero:#0d1b2a;--acc:#ff6b1a;--acc2:light-dark(#d9530b,#ff8a45);--sky:#3aa6e6;--ok:#1fa968;--warn:#e8a317;--bad:#e2463c;--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -149,8 +151,8 @@ li{margin-bottom:2px}
 .refs li{margin-bottom:4px}
 footer{max-width:1240px;margin:auto;padding:10px 16px 20px}
 .disc{background:color-mix(in srgb,var(--warn) 16%,var(--card));border-radius:14px;padding:8px 14px;font-size:14px}
-nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--hero);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0003}
-nav.tabs button{border:0;background:transparent;color:#9fb1c4;display:grid;justify-items:center;gap:0;font-size:12px;line-height:1.7;padding:4px 0;min-height:56px;border-radius:12px}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--hero);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0003}
+nav.tabs button{border:0;background:transparent;color:#9fb1c4;display:grid;justify-items:center;gap:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.7;padding:4px 0;min-height:56px;border-radius:12px}
 nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current=page]{color:#fff;background:#ffffff12}
 nav.tabs button[aria-current=page] svg{stroke:var(--acc)}
@@ -158,5 +160,79 @@ nav.tabs button[aria-current=page] svg{stroke:var(--acc)}
 .toast.on{opacity:1}
 @media(max-width:600px){.big{font-size:34px}.wrap{padding:12px}.card{padding:12px 14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- languages ---- */
+html.lang-ar body{font-family:'Noto Naskh Arabic',Outfit,serif;line-height:1.85}
+html.lang-en body,html.lang-fr body,html.lang-tr body,html.lang-ru body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.55}
+html:is(.lang-en,.lang-fr,.lang-tr,.lang-ru,.lang-ar) :is(h1,h2,h3){line-height:1.3}
+html:is(.lang-en,.lang-fr,.lang-tr,.lang-ru) h3{margin-top:10px}
+html:is(.lang-en,.lang-fr,.lang-tr,.lang-ru) .chip{line-height:1.8}
+html:is(.lang-en,.lang-fr,.lang-tr,.lang-ru) nav.tabs button{line-height:1.5;gap:2px}
+/* ---- header controls ---- */
+.top .tag{font-size:13px;color:#9fb1c4;margin-inline-start:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsel{display:flex;align-items:center;gap:4px;color:#fff;flex:none}
+.lsel svg{width:20px;height:20px;stroke:#9fb1c4;fill:none;stroke-width:1.8}
+.lsel select{min-height:36px;padding:2px 8px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:14px;width:auto}
+.lsel select option{color:#0d1b2a;background:#fff}
+.icb{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid #ffffff33;background:#ffffff14;color:#fff;display:grid;place-items:center;font:700 14px Outfit;padding:0}
+.icb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+#acct{background:var(--acc);border-color:var(--acc)}
+#acct.anon{background:#ffffff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4 4-6 8-6s7 2 8 6'/%3E%3C/svg%3E") center/20px no-repeat;border-color:#ffffff33}
+@media(max-width:560px){.top .tag{display:none}.top{gap:6px;padding:8px 10px}.lsel svg{display:none}.lsel{margin-inline-start:auto}}
+/* ---- overlay / wizard ---- */
+body.lock{overflow:hidden}
+#ov{position:fixed;inset:0;z-index:50;background:#08111bcc;display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
+#ov[hidden]{display:none}
+.ovIn{position:relative;background:var(--bg);color:var(--ink);border-radius:22px;padding:20px 18px;width:min(100%,460px);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 60px #0008;animation:up .35s both;display:grid;gap:10px}
+.ovIn h2{padding-inline-end:36px}
+.ovIn .x{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);font:400 24px/1 Outfit}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:28px;height:6px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.wLangs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wLangs button{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:17px}
+.wLangs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));font-weight:700}
+.f1{display:grid;gap:10px}
+.privacy{font-size:13px;color:var(--mut);background:var(--card);border-radius:12px;padding:6px 12px;margin:0}
+.btn.wide{width:100%}
+.btn.danger{background:var(--bad)}
+.li.pick{border:1.5px solid var(--line);color:var(--ink);text-align:start;min-height:48px;cursor:pointer;font:inherit;font-size:14px}
+.li.pick:hover{border-color:var(--acc)}
+/* ---- exercise cue + steps ---- */
+.cue{position:absolute;inset-inline:10px;top:52px;background:#0d1b2ad9;border-inline-start:4px solid var(--acc);border-radius:12px;padding:4px 12px;font-size:14px;max-width:min(92%,460px);pointer-events:none;min-height:0}
+.cue:empty{display:none}
+.cue b{color:var(--acc);margin-inline-end:6px}
+.steps li{border-radius:8px;padding:0 6px;transition:background .3s}
+.steps li.on{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
+/* ---- timer ---- */
+.timer .tdisp{display:flex;align-items:baseline;gap:12px;justify-content:center;margin:6px 0}
+.timer .tdisp b{font:800 52px/1.1 Outfit}
+.timer .tph{font-size:18px;font-weight:700;color:var(--acc2);min-width:4em;text-align:center}
+.vh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.sub{font-size:13px}
+/* ---- vertical bars ---- */
+.vbars{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;margin-top:8px;direction:ltr}
+.vbars>div{display:grid;grid-template-rows:auto 90px 18px;justify-items:center}
+.vbars span{font:600 10px/1.4 Outfit;color:var(--mut);white-space:nowrap}
+.vbars em{display:flex;align-items:flex-end;width:100%;max-width:34px;height:90px;background:var(--line);border-radius:8px;overflow:hidden}
+.vbars em i{display:block;width:100%;background:var(--acc);border-radius:8px 8px 0 0;transition:height .9s ease}
+.vbars small{font:500 11px/18px Outfit;color:var(--mut);white-space:nowrap}
+.vbars .gl{position:absolute;inset-inline:0;height:0;border-top:2px dashed var(--ok);pointer-events:none}
+/* ---- diet ---- */
+.meal{background:var(--bg);border-radius:14px;padding:8px 12px;display:grid;gap:6px}
+.meal .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.meal .hd b{font-size:16px}
+.fl{list-style:none;padding:0;margin:0;display:grid;gap:2px;font-size:14px}
+.fl li{display:flex;gap:8px;align-items:baseline}
+.fl li span:first-child{flex:1}
+.seg.sm{width:max-content;max-width:100%}
+.seg.sm button{min-height:30px;padding:0 12px;font-size:13px}
+.tbl{overflow-x:auto;margin-top:6px}
+.tbl table{border-collapse:collapse;width:100%;font-size:13px;min-width:420px}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+.tbl th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+.tbl td.n,.tbl td .n{font-family:Outfit,system-ui,sans-serif}
+.start{border:2px solid var(--acc)}
+.start ol{margin:6px 0}
 </style>
 </head>

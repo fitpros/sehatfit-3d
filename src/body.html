@@ -2,195 +2,253 @@
 <header class="top">
 <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ff6b1a"/><path d="M7 17h4l2-6 4 12 3-8 2 2h3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <b>SehatFit <i>3D</i></b>
-<span>صحت فِٹ · آپ کا فٹنس ساتھی</span>
+<span class="tag" data-i="tagline"></span>
+<label class="lsel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" data-ia="language"></select></label>
+<button type="button" class="icb" id="theme" data-ia="theme_btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+<button type="button" class="icb anon" id="acct"></button>
 </header>
 
 <main>
 <!-- DASHBOARD -->
 <section id="v-dashboard" class="view">
  <div class="hero"><div class="in">
-  <div class="stage" id="stageDash"><div class="ph">3D ماڈل لوڈ ہو رہا ہے…</div></div>
+  <div class="stage" id="stageDash"><div class="ph" data-i="loading_3d"></div></div>
   <div class="heroTxt">
-   <div><h1>آج کا ڈیش بورڈ</h1><p class="lab" id="dDate"></p></div>
-   <div class="dayPill" id="dPill"><b class="n">–</b><span>48 دن کا پلان</span></div>
+   <div><h1 id="dHello"></h1><p class="lab" id="dDate"></p></div>
+   <div class="dayPill" id="dPill"><b class="n">–</b><span></span></div>
   </div>
-  <div class="heroBar"><span class="exName" id="dEx"></span><button class="btn sm" data-go="exercises" id="dExBtn">یہ ورزش دیکھیں</button></div>
+  <div class="heroBar"><span class="exName" id="dEx"></span><button class="btn sm" type="button" data-go="exercises" id="dExBtn" data-i="see_ex"></button></div>
  </div></div>
  <div class="wrap">
-  <p class="note" id="dSample" hidden>مثال کے اعداد دکھائے جا رہے ہیں۔ اپنا قد، وزن اور عمر <a href="#calc">کیلکولیٹر</a> میں ڈالیں۔</p>
+  <div class="card start" id="dSample" hidden><h2 data-i="steps3"></h2><ol><li data-i="steps3_1"></li><li data-i="steps3_2"></li><li data-i="steps3_3"></li></ol><p class="mut" data-i="sample_note"></p><button class="btn" type="button" data-go="calc" data-i="enter_info"></button></div>
   <div class="grid" id="dashGrid"></div>
  </div>
 </section>
 
 <!-- CALCULATORS -->
 <section id="v-calc" class="view wrap" hidden>
- <h1 class="vh">کیلکولیٹر <small>Calculators</small></h1>
- <p class="mut">اپنی معلومات ایک بار ڈالیں، سارے نتائج خود بنیں گے اور اسی فون میں محفوظ رہیں گے۔</p>
+ <h1 class="vh"><span data-i="nav_calc"></span> <small class="sub">BMI · TDEE · VO₂max</small></h1>
+ <p class="mut" data-i="calc_intro"></p>
  <form id="pf" class="card f" autocomplete="off">
-  <div class="field">جنس<div class="seg" data-k="sex"><button type="button" data-v="m">مرد</button><button type="button" data-v="f">عورت</button></div></div>
-  <label>عمر (سال)<input type="number" inputmode="numeric" id="p-age" min="12" max="100"></label>
-  <div class="field">قد کی اکائی<div class="seg" data-k="unit"><button type="button" data-v="cm">سینٹی میٹر</button><button type="button" data-v="ft">فٹ / انچ</button></div></div>
-  <label class="u-cm">قد (cm)<input type="number" inputmode="decimal" id="p-hcm"></label>
-  <label class="u-ft">فٹ<input type="number" inputmode="numeric" id="p-ft"></label>
-  <label class="u-ft">انچ<input type="number" inputmode="decimal" id="p-inch"></label>
-  <label>وزن (کلو)<input type="number" inputmode="decimal" id="p-kg"></label>
-  <label>کمر (cm) ناف کی سیدھ میں<input type="number" inputmode="decimal" id="p-waist"></label>
-  <label>گردن (cm)<input type="number" inputmode="decimal" id="p-neck"></label>
-  <label class="fem">کولہے (cm)<input type="number" inputmode="decimal" id="p-hip"></label>
-  <label>روزانہ سرگرمی<select id="p-act">
-   <option value="1.2">بیٹھے رہنا، ورزش نہیں</option>
-   <option value="1.375">ہلکی: ہفتے میں 1–3 دن ورزش</option>
-   <option value="1.55">درمیانی: ہفتے میں 3–5 دن</option>
-   <option value="1.725">زیادہ: ہفتے میں 6–7 دن</option>
-   <option value="1.9">بہت زیادہ: سخت جسمانی کام</option>
+  <div class="field"><span data-i="sex"></span><div class="seg" data-k="sex"><button type="button" data-v="m" data-i="male"></button><button type="button" data-v="f" data-i="female"></button></div></div>
+  <label><span data-i="age_y"></span><input type="number" inputmode="numeric" id="p-age" min="12" max="100"></label>
+  <div class="field"><span data-i="h_unit"></span><div class="seg" data-k="unit"><button type="button" data-v="cm">cm</button><button type="button" data-v="ft">ft / in</button></div></div>
+  <label class="u-cm"><span data-i="height_cm"></span><input type="number" inputmode="decimal" id="p-hcm"></label>
+  <label class="u-ft"><span data-i="feet"></span><input type="number" inputmode="numeric" id="p-ft"></label>
+  <label class="u-ft"><span data-i="inches"></span><input type="number" inputmode="decimal" id="p-inch"></label>
+  <label><span data-i="weight_kg"></span><input type="number" inputmode="decimal" id="p-kg"></label>
+  <label><span data-i="waist_navel"></span><input type="number" inputmode="decimal" id="p-waist"></label>
+  <label><span data-i="neck_cm"></span><input type="number" inputmode="decimal" id="p-neck"></label>
+  <label class="fem"><span data-i="hip_cm"></span><input type="number" inputmode="decimal" id="p-hip"></label>
+  <label><span data-i="activity"></span><select id="p-act">
+   <option value="1.2" data-i="act_1_2"></option><option value="1.375" data-i="act_1_375"></option><option value="1.55" data-i="act_1_55"></option><option value="1.725" data-i="act_1_725"></option><option value="1.9" data-i="act_1_9"></option>
   </select></label>
-  <label>ہدف<select id="p-goal">
-   <option value="-750">تیزی سے وزن کم (تقریباً 0.7 کلو فی ہفتہ)</option>
-   <option value="-500">وزن کم (تقریباً 0.5 کلو فی ہفتہ)</option>
-   <option value="-250">آہستہ وزن کم</option>
-   <option value="0">وزن برقرار</option>
-   <option value="300">مسل اور وزن بڑھانا</option>
+  <label><span data-i="goal"></span><select id="p-goal">
+   <option value="-750" data-i="goal_m750"></option><option value="-500" data-i="goal_m500"></option><option value="-250" data-i="goal_m250"></option><option value="0" data-i="goal_0"></option><option value="300" data-i="goal_300"></option>
   </select></label>
-  <label>ہدف وزن (کلو)<input type="number" inputmode="decimal" id="p-target"></label>
+  <label><span data-i="target_kg"></span><input type="number" inputmode="decimal" id="p-target"></label>
+  <button class="btn soft" type="button" id="reSetup" style="align-self:end" data-i="re_setup"></button>
  </form>
+ <div class="card" id="fitTest" style="margin-top:12px"></div>
  <div class="grid" id="calcOut" style="margin-top:12px"></div>
 </section>
 
 <!-- EXERCISES -->
 <section id="v-exercises" class="view wrap" hidden>
- <h1 class="vh">ورزش لائبریری <small>3D exercise library</small></h1>
+ <h1 class="vh"><span data-i="ex_lib"></span> <small class="sub">3D</small></h1>
  <div class="split">
   <div>
    <div class="exStage">
-    <div class="stage" id="stageEx"><div class="ph">3D ماڈل لوڈ ہو رہا ہے…</div></div>
-    <div class="exTop"><h2 id="exTitle"></h2><span class="legend"><i></i>کام کرنے والے پٹھے</span></div>
+    <div class="stage" id="stageEx"><div class="ph" data-i="loading_3d"></div></div>
+    <div class="exTop"><h2 id="exTitle"></h2><span class="legend"><i></i><span data-i="working_mus"></span></span></div>
+    <div class="cue" id="cue" aria-live="polite"></div>
     <div class="ctrl">
-     <button type="button" id="cPlay" aria-label="چلائیں یا روکیں">⏸ روکیں</button>
-     <button type="button" id="cSlow" aria-pressed="false">آہستہ</button>
-     <button type="button" data-view="front">سامنے</button>
-     <button type="button" data-view="side">سائیڈ</button>
-     <button type="button" id="cRot" aria-pressed="false">گھمائیں</button>
+     <button type="button" id="cPlay"></button>
+     <button type="button" id="cSlow" aria-pressed="false" data-i="slow"></button>
+     <button type="button" data-view="front" data-i="front_v"></button>
+     <button type="button" data-view="side" data-i="side_v"></button>
+     <button type="button" id="cRot" aria-pressed="false" data-i="rotate"></button>
      <span class="cnt n" id="cCnt">0</span>
     </div>
    </div>
-   <p class="mut" style="margin-top:6px">ماڈل کو انگلی سے دائیں بائیں گھسیٹ کر ہر طرف سے دیکھیں۔</p>
+   <p class="mut" style="margin-top:6px" data-i="drag_tip"></p>
   </div>
   <div>
-   <div class="srch"><input type="search" id="exQ" placeholder="تلاش کریں: بازو، squat، پیٹ…" aria-label="ورزش تلاش کریں"></div>
+   <div class="srch"><input type="search" id="exQ" data-ip="search_ph" data-ia="search_ex"></div>
    <div class="chips" id="exCats" style="margin-top:8px"></div>
    <div class="exGrid" id="exList"></div>
    <div class="card" id="exInfo" style="margin-top:12px"></div>
+   <div class="card timer" id="timer" style="margin-top:12px">
+    <h2><span data-i="timer"></span> <small class="sub">HIIT</small></h2>
+    <div class="tdisp"><span class="tph" id="tPh"></span><b class="n" id="tTime">00:40</b><span class="n mut" id="tRd">1 / 3</span></div>
+    <div class="bar"><i id="tBar" style="width:0%"></i></div>
+    <div class="f" style="margin-top:8px">
+     <label><span data-i="work_s"></span><input type="number" inputmode="numeric" id="tWork" min="5" max="3600" value="40"></label>
+     <label><span data-i="rest_s"></span><input type="number" inputmode="numeric" id="tRest" min="0" max="900" value="20"></label>
+     <label><span data-i="rounds"></span><input type="number" inputmode="numeric" id="tRounds" min="1" max="50" value="3"></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn" type="button" id="tGo"></button><button class="btn soft" type="button" id="tReset" data-i="reset"></button><button class="btn soft" type="button" id="tSound" aria-pressed="true"></button></div>
+   </div>
   </div>
  </div>
 </section>
 
 <!-- PLAN -->
 <section id="v-plan" class="view wrap" hidden>
- <h1 class="vh">پلانر <small>Smart planner</small></h1>
+ <h1 class="vh" data-i="nav_plan"></h1>
  <div class="card" style="--i:0">
-  <h2>آج کی اسمارٹ ورزش <small>adapts to your log</small></h2>
-  <p class="mut">آپ جو ریپس اور وزن محفوظ کریں گے، اگلی بار کا وزن اور ریپس انہی سے خود بدلیں گے۔</p>
+  <h2 data-i="smart_today"></h2>
+  <p class="mut" data-i="smart_intro"></p>
   <div class="seg" id="splitSeg" style="margin:8px 0"></div>
   <div id="planList" class="pl"></div>
   <div class="row" style="margin-top:10px">
-   <label style="flex:0 1 9em">کل وقت (منٹ)<input type="number" inputmode="numeric" id="sessMin" value="45"></label>
-   <button class="btn" id="sessSave" type="button">ورزش مکمل، محفوظ کریں</button>
+   <label style="flex:0 1 9em"><span data-i="total_min"></span><input type="number" inputmode="numeric" id="sessMin" value="45"></label>
+   <button class="btn" id="sessSave" type="button" data-i="sess_done"></button>
   </div>
  </div>
  <div class="card" style="--i:1;margin-top:12px">
-  <h2>48 دن کا پلان <small>daily tracker</small></h2>
+  <h2 data-i="day_plan"></h2>
   <div class="f" style="margin:6px 0 10px">
-   <label>شروع کی تاریخ<input type="date" id="ps"></label>
-   <label>کل دن<input type="number" inputmode="numeric" id="pd" min="7" max="365"></label>
+   <label><span data-i="start_date"></span><input type="date" id="ps"></label>
+   <label><span data-i="total_days"></span><input type="number" inputmode="numeric" id="pd" min="7" max="365"></label>
   </div>
   <div class="grid" id="planTop" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))"></div>
   <div class="cal" id="cal" style="margin-top:12px"></div>
   <div id="dayBox" style="margin-top:12px"></div>
  </div>
  <div class="card" style="--i:2;margin-top:12px">
-  <h2>ہفتہ وار رہنمائی</h2>
-  <ul>
-   <li>ہفتے میں کم از کم 150–300 منٹ درمیانی کارڈیو، جیسے تیز واک، سائیکل یا کراس ٹرینر (WHO)۔</li>
-   <li>ہفتے میں 2–3 دن طاقت والی ورزش، تمام بڑے پٹھوں کے لیے۔</li>
-   <li>ہر ہفتے تقریباً 0.5–0.7 کلو وزن کم کرنا محفوظ رفتار ہے۔</li>
-   <li>نیند 7–8 گھنٹے، پانی پورا، اور ہفتے میں ایک دن آرام۔</li>
-  </ul>
+  <h2 data-i="week_guide"></h2>
+  <ul><li data-i="g1"></li><li data-i="g2"></li><li data-i="g3"></li><li data-i="g4"></li></ul>
+ </div>
+</section>
+
+<!-- DIET -->
+<section id="v-diet" class="view wrap" hidden>
+ <h1 class="vh" data-i="nav_diet"></h1>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+  <div class="card" style="--i:0">
+   <h2 data-i="diet_plan"></h2>
+   <div id="dietHead"></div>
+   <div id="dietPlan" class="pl"></div>
+   <p class="mut" style="margin-top:8px" data-i="diet_note"></p>
+  </div>
+  <div>
+   <div class="card" style="--i:1">
+    <h2 data-i="today_food"></h2>
+    <div id="dietToday"></div>
+    <form id="ff" class="f" style="margin-top:8px">
+     <label><span data-i="meal"></span><select id="fMeal"><option value="b" data-i="meal_b"></option><option value="l" data-i="meal_l"></option><option value="s" data-i="meal_s"></option><option value="n" data-i="meal_n"></option></select></label>
+     <label><span data-i="food"></span><select id="fFood"></select></label>
+     <label id="fQtyL"><span data-i="qty"></span><input type="number" inputmode="decimal" id="fQty" value="1" min="0.5" max="10" step="0.5"></label>
+     <label class="fCustom"><span data-i="food_name"></span><input id="fName" maxlength="60"></label>
+     <label><span data-i="kcal"></span><input type="number" inputmode="numeric" id="fKcal"></label>
+     <label><span data-i="protein_g"></span><input type="number" inputmode="decimal" id="fProt" step="0.1"></label>
+     <button class="btn" type="submit" style="align-self:end" data-i="add"></button>
+    </form>
+    <div class="list" id="foodList"></div>
+    <div class="row" style="margin-top:10px"><button class="btn soft sm" type="button" data-water="-250" data-ia="glass_less">−</button><button class="btn sm" type="button" data-water="250" data-i="glass_add"></button></div>
+    <label style="margin-top:10px"><span data-i="steps_today"></span><input type="number" inputmode="numeric" id="stepsIn" min="0" max="100000"></label>
+   </div>
+   <div class="card" style="--i:2;margin-top:12px">
+    <h2 data-i="daily_record"></h2>
+    <h3 data-i="kcal_7d"></h3><div id="kBars"></div>
+    <h3 data-i="steps_7d"></h3><div id="sBars"></div>
+    <h3 data-i="last14"></h3><div class="tbl" id="recTable"></div>
+   </div>
+  </div>
  </div>
 </section>
 
 <!-- LOG -->
 <section id="v-log" class="view wrap" hidden>
- <h1 class="vh">ریکارڈ <small>Progress log</small></h1>
+ <h1 class="vh" data-i="nav_log"></h1>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
   <div class="card" style="--i:0">
-   <h2>وزن <small>Weight</small></h2>
+   <h2 data-i="weight"></h2>
    <form id="wf" class="row" style="margin-top:6px">
-    <input type="date" id="wd" aria-label="تاریخ" style="flex:1 1 9em">
-    <input type="number" inputmode="decimal" id="wk" placeholder="کلو" aria-label="وزن کلو میں" style="flex:1 1 6em">
-    <button class="btn" type="submit" style="flex:0 0 auto">شامل کریں</button>
+    <input type="date" id="wd" data-ia="date" style="flex:1 1 9em">
+    <input type="number" inputmode="decimal" id="wk" placeholder="kg" data-ia="weight_kg" style="flex:1 1 6em">
+    <button class="btn" type="submit" style="flex:0 0 auto" data-i="add"></button>
    </form>
    <div class="chart" id="wChart"></div>
    <div class="list" id="wList"></div>
   </div>
   <div class="card" style="--i:1">
-   <h2>کارڈیو <small>Running · Walking · Cycling</small></h2>
+   <h2 data-i="waist"></h2>
+   <p class="mut" data-i="waist_intro"></p>
+   <form id="mf" class="row" style="margin-top:6px">
+    <input type="date" id="md" data-ia="date" style="flex:1 1 9em">
+    <input type="number" inputmode="decimal" id="mw" placeholder="cm" data-ia="waist" style="flex:1 1 6em">
+    <button class="btn" type="submit" style="flex:0 0 auto" data-i="add"></button>
+   </form>
+   <div class="chart" id="mChart"></div>
+   <div class="list" id="mList"></div>
+  </div>
+  <div class="card" style="--i:2">
+   <h2 data-i="cardio"></h2>
    <form id="cf" class="f" style="margin-top:6px">
-    <label>تاریخ<input type="date" id="cd"></label>
-    <label>قسم<select id="ct">
-     <option value="walk">تیز واک</option><option value="run">دوڑ</option><option value="bike">سائیکل</option><option value="ell">کراس ٹرینر</option>
-    </select></label>
-    <label>فاصلہ (کلومیٹر)<input type="number" inputmode="decimal" id="ck" step="0.01"></label>
-    <label>وقت (منٹ)<input type="number" inputmode="decimal" id="cm"></label>
-    <button class="btn" type="submit" style="align-self:end">شامل کریں</button>
+    <label><span data-i="date"></span><input type="date" id="cd"></label>
+    <label><span data-i="type"></span><select id="ct"><option value="walk" data-i="ct_walk"></option><option value="run" data-i="ct_run"></option><option value="bike" data-i="ct_bike"></option><option value="ell" data-i="ct_ell"></option></select></label>
+    <label><span data-i="dist_km"></span><input type="number" inputmode="decimal" id="ck" step="0.01"></label>
+    <label><span data-i="time_min"></span><input type="number" inputmode="decimal" id="cm"></label>
+    <button class="btn" type="submit" style="align-self:end" data-i="add"></button>
    </form>
    <p class="mut" id="cPrev"></p>
-   <h3>ہفتہ وار فاصلہ (کلومیٹر)</h3>
+   <h3 data-i="week_km"></h3>
    <div class="wbars" id="cBars"></div>
-   <h3>رفتار کا رجحان (منٹ فی کلومیٹر، کم بہتر)</h3>
+   <h3 data-i="pace_trend"></h3>
    <div class="chart" id="cChart"></div>
    <div class="list" id="cList"></div>
   </div>
-  <div class="card" style="--i:2">
-   <h2>طاقت کی ورزشیں <small>Strength sessions</small></h2>
-   <p class="mut">پلانر سے محفوظ کی گئی ورزشیں یہاں آتی ہیں۔</p>
+  <div class="card" style="--i:3">
+   <h2 data-i="strength"></h2>
+   <p class="mut" data-i="strength_intro"></p>
    <div id="sStats"></div>
    <div class="list" id="sList"></div>
   </div>
-  <div class="card" style="--i:3">
-   <h2>ڈیٹا بیک اپ <small>Backup</small></h2>
-   <p class="mut">آپ کا سارا ڈیٹا صرف اسی فون کے براؤزر میں ہے۔ بیک اپ کاپی کر کے کہیں محفوظ رکھیں، اور نئے فون پر یہاں پیسٹ کر کے واپس لائیں۔</p>
-   <div class="row"><button class="btn soft" type="button" id="bCopy">کاپی کریں</button><button class="btn soft" type="button" id="bDown">فائل ڈاؤن لوڈ</button><button class="btn soft" type="button" id="bImp">پیسٹ سے واپس لائیں</button></div>
-   <textarea id="bTxt" aria-label="بیک اپ ڈیٹا" style="margin-top:8px"></textarea>
+  <div class="card" style="--i:4">
+   <h2 data-i="backup"></h2>
+   <p class="mut" data-i="backup_intro"></p>
+   <div class="row"><button class="btn soft" type="button" id="bCopy" data-i="copy"></button><button class="btn soft" type="button" id="bDown" data-i="download"></button><button class="btn soft" type="button" id="bImp" data-i="restore"></button><button class="btn soft" type="button" id="bCsv" data-i="csv_file"></button></div>
+   <textarea id="bTxt" data-ia="backup" style="margin-top:8px"></textarea>
   </div>
  </div>
+</section>
+
+<!-- ADMIN -->
+<section id="v-admin" class="view wrap" hidden>
+ <h1 class="vh"><span data-i="admin"></span> <small class="sub">Admin</small></h1>
+ <p class="mut" id="adminMode"></p>
+ <div class="row" style="margin:8px 0"><input type="search" id="adminQ" data-ip="admin_search" data-ia="admin_search" style="flex:2 1 14em"><button class="btn soft" type="button" id="adminCsv" data-i="csv_file"></button><button class="btn soft" type="button" id="adminCopy" data-i="copy_sheet"></button></div>
+ <div id="adminOut"></div>
 </section>
 </main>
 
 <footer>
- <p class="disc"><b>ضروری بات:</b> یہ سب اندازے ہیں جو مشہور فارمولوں سے بنتے ہیں، طبی مشورہ نہیں۔ جگر کی چربی، شوگر، بلڈ پریشر یا کسی بیماری میں ورزش اور ڈائٹ ڈاکٹر کے مشورے سے کریں۔ سینے میں درد، چکر یا سانس پھولنے پر فوراً ورزش روک دیں۔</p>
- <details style="margin-top:10px"><summary>فارمولے اور حوالے <small>Methods & sources</small></summary>
+ <p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p>
+ <details style="margin-top:10px"><summary data-i="methods"></summary>
  <ul class="refs">
-  <li>BMI درجے: World Health Organization (WHO) BMI classification.</li>
-  <li>ایشیائی BMI حد (23 اور 27.5): WHO Expert Consultation, The Lancet, 2004.</li>
-  <li>BMR: Mifflin–St Jeor equation (1990). TDEE = BMR × activity factor.</li>
-  <li>باڈی فیٹ: U.S. Navy circumference method (Hodgdon &amp; Beckett, 1984).</li>
-  <li>مثالی وزن: Devine (1974) اور Robinson (1983) فارمولے، اور صحت مند BMI حد۔</li>
-  <li>کمر اور قد کا تناسب 0.5 سے کم: Ashwell, waist-to-height ratio.</li>
-  <li>زیادہ سے زیادہ دل کی دھڑکن: Tanaka (2001): 208 − 0.7 × عمر۔</li>
-  <li>1RM: Epley formula. پروٹین: ورزش کرنے والوں کے لیے 1.2–1.6 گرام فی کلو (زیادہ وزن ہو تو صحت مند وزن کے حساب سے)۔</li>
-  <li>کیلوری جلنا: Compendium of Physical Activities (MET values)۔ 1 کلو چربی ≈ 7,700 کیلوری۔</li>
-  <li>ہفتہ وار ورزش: WHO Guidelines on Physical Activity, 2020.</li>
+  <li>BMI: World Health Organization (WHO) BMI classification. Asian cut-offs 23 / 27.5: WHO Expert Consultation, The Lancet, 2004.</li>
+  <li>BMR: Mifflin–St Jeor (1990). TDEE = BMR × activity factor.</li>
+  <li>Body fat: U.S. Navy circumference method (Hodgdon &amp; Beckett, 1984).</li>
+  <li>Ideal weight: Devine (1974), Robinson (1983). Waist-to-height ratio &lt; 0.5: Ashwell.</li>
+  <li>HRmax: Tanaka (2001) 208 − 0.7 × age. 1RM: Epley.</li>
+  <li>VO₂max: Cooper 12-minute run (1968); Rockport 1-mile walk test (Kline et al., 1987).</li>
+  <li>Protein 1.2–1.6 g/kg; water ≈ 35 ml/kg; 1 kg fat ≈ 7,700 kcal. Energy use: Compendium of Physical Activities (MET).</li>
+  <li>WHO Guidelines on Physical Activity, 2020.</li>
  </ul></details>
- <p class="mut" style="margin-top:8px">SehatFit 3D · v1.0</p>
+ <p class="mut" style="margin-top:8px">SehatFit 3D · v2.0</p>
 </footer>
 
-<nav class="tabs" aria-label="سیکشن">
- <button type="button" data-go="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>ڈیش بورڈ</button>
- <button type="button" data-go="calc"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 19h2M12 19h4"/></svg>کیلکولیٹر</button>
- <button type="button" data-go="exercises"><svg viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>ورزشیں</button>
- <button type="button" data-go="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg>پلانر</button>
- <button type="button" data-go="log"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>ریکارڈ</button>
+<nav class="tabs" data-ia="sections">
+ <button type="button" data-go="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span data-i="nav_dash"></span></button>
+ <button type="button" data-go="calc"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8M8 11h2M12 11h2M8 15h2M12 15h2M8 19h2M12 19h4"/></svg><span data-i="nav_calc"></span></button>
+ <button type="button" data-go="exercises"><svg viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg><span data-i="nav_ex"></span></button>
+ <button type="button" data-go="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg><span data-i="nav_plan"></span></button>
+ <button type="button" data-go="diet"><svg viewBox="0 0 24 24"><path d="M7 2v8a3 3 0 0 0 3 3v9M10 2v7M4 2v7a3 3 0 0 0 3 3M17 2c-2 2-3 5-3 8h3v12"/></svg><span data-i="nav_diet"></span></button>
+ <button type="button" data-go="log"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg><span data-i="nav_log"></span></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
-<noscript><p class="wrap">یہ ٹول چلانے کے لیے JavaScript آن کریں۔</p></noscript>
+<div id="ov" hidden></div>
+<noscript><p class="wrap">JavaScript is required.</p></noscript>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The owner: signed in with this email AND the email is verified
+    // (the app sends a verification mail at sign-up; open it once).
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'fitfitpros@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    // Each user's record lives at users/{their uid}.
+    match /users/{uid} {
+      // A user can read and write only their own record.
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      // The owner can read every user's record (admin panel, sheet sync).
+      allow read: if isOwner();
+    }
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
