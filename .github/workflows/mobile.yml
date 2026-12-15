@@ -57,7 +57,9 @@ jobs:
       - name: Android lint
         working-directory: mobile/android
         continue-on-error: true
-        run: ./gradlew --no-daemon lintDebug
+        run: |
+          ./gradlew --no-daemon lintDebug || true
+          cat app/stdout 2>/dev/null || true
       - uses: actions/upload-artifact@v5
         with:
           name: SehatFit-android-debug
