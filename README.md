@@ -8,6 +8,8 @@ BMI · Diet plan · Daily log · Cardio test · 21 animated exercises · 6 langu
 
 Created by **Engineer Imran** · **FitPros** ([@fitpros](https://github.com/fitpros))
 
+[![Follow on Instagram](https://img.shields.io/badge/Instagram-%40fitfitpros-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/fitfitpros) [![GitHub](https://img.shields.io/badge/GitHub-%40fitpros-181717?logo=github&logoColor=white)](https://github.com/fitpros)
+
 ![SehatFit 3D exercises](preview-exercises.png)
 
 </div>
@@ -120,13 +122,14 @@ SehatFit 3D was created by Engineer Imran under the FitPros name: the idea, the 
 _About Engineer Imran: coming soon._
 
 **Links**
+- Instagram: [@fitfitpros](https://www.instagram.com/fitfitpros)
 - GitHub: [@fitpros](https://github.com/fitpros)
-<!-- LINKS: Instagram and other contact links go here -->
+<!-- LINKS: other contact links go here -->
 
 ---
 
 <div align="center">
 
-Made by **Engineer Imran** · **FitPros** · [github.com/fitpros](https://github.com/fitpros) · © 2026 Engineer Imran
+Made by **Engineer Imran** · **FitPros** · [Instagram](https://www.instagram.com/fitfitpros) · [GitHub](https://github.com/fitpros) · © 2026 Engineer Imran
 
 </div>
