@@ -121,15 +121,17 @@ SehatFit 3D was created by Engineer Imran under the FitPros name: the idea, the 
 <!-- ABOUT: short introduction from Engineer Imran goes here -->
 _About Engineer Imran: coming soon._
 
-**Links**
-- Instagram: [@fitfitpros](https://www.instagram.com/fitfitpros)
-- GitHub: [@fitpros](https://github.com/fitpros)
+**Follow**
+
+[![Instagram](https://img.shields.io/badge/Instagram-%40fitfitpros-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/fitfitpros) [![GitHub](https://img.shields.io/badge/GitHub-%40fitpros-181717?logo=github&logoColor=white)](https://github.com/fitpros)
 <!-- LINKS: other contact links go here -->
 
 ---
 
 <div align="center">
 
-Made by **Engineer Imran** · **FitPros** · [Instagram](https://www.instagram.com/fitfitpros) · [GitHub](https://github.com/fitpros) · © 2026 Engineer Imran
+Made by **Engineer Imran** · **FitPros** · © 2026 Engineer Imran
+
+[![Instagram](https://img.shields.io/badge/Instagram-%40fitfitpros-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/fitfitpros) [![GitHub](https://img.shields.io/badge/GitHub-%40fitpros-181717?logo=github&logoColor=white)](https://github.com/fitpros)
 
 </div>
