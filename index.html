@@ -256,6 +256,13 @@ body.lock{overflow:hidden}
 .admTools textarea{width:100%;font:inherit;border-radius:10px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:inherit;resize:vertical}
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}.pill.on{background:color-mix(in srgb,#22c55e 22%,var(--card))}.pill.off{background:color-mix(in srgb,#ffc414 30%,var(--card))}
 label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px}label.chk input{width:18px;height:18px;flex:none}
+.welcome{margin-bottom:12px;border:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}.welcome ol,.aboutList{margin:6px 0 10px;padding-inline-start:22px;line-height:1.7}
+.aboutGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}.aboutGrid h3{margin-bottom:6px}
+.byName{font:800 20px/1.3 Outfit,system-ui,sans-serif;margin-bottom:10px}
+.igBtn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:linear-gradient(45deg,#f9a825,#e4405f 45%,#833ab4);color:#fff;font-weight:700;text-decoration:none}.igBtn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+@media(max-width:560px){.top .icb{width:34px;height:34px}.top b{font-size:17px}.lsel select{padding:2px 4px}}
+@media(max-width:400px){.top .logo{display:none}}
 </style>
 </head>
 <body>
@@ -265,6 +272,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
 <span class="tag" data-i="tagline"></span>
 <label class="lsel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" data-ia="language"></select></label>
 <button type="button" class="icb" id="theme" data-ia="theme_btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+<button type="button" class="icb" id="aboutBtn" data-go="about" data-ia="about_h"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
 <button type="button" class="icb anon" id="acct"></button>
 </header>
 
@@ -283,6 +291,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
  <div class="bodyBar" id="bodyBar" hidden></div></div>
  <div class="wrap">
   <div class="card start" id="dSample" hidden><h2 data-i="steps3"></h2><ol><li data-i="steps3_1"></li><li data-i="steps3_2"></li><li data-i="steps3_3"></li></ol><p class="mut" data-i="sample_note"></p><button class="btn" type="button" data-go="calc" data-i="enter_info"></button></div>
+  <div class="card welcome" id="welcome" hidden><h2 data-i="wel_h"></h2><ol><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><div class="row"><button class="btn" type="button" id="welOk" data-i="wel_ok"></button><button class="btn soft" type="button" data-go="about" data-i="about_more"></button></div></div>
   <div class="grid" id="dashGrid"></div>
  </div>
 </section>
@@ -477,6 +486,18 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
  </div>
 </section>
 
+<!-- ABOUT -->
+<section id="v-about" class="view wrap" hidden>
+ <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v2.1</small></h1>
+ <div class="grid aboutGrid">
+  <div class="card"><h3 data-i="about_what_h"></h3><p data-i="about_what"></p></div>
+  <div class="card"><h3 data-i="about_start"></h3><ol class="aboutList"><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><button class="btn soft sm" type="button" id="welAgain" data-i="about_tour"></button></div>
+  <div class="card"><h3 data-i="about_by"></h3><p class="byName">Engineer Imran · FitPros</p><a class="igBtn" href="https://www.instagram.com/fitfitpros" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>@fitfitpros</span></a></div>
+  <div class="card"><h3 data-i="about_soon"></h3><ul class="aboutList"><li data-i="soon_1"></li><li data-i="soon_2"></li><li data-i="soon_3"></li></ul></div>
+  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v2.1</p></div>
+ </div>
+</section>
+
 <!-- ADMIN -->
 <section id="v-admin" class="view wrap" hidden>
  <h1 class="vh"><span data-i="admin"></span> <small class="sub">Admin</small></h1>
@@ -517,7 +538,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
   <li>Protein 1.2–1.6 g/kg; water ≈ 35 ml/kg; 1 kg fat ≈ 7,700 kcal. Energy use: Compendium of Physical Activities (MET).</li>
   <li>WHO Guidelines on Physical Activity, 2020.</li>
  </ul></details>
- <p class="mut" style="margin-top:8px">SehatFit 3D · v2.0</p>
+ <p class="mut" style="margin-top:8px">SehatFit 3D · v2.1 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · Engineer Imran · FitPros</p>
 </footer>
 
 <nav class="tabs" data-ia="sections">
@@ -983,6 +1004,22 @@ an_clear:["اعلان ہٹائیں","Remove announcement","إزالة الإعل
 ann_live:["اعلان لگ گیا۔ صارفین اگلی بار لاگ اِن پر دیکھیں گے۔","Announcement is live. Users see it next time they sign in.","الإعلان منشور. سيراه المستخدمون عند دخولهم التالي.","Annonce publiée. Les utilisateurs la verront à leur prochaine connexion.","Duyuru yayında. Kullanıcılar bir sonraki girişte görecek.","Объявление опубликовано. Пользователи увидят его при следующем входе."],
 ann_off:["اعلان ہٹا دیا گیا۔","Announcement removed.","تمت إزالة الإعلان.","Annonce retirée.","Duyuru kaldırıldı.","Объявление убрано."],
 ann_rules:["پہلے Firebase کے rules ایک بار اپڈیٹ کرنے ہیں: repo کی firebase/firestore.rules فائل Firebase console → Firestore → Rules میں پیسٹ کر کے Publish کریں۔","Firebase rules need one update first: paste the repo’s firebase/firestore.rules into Firebase console → Firestore → Rules, then Publish.","يجب تحديث قواعد Firebase مرة واحدة: الصق ملف firebase/firestore.rules في Firebase console ← Firestore ← Rules ثم انشر.","Mettez d’abord à jour les règles Firebase : collez firebase/firestore.rules dans Firebase console → Firestore → Rules, puis Publier.","Önce Firebase kurallarını bir kez güncelle: firebase/firestore.rules dosyasını Firebase console → Firestore → Rules’a yapıştırıp Yayınla.","Сначала обновите правила Firebase: вставьте firebase/firestore.rules в Firebase console → Firestore → Rules и нажмите Publish."],
+about_h:["ایپ کے بارے میں","About","حول التطبيق","À propos","Hakkında","О приложении"],
+about_more:["مزید جانیں","Learn more","اعرف المزيد","En savoir plus","Daha fazla","Подробнее"],
+about_what_h:["یہ ایپ کیا ہے","What this app does","ماذا يفعل التطبيق","À quoi sert l’app","Bu uygulama ne yapar","Что умеет приложение"],
+about_what:["SehatFit 3D آپ کا مفت فٹنس ساتھی ہے۔ یہ BMI اور کیلوریز کا حساب لگاتی ہے، 3D کردار کے ذریعے ورزش کا صحیح طریقہ دکھاتی ہے، روزانہ کا ڈائٹ پلان دیتی ہے، اور آپ کا وزن، پانی اور ورزش کا ریکارڈ رکھتی ہے۔","SehatFit 3D is your free fitness companion. It works out your BMI and calories, shows each exercise with a 3D coach, gives you a daily diet plan, and keeps a record of your weight, water and workouts.","SehatFit 3D رفيقك المجاني للياقة. يحسب مؤشر كتلة الجسم والسعرات، ويعرض كل تمرين بمدرب ثلاثي الأبعاد، ويقدم خطة غذائية يومية، ويسجل وزنك والماء والتمارين.","SehatFit 3D est votre compagnon fitness gratuit. Il calcule votre IMC et vos calories, montre chaque exercice avec un coach 3D, propose un plan repas quotidien et suit votre poids, votre eau et vos séances.","SehatFit 3D ücretsiz fitness arkadaşın. VKİ ve kalorini hesaplar, her egzersizi 3D koçla gösterir, günlük diyet planı verir ve kilonu, suyunu ve antrenmanlarını kaydeder.","SehatFit 3D — ваш бесплатный фитнес-помощник. Считает ИМТ и калории, показывает каждое упражнение с 3D-тренером, даёт план питания на день и ведёт учёт веса, воды и тренировок."],
+about_start:["شروع کیسے کریں","How to start","كيف تبدأ","Pour commencer","Nasıl başlanır","Как начать"],
+about_tour:["خوش آمدید گائیڈ دوبارہ دکھائیں","Show the welcome guide again","اعرض دليل الترحيب مجددًا","Revoir le guide de bienvenue","Karşılama rehberini tekrar göster","Показать приветствие снова"],
+about_by:["بنانے والے","Made by","من صنع","Créé par","Yapan","Автор"],
+about_soon:["جلد آ رہا ہے","Coming soon","قريبًا","Bientôt","Yakında","Скоро"],
+soon_1:["مزید 3D ورزشیں اور حرکات","More 3D exercises and moves","مزيد من التمارين ثلاثية الأبعاد","Plus d’exercices et de mouvements 3D","Daha fazla 3D egzersiz ve hareket","Больше 3D-упражнений"],
+soon_2:["ای میل یاد دہانیاں (جب چاہیں بند کریں)","Email reminders (turn them off anytime)","تذكيرات بالبريد (أوقفها متى شئت)","Rappels par e-mail (désactivables à tout moment)","E-posta hatırlatmaları (istediğin zaman kapat)","Напоминания по e-mail (можно отключить)"],
+soon_3:["ایپ کے اندر نئی خبریں اور اعلان","News and announcements inside the app","أخبار وإعلانات داخل التطبيق","Nouvelles et annonces dans l’app","Uygulama içi haberler ve duyurular","Новости и объявления в приложении"],
+wel_h:["SehatFit 3D میں خوش آمدید 👋","Welcome to SehatFit 3D 👋","مرحبًا بك في SehatFit 3D 👋","Bienvenue sur SehatFit 3D 👋","SehatFit 3D’ye hoş geldin 👋","Добро пожаловать в SehatFit 3D 👋"],
+wel_1:["ڈیش بورڈ: آج کا دن، 3D کوچ اور آپ کی باڈی شیپ۔","Dashboard: your day, the 3D coach and your body shape.","الرئيسية: يومك والمدرب ثلاثي الأبعاد وشكل جسمك.","Tableau de bord : votre journée, le coach 3D et votre silhouette.","Panel: günün, 3D koç ve vücut şeklin.","Главная: ваш день, 3D-тренер и форма тела."],
+wel_2:["ورزشیں: مسل گروپ دبائیں، 3D حرکت دیکھیں۔ پیلا رنگ بتاتا ہے کون سا مسل کام کر رہا ہے۔","Exercises: tap a muscle group and watch the 3D move. Yellow shows the working muscle.","التمارين: اختر مجموعة عضلية وشاهد الحركة. اللون الأصفر يبين العضلة العاملة.","Exercices : touchez un groupe musculaire et regardez le mouvement 3D. Le jaune montre le muscle sollicité.","Egzersizler: bir kas grubuna dokun, 3D hareketi izle. Sarı, çalışan kası gösterir.","Упражнения: выберите группу мышц и смотрите 3D-движение. Жёлтым показана рабочая мышца."],
+wel_3:["ڈائٹ اور ریکارڈ: کھانے کا پلان دیکھیں، وزن، پانی اور ورزش لکھیں۔","Diet and Log: follow your meals, and log weight, water and workouts.","التغذية والسجل: اتبع وجباتك وسجل الوزن والماء والتمارين.","Diète et Suivi : suivez vos repas et notez poids, eau et séances.","Diyet ve Kayıt: öğünlerini takip et, kilo, su ve antrenman kaydet.","Питание и Журнал: следуйте плану и записывайте вес, воду и тренировки."],
+wel_ok:["ٹھیک ہے، شروع کریں","Got it, let’s start","حسنًا، لنبدأ","Compris, c’est parti","Tamam, başlayalım","Понятно, начнём"]
 };
 function t(k,...a){const r=TX[k];let s=r?(r[LI[LANG]]||r[1]):k;return a.length?s.replace(/\{(\d)\}/g,(m,i)=>a[i]!=null?a[i]:''):s}
 function applyLang(){
@@ -1663,7 +1700,7 @@ function weekMin(){const from=addDays(today(),-6);let m=0,k=0;for(const c of car
 function planCard(noAnim){const pi=planInfo();return `<div class="card" id="planCard" style="--i:6${noAnim?';animation:none':''}"><h2>${t('today_check')} <small>${pi.before?t('plan_not_started'):t('day_x_of',pi.day,pi.tot)}</small></h2>${checksHtml(today())}<p class="mut" style="margin-top:6px">${t('day_done_rule')}</p></div>`}
 function renderDash(){
  const kg=curKg(),R=RNOW();const pi=planInfo();renderBodyBar(R);
- $('#dSample').hidden=!isSample;
+ $('#dSample').hidden=!isSample;$('#welcome').hidden=!me()||!!GS.get('welcomed',null);
  const a=me();$('#dHello').textContent=a?t('hello',a.name.trim().split(/\s+/)[0]):t('dash_title');
  $('#dDate').textContent=new Date().toLocaleDateString(DLOC[LANG],{weekday:'long',day:'numeric',month:'long'});
  $('#dPill').innerHTML=pi.before?`<b class="n">${-pi.n+1}</b><span>${t('days_to_start')}</span>`:`<b class="n">${pi.day}/${pi.tot}</b><span>${t('n_day_plan',pi.tot)}</span>`;
@@ -2116,7 +2153,7 @@ function darkNow(){const th=document.documentElement.dataset.theme;return th?th=
 function bindTheme(){const th=GS.get('theme',null);if(th)document.documentElement.dataset.theme=th;$('#theme').addEventListener('click',()=>{const n=darkNow()?'light':'dark';document.documentElement.dataset.theme=n;GS.set('theme',n)})}
 
 /* ---------- routing ---------- */
-const VIEWS=['dashboard','calc','exercises','plan','diet','log','admin'];
+const VIEWS=['dashboard','calc','exercises','plan','diet','log','admin','about'];
 const cur0=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
 function go(v,keepScroll){
  if(v==='admin'&&!isAdmin())v='dashboard';
@@ -2140,6 +2177,8 @@ bindLang();bindTheme();applyLang();renderCats();
 fillProfile();$('#wd').value=$('#md').value=$('#cd').value=today();$('#ps').value=plan.start;$('#pd').value=plan.days;
 bindProfile();bindFit();bindEx();bindTimer();bindPlanner();bindPlan();bindDiet();fillDietSelects();bindLog();bindAdmin();updateAcctBtn();
 $('#acct').addEventListener('click',acctPanel);
+$('#welOk').addEventListener('click',()=>{GS.set('welcomed',1);$('#welcome').hidden=true});
+$('#welAgain').addEventListener('click',()=>{GS.del('welcomed');location.hash='dashboard';go('dashboard')});
 const glOk=initGL();
 if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fitGL);ro.observe($('#stageDash'));ro.observe($('#stageEx'));cur=(Math.max(0,planInfo().n-1))%EXD.length}
 else $$('.stage .ph').forEach(p=>{p.removeAttribute('data-i');p.textContent=t('no_webgl')});

@@ -5,6 +5,7 @@
 <span class="tag" data-i="tagline"></span>
 <label class="lsel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" data-ia="language"></select></label>
 <button type="button" class="icb" id="theme" data-ia="theme_btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+<button type="button" class="icb" id="aboutBtn" data-go="about" data-ia="about_h"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
 <button type="button" class="icb anon" id="acct"></button>
 </header>
 
@@ -23,6 +24,7 @@
  <div class="bodyBar" id="bodyBar" hidden></div></div>
  <div class="wrap">
   <div class="card start" id="dSample" hidden><h2 data-i="steps3"></h2><ol><li data-i="steps3_1"></li><li data-i="steps3_2"></li><li data-i="steps3_3"></li></ol><p class="mut" data-i="sample_note"></p><button class="btn" type="button" data-go="calc" data-i="enter_info"></button></div>
+  <div class="card welcome" id="welcome" hidden><h2 data-i="wel_h"></h2><ol><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><div class="row"><button class="btn" type="button" id="welOk" data-i="wel_ok"></button><button class="btn soft" type="button" data-go="about" data-i="about_more"></button></div></div>
   <div class="grid" id="dashGrid"></div>
  </div>
 </section>
@@ -217,6 +219,18 @@
  </div>
 </section>
 
+<!-- ABOUT -->
+<section id="v-about" class="view wrap" hidden>
+ <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v2.1</small></h1>
+ <div class="grid aboutGrid">
+  <div class="card"><h3 data-i="about_what_h"></h3><p data-i="about_what"></p></div>
+  <div class="card"><h3 data-i="about_start"></h3><ol class="aboutList"><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><button class="btn soft sm" type="button" id="welAgain" data-i="about_tour"></button></div>
+  <div class="card"><h3 data-i="about_by"></h3><p class="byName">Engineer Imran · FitPros</p><a class="igBtn" href="https://www.instagram.com/fitfitpros" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>@fitfitpros</span></a></div>
+  <div class="card"><h3 data-i="about_soon"></h3><ul class="aboutList"><li data-i="soon_1"></li><li data-i="soon_2"></li><li data-i="soon_3"></li></ul></div>
+  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v2.1</p></div>
+ </div>
+</section>
+
 <!-- ADMIN -->
 <section id="v-admin" class="view wrap" hidden>
  <h1 class="vh"><span data-i="admin"></span> <small class="sub">Admin</small></h1>
@@ -257,7 +271,7 @@
   <li>Protein 1.2–1.6 g/kg; water ≈ 35 ml/kg; 1 kg fat ≈ 7,700 kcal. Energy use: Compendium of Physical Activities (MET).</li>
   <li>WHO Guidelines on Physical Activity, 2020.</li>
  </ul></details>
- <p class="mut" style="margin-top:8px">SehatFit 3D · v2.0</p>
+ <p class="mut" style="margin-top:8px">SehatFit 3D · v2.1 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · Engineer Imran · FitPros</p>
 </footer>
 
 <nav class="tabs" data-ia="sections">

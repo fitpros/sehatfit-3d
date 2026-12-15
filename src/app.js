@@ -166,7 +166,7 @@ function weekMin(){const from=addDays(today(),-6);let m=0,k=0;for(const c of car
 function planCard(noAnim){const pi=planInfo();return `<div class="card" id="planCard" style="--i:6${noAnim?';animation:none':''}"><h2>${t('today_check')} <small>${pi.before?t('plan_not_started'):t('day_x_of',pi.day,pi.tot)}</small></h2>${checksHtml(today())}<p class="mut" style="margin-top:6px">${t('day_done_rule')}</p></div>`}
 function renderDash(){
  const kg=curKg(),R=RNOW();const pi=planInfo();renderBodyBar(R);
- $('#dSample').hidden=!isSample;
+ $('#dSample').hidden=!isSample;$('#welcome').hidden=!me()||!!GS.get('welcomed',null);
  const a=me();$('#dHello').textContent=a?t('hello',a.name.trim().split(/\s+/)[0]):t('dash_title');
  $('#dDate').textContent=new Date().toLocaleDateString(DLOC[LANG],{weekday:'long',day:'numeric',month:'long'});
  $('#dPill').innerHTML=pi.before?`<b class="n">${-pi.n+1}</b><span>${t('days_to_start')}</span>`:`<b class="n">${pi.day}/${pi.tot}</b><span>${t('n_day_plan',pi.tot)}</span>`;
@@ -619,7 +619,7 @@ function darkNow(){const th=document.documentElement.dataset.theme;return th?th=
 function bindTheme(){const th=GS.get('theme',null);if(th)document.documentElement.dataset.theme=th;$('#theme').addEventListener('click',()=>{const n=darkNow()?'light':'dark';document.documentElement.dataset.theme=n;GS.set('theme',n)})}
 
 /* ---------- routing ---------- */
-const VIEWS=['dashboard','calc','exercises','plan','diet','log','admin'];
+const VIEWS=['dashboard','calc','exercises','plan','diet','log','admin','about'];
 const cur0=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
 function go(v,keepScroll){
  if(v==='admin'&&!isAdmin())v='dashboard';
@@ -643,6 +643,8 @@ bindLang();bindTheme();applyLang();renderCats();
 fillProfile();$('#wd').value=$('#md').value=$('#cd').value=today();$('#ps').value=plan.start;$('#pd').value=plan.days;
 bindProfile();bindFit();bindEx();bindTimer();bindPlanner();bindPlan();bindDiet();fillDietSelects();bindLog();bindAdmin();updateAcctBtn();
 $('#acct').addEventListener('click',acctPanel);
+$('#welOk').addEventListener('click',()=>{GS.set('welcomed',1);$('#welcome').hidden=true});
+$('#welAgain').addEventListener('click',()=>{GS.del('welcomed');location.hash='dashboard';go('dashboard')});
 const glOk=initGL();
 if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fitGL);ro.observe($('#stageDash'));ro.observe($('#stageEx'));cur=(Math.max(0,planInfo().n-1))%EXD.length}
 else $$('.stage .ph').forEach(p=>{p.removeAttribute('data-i');p.textContent=t('no_webgl')});
