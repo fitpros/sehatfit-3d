@@ -6,7 +6,7 @@
 
 BMI · Diet plan · Daily log · Cardio test · 21 animated exercises · 6 languages
 
-Created by **Imran** ([@fitpros](https://github.com/fitpros))
+Created by **Engineer Imran** · **FitPros** ([@fitpros](https://github.com/fitpros))
 
 ![SehatFit 3D exercises](preview-exercises.png)
 
@@ -112,14 +112,21 @@ sh build.sh
 - Exercise calories: Compendium of Physical Activities (METs).
 
 ## Created by
-**Imran**, GitHub [@fitpros](https://github.com/fitpros)
+**Engineer Imran** · **FitPros**
 
-SehatFit 3D was created by Imran: the idea, the features and the direction of the project are his. Suggestions and feedback are welcome through the repository's issues.
+SehatFit 3D was created by Engineer Imran under the FitPros name: the idea, the features and the direction of the project are his.
+
+<!-- ABOUT: short introduction from Engineer Imran goes here -->
+_About Engineer Imran: coming soon._
+
+**Links**
+- GitHub: [@fitpros](https://github.com/fitpros)
+<!-- LINKS: Instagram and other contact links go here -->
 
 ---
 
 <div align="center">
 
-Made by **Imran** · [github.com/fitpros](https://github.com/fitpros) · © 2026 Imran
+Made by **Engineer Imran** · **FitPros** · [github.com/fitpros](https://github.com/fitpros) · © 2026 Engineer Imran
 
 </div>
