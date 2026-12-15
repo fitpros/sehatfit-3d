@@ -115,13 +115,34 @@ const VCOL=['#e2463c','#e8a317','#1fa968','#3aa6e6','#7b5cff'];
 
 /* ---------- small svg widgets ---------- */
 function arcP(cx,cy,r,a0,a1){const x0=cx+r*Math.cos(a0),y0=cy-r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy-r*Math.sin(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
-function gauge(bmi){
- const A=b=>Math.PI*(1-(Math.min(40,Math.max(15,b))-15)/25);
- const seg=[[15,18.5,'#3aa6e6'],[18.5,25,'#1fa968'],[25,30,'#e8a317'],[30,35,'#f07a20'],[35,40,'#e2463c']];
- const a=A(bmi),nx=100+66*Math.cos(a),ny=100-66*Math.sin(a);
- return `<svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="BMI ${fmt(bmi,1)}">${seg.map(s=>`<path d="${arcP(100,100,80,A(s[0])-.01,A(s[1])+.01)}" stroke="${s[2]}" stroke-width="16" fill="none"/>`).join('')}
- <line x1="100" y1="100" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="currentColor" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="${(a*180/Math.PI-180).toFixed(1)} 100 100" to="0 100 100" dur="1.1s" fill="freeze"/></line><circle cx="100" cy="100" r="7" fill="currentColor"/>
- <text x="22" y="110" font-size="10" fill="currentColor" opacity=".6" font-family="Outfit">15</text><text x="168" y="110" font-size="10" fill="currentColor" opacity=".6" font-family="Outfit">40</text></svg>`}
+/* BMI standard: WHO or Asian cut-offs (default Asian for Urdu, WHO otherwise, until the user picks) */
+function cutStd(){return P.cut==='who'||P.cut==='asia'?P.cut:(LANG==='ur'?'asia':'who')}
+const BANDS={who:[[15,18.5,0],[18.5,25,1],[25,30,2],[30,35,3],[35,40,4],[40,60,5]],asia:[[15,18.5,0],[18.5,23,1],[23,27.5,2],[27.5,60,6]]};
+const bandCol=k=>k===6?'#e2463c':CATC[k],bandName=k=>k===6?t('bmi_ob'):catName(k);
+function bmiBand(bmi,sd){sd=sd||cutStd();const L=BANDS[sd];let j=0;L.forEach((b,i)=>{if(bmi>=b[0])j=i});const k=L[j][2];return {sd,j,k,name:bandName(k),col:bandCol(k),top:sd==='asia'?22.9:24.9}}
+function gauge(bmi,sd){
+ sd=sd||cutStd();const L=BANDS[sd],bd=bmiBand(bmi,sd);
+ const A=b=>Math.PI*(1-(Math.min(40,Math.max(15,b))-15)/25),P2=(r,q)=>[(100+r*Math.cos(q)).toFixed(1),(100-r*Math.sin(q)).toFixed(1)];
+ const a=A(bmi),[nx,ny]=P2(62,a),[mx,my]=P2(80,a);
+ const tk=L.slice(1).map(b=>b[0]).filter(v=>v<40).map(v=>{const[x,y]=P2(97,A(v));return `<text x="${x}" y="${(+y+3).toFixed(1)}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".75" font-family="Outfit">${v}</text>`}).join('');
+ return `<svg class="gauge" viewBox="-6 -8 212 124" role="img" aria-label="BMI ${fmt(bmi,1)}: ${bd.name}">${L.filter(s=>s[0]<40).map((s,i)=>`<path d="${arcP(100,100,80,A(s[0])-.01,A(Math.min(40,s[1]))+.01)}" stroke="${bandCol(s[2])}" stroke-width="16" fill="none" opacity="${i===bd.j?1:.42}"/>`).join('')}${tk}
+ <g><animateTransform attributeName="transform" type="rotate" from="${(a*180/Math.PI-180).toFixed(1)} 100 100" to="0 100 100" dur="1.1s" fill="freeze"/><line x1="100" y1="100" x2="${nx}" y2="${ny}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="${mx}" cy="${my}" r="9" fill="${bd.col}" stroke="#fff" stroke-width="3"/></g><circle cx="100" cy="100" r="7" fill="currentColor"/>
+ <text x="20" y="114" font-size="10" fill="currentColor" opacity=".6" font-family="Outfit">15</text><text x="170" y="114" font-size="10" fill="currentColor" opacity=".6" font-family="Outfit">40</text></svg>`}
+function bandLegend(bmi,sd){const L=BANDS[sd],bd=bmiBand(bmi,sd);return `<ul class="bands">${L.map((b,i)=>`<li${i===bd.j?' class="on"':''}><i style="background:${bandCol(b[2])}"></i><span>${bandName(b[2])}</span><b class="n" dir="ltr">${i===0?'< '+b[1]:i===L.length-1?b[0]+'+':b[0]+'–'+b[1]}</b>${i===bd.j?`<em>${t('you_here')}</em>`:''}</li>`).join('')}</ul>`}
+function cutSeg(sd){return `<div class="cutRow"><span class="mut">${t('cut_lab')}</span><div class="seg sm" role="group" aria-label="${t('cut_lab')}">${['who','asia'].map(x=>`<button type="button" data-cut="${x}" aria-pressed="${sd===x}">${t('cut_'+x)}</button>`).join('')}</div></div><p class="mut cutNote">${t('cut_note_'+sd)}</p>`}
+function goalBox(R,sd){
+ const m=R.h/100,top=(sd==='asia'?22.9:24.9)*m*m,lo=R.lo,def=R.tdee-R.goal,rate=def>0?def*7/7700:0;
+ let h=`<div class="goalBox"><p>${t('hw_for_h')}: <b class="n">${fmt(lo,1)}–${fmt(top,1)}</b> kg</p>`;
+ h+=R.w>top?`<p>${t('to_healthy',`<b class="n">${fmt(R.w-top,1)}</b>`,fmt(top,1))}</p>`:R.w<lo?`<p>${t('to_gain',`<b class="n">${fmt(lo-R.w,1)}</b>`,fmt(lo,1))}</p>`:`<p>${t('in_range')}</p>`;
+ if(R.toLose>0){h+=`<p>${t('your_goal',fmt(R.tgt,1),`<b class="n">${fmt(R.toLose,1)}</b>`)}</p>`;h+=rate>0?`<p class="tip">${t('wk_rate',fmt(rate,2),`<b class="n">${nb(Math.ceil(R.toLose/rate))}</b>`)}</p>`:`<p class="mut">${t('pick_deficit')}</p>`}
+ return h+'</div>'}
+const WB=[[.35,.4],[.4,.5],[.5,.6],[.6,.75]],WC=['#3aa6e6','#1fa968','#e8a317','#e2463c'];
+const whtrIdx=r=>r<.4?0:r<.5?1:r<.6?2:3;
+function whtrBar(r){const p=v=>(Math.min(.75,Math.max(.35,v))-.35)/.4*100;const j=whtrIdx(r);
+ return `<div class="wbar" dir="ltr" role="img" aria-label="${t('whtr')} ${fmt(r,2)}">${WB.map((b,i)=>`<i style="left:${p(b[0]).toFixed(1)}%;width:${(p(b[1])-p(b[0])).toFixed(1)}%;background:${WC[i]};opacity:${i===j?1:.45}"></i>`).join('')}<b style="left:${p(r).toFixed(1)}%"></b></div>
+ <ul class="bands">${WB.map((b,i)=>`<li${i===j?' class="on"':''}><i style="background:${WC[i]}"></i><span>${t('wh'+i)}</span><b class="n" dir="ltr">${i===0?'< 0.4':i===3?'0.6+':b[0].toFixed(1)+'–'+b[1].toFixed(1)}</b>${i===j?`<em>${t('you_here')}</em>`:''}</li>`).join('')}</ul>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cut]');if(!b)return;P.cut=b.dataset.cut;saveProfile();if(!$('#v-calc').hidden)renderCalc();if(!$('#v-dashboard').hidden)renderDash()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(!b)return;const el=$('#'+b.dataset.focus);if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true})});
 function ring(p,col,txt){const C=2*Math.PI*42;p=Math.max(0,Math.min(1,p||0));return `<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="rg" style="--c:${C.toFixed(1)}" cx="50" cy="50" r="42" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" class="rt">${txt}</text></svg>`}
 function countUp(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;root.querySelectorAll('[data-cu]').forEach(el=>{const v=+el.dataset.cu,dec=+(el.dataset.dec||0),t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/900),e=1-Math.pow(1-k,3);el.textContent=fmt(v*e,dec);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 const cu=(v,d=0)=>`<span data-cu="${v}" data-dec="${d}">${fmt(v,d)}</span>`;
@@ -172,11 +193,11 @@ function renderDash(){
  $('#dPill').innerHTML=pi.before?`<b class="n">${-pi.n+1}</b><span>${t('days_to_start')}</span>`:`<b class="n">${pi.day}/${pi.tot}</b><span>${t('n_day_plan',pi.tot)}</span>`;
  const td=today(),wt=water[td]||0,wg=R.waterL*1000,eat=kcalOn(td),pe=protOn(td),st=steps[td]||0;
  const sw=weights.slice().sort((a,b)=>a.d<b.d?-1:1);const ch=sw.length>1?sw[sw.length-1].kg-sw[0].kg:0;
- const wm=weekMin(),ns=nextSplit(),c=CATC[R.cat];
+ const wm=weekMin(),ns=nextSplit(),c=CATC[R.cat],bdD=bmiBand(R.bmi);
  const spark=sw.length>1?(()=>{const ys=sw.map(x=>x.kg),mn=Math.min(...ys),mx=Math.max(...ys);return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width:100%;height:40px;display:block"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${ys.map((y,i)=>(i*100/(ys.length-1)).toFixed(1)+','+(28-(y-mn)/((mx-mn)||1)*26).toFixed(1)).join(' ')}"/></svg>`})():`<p class="mut">${t('spark_empty')}</p>`;
  const vt=tests.filter(x=>x.vo2).slice(-1)[0];
  $('#dashGrid').innerHTML=!R.ok?`<div class="card"><p>${t('bad_profile')} <a href="#calc">${t('nav_calc')}</a></p></div>`:`
- <div class="card" style="--i:0"><h2>BMI <small class="sub">Body mass index</small></h2>${gauge(R.bmi)}<div class="kv" style="justify-content:center"><span class="big">${cu(R.bmi,1)}</span><span class="chip" style="background:${c}">${catName(R.cat)}</span></div><p class="mut" style="text-align:center">${t('healthy_w')}: <span class="n">${fmt(R.lo,0)}–${fmt(R.hi,0)}</span> kg · ${t('asian_std')}: ${asianName(R.asian)}</p></div>
+ <div class="card" style="--i:0"><h2>BMI <small class="sub">Body mass index</small></h2>${gauge(R.bmi)}<div class="kv" style="justify-content:center"><span class="big">${cu(R.bmi,1)}</span><span class="chip" style="background:${bdD.col}">${bdD.name}</span></div><p class="mut" style="text-align:center">${t('healthy_w')}: <span class="n">${fmt(R.lo,0)}–${fmt(bdD.top*R.h*R.h/1e4,0)}</span> kg · ${t('cut_'+bdD.sd)}</p></div>
  <div class="card" style="--i:1"><h2>${t('today_food')}</h2><div class="row" style="flex-wrap:nowrap">${ring(eat/R.goal,eat>R.goal*1.05?'#e8a317':'#1fa968',fmt(eat))}<div><p>${t('of_goal_kcal',nb(R.goal))}</p><p class="mut">${t('protein')}: ${nb(pe)} / ${R.prot[0]}–${R.prot[1]} g</p><p class="mut">${t('steps')}: ${nb(st)}</p></div></div><button class="btn sm" type="button" data-go="diet">${t('open_diet')}</button></div>
  <div class="card" style="--i:2"><h2>${t('water')}</h2><div class="kv"><span class="mid">${fmt(wt/1000,2)}</span><span class="unit">/ ${fmt(R.waterL,1)} L</span></div>
   <div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,wt/wg*100).toFixed(0)}%;background:var(--sky)"></i></div>
@@ -190,16 +211,17 @@ function renderDash(){
  countUp($('#dashGrid'));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-water]');if(!b)return;const d=today();water[d]=Math.max(0,(water[d]||0)+ +b.dataset.water);const R=RNOW();(plan.log[d]=plan.log[d]||{}).w=water[d]>=R.waterL*1000?1:0;save();if(!$('#v-dashboard').hidden)renderDash();if(!$('#v-diet').hidden)renderDiet()});
-/* 3D body shape: current weight, goal weight, or a weight picked on the slider */
-let bodyKg=null,bodyMode='now';
-function bodyFor(kg,R){const m=R.h/100;let bmi=kg/(m*m);if(R.whtr&&bodyMode==='now')bmi+=Math.max(-2,Math.min(4,(R.whtr-.5)*20));return {bmi,sex:P.sex,age:R.a}}
-function renderBodyBar(R){const el=$('#bodyBar');if(!el)return;R=R||RNOW();if(!R.ok||!GL.ok){el.hidden=true;return}el.hidden=false;
- const now=curKg(),goal=R.tgt||R.hi,lo=Math.floor(Math.min(now,goal)-5),hi=Math.ceil(Math.max(now,goal)+10);
- const kg=bodyMode==='goal'?goal:bodyMode==='pick'&&bodyKg!=null?bodyKg:now;const m=R.h/100;
- el.innerHTML=`<span class="lab">${t('body_shape')}</span><div class="seg sm"><button type="button" data-bm="now" aria-pressed="${bodyMode==='now'}">${t('body_now')} ${fmt(now,1)}</button><button type="button" data-bm="goal" aria-pressed="${bodyMode==='goal'}">${t('body_goal')} ${fmt(goal,1)}</button></div><input type="range" id="bodyKg" min="${lo}" max="${hi}" step=".5" value="${kg}" aria-label="${t('body_shape')} kg"><span class="n" id="bodyOut">${fmt(kg,1)} kg · BMI ${fmt(kg/(m*m),1)}</span>`;
- setBody(bodyFor(kg,R))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;bodyMode=b.dataset.bm;bodyKg=null;renderBodyBar()});
-document.addEventListener('input',e=>{if(e.target.id!=='bodyKg')return;const R=RNOW();bodyMode='pick';bodyKg=+e.target.value;const m=R.h/100;$('#bodyOut').textContent=`${fmt(bodyKg,1)} kg · BMI ${fmt(bodyKg/(m*m),1)}`;$$('#bodyBar [data-bm]').forEach(x=>x.setAttribute('aria-pressed','false'));setBody(bodyFor(bodyKg,R))});
+/* 3D body shape: current weight, goal weight, or a weight picked on the slider (dashboard hero and calculator page) */
+const BM={dash:{m:'now',kg:null},calc:{m:'now',kg:null}};
+function bodyFor(kg,R,st){const m=R.h/100;let bmi=kg/(m*m);if(R.whtr&&(!st||st.m==='now'))bmi+=Math.max(-2,Math.min(4,(R.whtr-.5)*20));return {bmi,sex:P.sex,age:R.a}}
+function renderBodyBar(R,w){w=w||'dash';const C=w==='calc',st=BM[w],el=$(C?'#calcBar':'#bodyBar');if(!el)return;R=R||(C?calc(P):RNOW());if(!R.ok||!GL.ok){el.hidden=true;return}el.hidden=false;
+ const now=C?R.w:curKg(),goal=R.tgt||R.hi,lo=Math.max(25,Math.floor(Math.min(now,goal)-5)),hi=Math.ceil(Math.max(now,goal)+10);
+ const kg=st.m==='goal'?goal:st.m==='pick'&&st.kg!=null?st.kg:now;const m=R.h/100;
+ el.innerHTML=`<span class="lab">${t('body_shape')}</span><div class="seg sm"><button type="button" data-bm="now" aria-pressed="${st.m==='now'}">${t('body_now')} ${fmt(now,1)}</button><button type="button" data-bm="goal" aria-pressed="${st.m==='goal'}">${t('body_goal')} ${fmt(goal,1)}</button></div><input type="range" class="bodyKg" min="${lo}" max="${hi}" step=".5" value="${kg}" aria-label="${t('body_shape')} kg"><span class="n bodyOut">${fmt(kg,1)} kg · BMI ${fmt(kg/(m*m),1)}</span>`;
+ if(!$(C?'#v-calc':'#v-dashboard').hidden)setBody(bodyFor(kg,R,st))}
+const barOf=el=>el.closest('#calcBar')?'calc':'dash';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;const w=barOf(b);BM[w].m=b.dataset.bm;BM[w].kg=null;renderBodyBar(null,w)});
+document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('bodyKg'))return;const w=barOf(e.target),st=BM[w],R=w==='calc'?calc(P):RNOW();st.m='pick';st.kg=+e.target.value;const m=R.h/100,bar=e.target.closest('.bodyBar');bar.querySelector('.bodyOut').textContent=`${fmt(st.kg,1)} kg · BMI ${fmt(st.kg/(m*m),1)}`;bar.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed','false'));setBody(bodyFor(st.kg,R,st))});
 function onDashNext(){const n=(cur+1)%EXD.length;setEx(n);dashLabel()}
 function dashLabel(){const x=exT(EXD[cur]);$('#dEx').innerHTML=esc(x.n)+(LANG==='en'?'':`<small class="exEn"> · ${esc(EXD[cur].en)}</small>`);$('#dEx').title=x.n;$('#dExBtn').dataset.ex=cur}
 
@@ -217,13 +239,12 @@ function syncHeight(u){const h=hCm(P);if(u==='cm'){P.hcm=Math.round(h)}else{cons
 function saveP(){saveProfile();renderCalc()}
 function segSync(){$$('#pf .seg[data-k]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(P[sg.dataset.k])===b.dataset.v)));$$('.u-cm').forEach(e=>e.hidden=P.unit!=='cm');$$('.u-ft').forEach(e=>e.hidden=P.unit==='cm');$$('.fem').forEach(e=>e.hidden=P.sex==='m')}
 function renderCalc(){
- segSync();const R=calc(P);const o=$('#calcOut');renderFit();
+ segSync();const R=calc(P);const o=$('#calcOut');renderFit();renderBodyBar(R,'calc');
  if(!R.ok){o.innerHTML=`<div class="card"><p>${t('bad_range')}</p></div>`;return}
  const zs=[[.5,.6,'z1','#3aa6e6'],[.6,.7,'z2','#1fa968'],[.7,.8,'z3','#e8a317'],[.8,.9,'z4','#f07a20'],[.9,1,'z5','#e2463c']];
- const pg=(R.prot[0]+R.prot[1])/2,pkc=pg*4,fk=R.goal*.28,ck=Math.max(0,R.goal-pkc-fk);
+ const sd=cutStd(),bd=bmiBand(R.bmi,sd);const pg=(R.prot[0]+R.prot[1])/2,pkc=pg*4,fk=R.goal*.28,ck=Math.max(0,R.goal-pkc-fk);
  o.innerHTML=`
- <div class="card res" style="--i:0"><h2>BMI <span class="chip" style="background:${CATC[R.cat]}">${catName(R.cat)}</span></h2>${gauge(R.bmi)}<div class="kv" style="justify-content:center"><span class="big">${fmt(R.bmi,1)}</span><span class="unit">kg/m²</span></div>
-  <p>${t('healthy_w')} (WHO): <b class="n">${fmt(R.lo,1)}–${fmt(R.hi,1)}</b> kg</p><p>${t('asian_std')}: <b>${asianName(R.asian)}</b>. ${t('asian_note',`<span class="n">${fmt(R.lo,0)}–${fmt(R.hiA,0)}</span>`)}</p><p class="how">${t('bmi_how')}</p></div>
+ <div class="card res bmiCard" id="bmiCard" style="--i:0"><h2>BMI <span class="chip" style="background:${bd.col}">${bd.name}</span></h2>${cutSeg(sd)}${gauge(R.bmi,sd)}<div class="kv" style="justify-content:center"><span class="big">${fmt(R.bmi,1)}</span><span class="unit">kg/m²</span></div>${bandLegend(R.bmi,sd)}${goalBox(R,sd)}<p class="how">${t('bmi_how')} ${t('bmi_kind')}</p></div>
  <div class="card res" style="--i:1"><h2>${t('calories')} <small>BMR · TDEE</small></h2>
   <div class="row"><div><span class="mid">${fmt(R.bmr)}</span><p class="mut">${t('bmr_l')}</p></div><div><span class="mid">${fmt(R.tdee)}</span><p class="mut">${t('tdee_l')}</p></div></div>
   <p>${t('goal_daily')}: <b class="big" style="font-size:30px">${fmt(R.goal)}</b> <span class="unit">kcal</span></p>${R.floored?`<p class="warnBox">${t('floor_note',R.male?'1,500':'1,200')}</p>`:''}<p class="how">${t('kcal_how')}</p></div>
@@ -233,7 +254,7 @@ function renderCalc(){
  <div class="card res" style="--i:3"><h2>${t('water')}</h2><div class="kv"><span class="big">${fmt(R.waterL,1)}</span><span class="unit">L</span></div><p>${t('glasses_day',nb(Math.round(R.waterL/.25)))}</p><p class="how">${t('water_how')}</p></div>
  <div class="card res" style="--i:4"><h2>${t('bodyfat')} <small>US Navy</small></h2>${R.bf!=null?`<div class="kv"><span class="big">${fmt(R.bf,1)}%</span><span class="chip" style="background:var(--hero)">${bfCat(R.bf,R.male)}</span></div><p>${t('fat_mass')}: ${nb(R.w*R.bf/100,1)} kg · ${t('lean_mass')}: ${nb(R.w*(1-R.bf/100),1)} kg</p>`:`<p class="mut">${t(R.male?'bf_need_m':'bf_need_f')}</p>`}<p class="how">${t('bf_how')}</p></div>
  <div class="card res" style="--i:5"><h2>${t('ideal_w')}</h2><div class="list"><div class="li"><span class="grow">Devine</span><b class="n">${fmt(R.devine,1)} kg</b></div><div class="li"><span class="grow">Robinson</span><b class="n">${fmt(R.robinson,1)} kg</b></div><div class="li"><span class="grow">${t('healthy_bmi_range')}</span><b class="n">${fmt(R.lo,0)}–${fmt(R.hi,0)} kg</b></div></div><p class="how">${t('ideal_how')}</p></div>
- <div class="card res" style="--i:6"><h2>${t('whtr')}</h2>${R.whtr?`<div class="kv"><span class="big">${fmt(R.whtr,2)}</span><span class="chip" style="background:${whtrCat(R.whtr)[1]}">${whtrCat(R.whtr)[0]}</span></div><p>${t('whtr_keep',nb(R.h/2))} ${R.whtr>=.5?t('whtr_lose',nb(num(P.waist)-R.h/2)):''}</p>`:`<p class="mut">${t('enter_waist')}</p>`}<p class="how">${t('whtr_how')}</p></div>
+ <div class="card res" id="whtrCard" style="--i:6"><h2>${t('whtr')} <small>${t('whtr_belly')}</small></h2>${R.whtr?`<div class="kv"><span class="big">${fmt(R.whtr,2)}</span><span class="chip" style="background:${whtrCat(R.whtr)[1]}">${whtrCat(R.whtr)[0]}</span></div>${whtrBar(R.whtr)}<p>${t('whtr_keep',nb(R.h/2))} ${R.whtr>=.5?t('whtr_lose',nb(num(P.waist)-R.h/2)):''}</p>`:`<p class="mut">${t('enter_waist')}</p><button class="btn sm soft" type="button" data-focus="p-waist">${t('add_waist')}</button>`}<p class="how">${t('whtr_how')}</p></div>
  <div class="card res" style="--i:7"><h2>${t('w_goal')}</h2><p>${t('to_target',nb(R.tgt,1),nb(R.toLose,1))}${R.weeks?' '+t('about_weeks',nb(Math.ceil(R.weeks))):''}</p>
   <div class="list"><div class="li"><span class="grow">${t('step5')}</span><b class="n">${fmt(R.w*.95,1)} kg</b></div><div class="li"><span class="grow">${t('step10')}</span><b class="n">${fmt(R.w*.9,1)} kg</b></div></div>
   <p class="tip">${t('liver_tip')}</p></div>
@@ -456,7 +477,7 @@ let DLNS=null;try{if(inIframe()&&window.claude&&typeof window.claude.use==='func
 function download(name,text,type){$('#bTxt').value=text;if(inIframe()){if(DLNS){DLNS.save({filename:name,data:text}).then(()=>toast(t('dl_start'))).catch(e=>{if(!e||e.code!=='declined')toast(t('no_dl_preview'))})}else toast(t('no_dl_preview'));return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast(t('dl_start'))}catch(err){toast(t('dl_fail'))}}
 function bindLog(){
  $('#wf').addEventListener('submit',e=>{e.preventDefault();const kg=num($('#wk').value),d=$('#wd').value||today();if(kg<25||kg>350){toast(t('bad_value'));return}
-  const ex=weights.findIndex(w=>w.d===d);if(ex>=0)weights[ex].kg=kg;else weights.push({d,kg});P.kg=kg;saveProfile();save();$('#wk').value='';renderW();bodyMode='now';renderBodyBar();toast(t('saved'))});
+  const ex=weights.findIndex(w=>w.d===d);if(ex>=0)weights[ex].kg=kg;else weights.push({d,kg});P.kg=kg;saveProfile();save();$('#wk').value='';renderW();BM.dash.m='now';renderBodyBar();toast(t('saved'))});
  $('#mf').addEventListener('submit',e=>{e.preventDefault();const cm=num($('#mw').value),d=$('#md').value||today();if(cm<40||cm>200){toast(t('bad_value'));return}
   const ex=waistLog.findIndex(w=>w.d===d);if(ex>=0)waistLog[ex].cm=cm;else waistLog.push({d,cm});P.waist=cm;saveProfile();save();$('#mw').value='';renderM();toast(t('saved'))});
  $('#cf').addEventListener('submit',e=>{e.preventDefault();const c={d:$('#cd').value||today(),t:$('#ct').value,km:num($('#ck').value),min:num($('#cm').value)};if(c.min<=0||c.min>600){toast(t('bad_value'));return}
@@ -523,7 +544,7 @@ function drawWiz(){
   <label>${t('goal')}<select id="wGoal">${[-750,-500,-250,0,300].map(v=>`<option value="${v}" ${v==D.goal?'selected':''}>${t('goal_'+String(v).replace('-','m'))}</option>`).join('')}</select></label>
   <label>${t('target_kg')}<input type="number" inputmode="decimal" id="wT" min="30" max="300" step="0.5" value="${D.target}" required></label>
   <button class="btn wide" type="submit">${t('see_result')}</button></form><button class="btn soft wide" type="button" data-wb>${t('back')}</button>`;
- if(s===4){const R=calc(D);const mp=mealPlan(R.goal);h=`<h2>${t('wz_done')}</h2>${R.ok?`<div class="kv" style="justify-content:center"><span class="big">${fmt(R.bmi,1)}</span><span class="chip" style="background:${CATC[R.cat]}">${catName(R.cat)}</span></div>
+ if(s===4){const R=calc(D);const mp=mealPlan(R.goal);h=`<h2>${t('wz_done')}</h2>${R.ok?`<div class="kv" style="justify-content:center"><span class="big">${fmt(R.bmi,1)}</span><span class="chip" style="background:${bmiBand(R.bmi).col}">${bmiBand(R.bmi).name}</span></div>
   <div class="list"><div class="li"><span class="grow">${t('goal_daily')}</span><b class="n">${fmt(R.goal)} kcal</b></div><div class="li"><span class="grow">${t('protein')}</span><b class="n">${R.prot[0]}–${R.prot[1]} g</b></div><div class="li"><span class="grow">${t('water')}</span><b class="n">${fmt(R.waterL,1)} L</b></div><div class="li"><span class="grow">${t('healthy_w')}</span><b class="n">${fmt(R.lo,0)}–${fmt(R.hi,0)} kg</b></div>${R.weeks?`<div class="li"><span class="grow">${t('time_to_target')}</span><b class="n">≈ ${Math.ceil(R.weeks)} ${t('weeks')}</b></div>`:''}</div>
   <p class="mut" style="margin-top:6px">${t('wz_meals')}: ${mp.map(x=>t('meal_'+x.m)+' '+fmt(x.kcal)).join(' · ')} kcal</p>`:`<p>${t('bad_range')}</p>`}
   <button class="btn wide" type="button" data-wgo="diet">${t('see_diet')}</button><button class="btn soft wide" type="button" data-wgo="calc">${t('take_test')}</button><button class="btn soft wide" type="button" data-wgo="dashboard">${t('open_dash')}</button>`}
@@ -627,7 +648,8 @@ function go(v,keepScroll){
  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
  if(v==='dashboard')renderDash();if(v==='calc')renderCalc();if(v==='exercises'){renderExList();renderExInfo()}if(v==='plan'){renderPlanner();renderPlanTop();renderCal()}if(v==='diet')renderDiet();if(v==='log'){renderW();renderM();renderC();renderS()}if(v==='admin')renderAdmin();
  if(GL.ok){if(v==='dashboard'){$('#stageDash').appendChild(canvas);mode='dash';setEx(cur);autoRot=!matchMedia('(prefers-reduced-motion: reduce)').matches;dashLabel()}
-  else if(v==='exercises'){$('#stageEx').appendChild(canvas);mode='ex';setEx(exSel);autoRot=false;setRotBtn();setPlayBtn()}fitGL()}
+  else if(v==='exercises'){$('#stageEx').appendChild(canvas);mode='ex';setEx(exSel);autoRot=false;setRotBtn();setPlayBtn()}
+  else if(v==='calc'){$('#stageCalc').appendChild(canvas);mode='calc';calcView();autoRot=!matchMedia('(prefers-reduced-motion: reduce)').matches;renderBodyBar(null,'calc')}fitGL()}
  if(!keepScroll)window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.id==='dExBtn')exSel=cur;const v=b.dataset.go;if(location.hash==='#'+v)go(v);else location.hash=v;
@@ -646,7 +668,7 @@ $('#acct').addEventListener('click',acctPanel);
 $('#welOk').addEventListener('click',()=>{GS.set('welcomed',1);$('#welcome').hidden=true});
 $('#welAgain').addEventListener('click',()=>{GS.del('welcomed');location.hash='dashboard';go('dashboard')});
 const glOk=initGL();
-if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fitGL);ro.observe($('#stageDash'));ro.observe($('#stageEx'));cur=(Math.max(0,planInfo().n-1))%EXD.length}
+if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fitGL);ro.observe($('#stageDash'));ro.observe($('#stageEx'));ro.observe($('#stageCalc'));cur=(Math.max(0,planInfo().n-1))%EXD.length}
 else $$('.stage .ph').forEach(p=>{p.removeAttribute('data-i');p.textContent=t('no_webgl')});
 const cro=new ResizeObserver(()=>{if(!$('#v-log').hidden){drawW();drawM();drawC()}});cro.observe($('#wChart'));
 go(cur0());

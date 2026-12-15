@@ -157,7 +157,10 @@ function setBody(o){
  for(const k of ['thigh','uarm','farm','calf'])for(const o of HL[k])if(o.geometry.type==='CylinderGeometry'||o.geometry.type==='SphereGeometry')sc(o,1+({thigh:.22,uarm:.18,farm:.1,calf:.12})[k]*fz);
  const age=+BODY.age||30,g=Math.max(0,Math.min(1,(age-45)/30));MAT.hair.color.setRGB(.09+.5*g,.067+.5*g,.05+.5*g);
 }
-function bodyPosture(){const age=+BODY.age||30;if(mode!=='dash'||age<50)return;const k=Math.min(1,(age-50)/30);B.chest.rotation.x+=RD(5*k);B.neck.rotation.x+=RD(7*k)}
+/* calculator page: the character stands still (no equipment, no glow) so the body shape is easy to see */
+function calcView(){for(const k in EQ)EQ[k].visible=false;for(const db of DB)db.visible=false;setHL([]);CAM={yaw:.5,pitch:.08,y:.95,d:3.05};yaw=CAM.yaw;pitch=CAM.pitch;phase=0}
+function idlePose(s){const b=Math.sin(s*1.7);B.chest.rotation.x=-RD(1.4*b);B.neck.rotation.x=RD(.8*b);arms((i,sg)=>{B.sh[i].rotation.z=sg*RD(9+1.2*b)})}
+function bodyPosture(){const age=+BODY.age||30;if(mode==='ex'||age<50)return;const k=Math.min(1,(age-50)/30);B.chest.rotation.x+=RD(5*k);B.neck.rotation.x+=RD(7*k)}
 function setHL(list){for(const k in HL)for(const o of HL[k])o.material=list.includes(k)?MAT.hl:o.userData.base;if(HEART)HEART.visible=list.includes('heart')}
 function resetPose(){
  B.root.position.set(0,STAND,0);B.root.rotation.set(0,0,0);
@@ -256,10 +259,10 @@ function loop(now){
  if(!canvas.isConnected||document.hidden||!canvas.offsetParent)return;
  const id=EXD[cur].id,d=POSE[id];
  if(playing){phase+=dt*speed/d.dur;clk+=dt*speed;exClock+=dt*speed;while(phase>=1){phase-=1;reps++}}
- if(autoRot&&!dragging)yaw+=dt*(mode==='dash'?.22:.35);
- resetPose();d.pose(phase);bodyPosture();
+ if(autoRot&&!dragging)yaw+=dt*(mode==='ex'?.35:.22);
+ resetPose();if(mode==='calc')idlePose(now/1000);else d.pose(phase);bodyPosture();
  MAT.hl.emissiveIntensity=.35+.3*Math.sin(now/240);
  placeCam();renderer.render(scene,camera);
  if(mode==='ex'){const hold=d.count==='s';const c=hold?t('n_sec',Math.floor(exClock)):t('n_rep',reps);if(c!==lastCnt){lastCnt=c;cntEl.textContent=c}cueTick(phase,exClock,hold)}
- else if(exClock>9){onDashNext()}
+ else if(mode==='dash'&&exClock>9){onDashNext()}
 }
