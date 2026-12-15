@@ -244,6 +244,13 @@ body.lock{overflow:hidden}
 .tbl td.n,.tbl td .n{font-family:Outfit,system-ui,sans-serif}
 .start{border:2px solid var(--acc)}
 .start ol{margin:6px 0}
+.annBar{display:flex;align-items:center;gap:10px;max-width:1180px;margin:10px auto 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#ffc414 26%,var(--card));font-size:15px}
+.annBar[hidden]{display:none}.annBar .grow{flex:1;white-space:pre-line}.annBar .ai{font-size:20px}.annBar .x{position:static;background:none;border:0;font-size:22px;cursor:pointer;color:inherit;line-height:1}
+.admCards{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));margin-bottom:10px}
+.admTools{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:12px;align-items:start}
+.admTools textarea{width:100%;font:inherit;border-radius:10px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:inherit;resize:vertical}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}.pill.on{background:color-mix(in srgb,#22c55e 22%,var(--card))}.pill.off{background:color-mix(in srgb,#ffc414 30%,var(--card))}
+label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px}label.chk input{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -257,6 +264,7 @@ body.lock{overflow:hidden}
 </header>
 
 <main>
+<div class="annBar" id="annBar" role="status" hidden></div>
 <!-- DASHBOARD -->
 <section id="v-dashboard" class="view">
  <div class="hero"><div class="in">
@@ -468,8 +476,26 @@ body.lock{overflow:hidden}
 <section id="v-admin" class="view wrap" hidden>
  <h1 class="vh"><span data-i="admin"></span> <small class="sub">Admin</small></h1>
  <p class="mut" id="adminMode"></p>
- <div class="row" style="margin:8px 0"><input type="search" id="adminQ" data-ip="admin_search" data-ia="admin_search" style="flex:2 1 14em"><button class="btn soft" type="button" id="adminCsv" data-i="csv_file"></button><button class="btn soft" type="button" id="adminCopy" data-i="copy_sheet"></button></div>
+ <div class="row" style="margin:8px 0"><input type="search" id="adminQ" data-ip="admin_search" data-ia="admin_search" style="flex:2 1 14em"><select id="adminF" data-ia="adm_filter" style="flex:1 1 9em"><option value="all" data-i="adm_f_all"></option><option value="inactive" data-i="adm_f_inactive"></option><option value="active" data-i="adm_f_active"></option><option value="new7" data-i="adm_f_new7"></option></select><button class="btn soft" type="button" id="adminCsv" data-i="csv_file"></button><button class="btn soft" type="button" id="adminCopy" data-i="copy_sheet"></button></div>
  <div id="adminOut"></div>
+ <div class="grid admTools">
+  <div class="card f1" id="adminMail">
+   <h3 data-i="am_h"></h3>
+   <p class="mut" data-i="am_note"></p>
+   <button class="btn soft sm" type="button" id="amInact" data-i="am_pick_inact"></button>
+   <label><span data-i="am_sub"></span><input id="amSub" maxlength="140"></label>
+   <label><span data-i="am_body"></span><textarea id="amBody" rows="8"></textarea></label>
+   <p class="mut" id="amInfo"></p>
+   <div class="row"><button class="btn" type="button" id="amGmail" data-i="am_gmail"></button><button class="btn soft" type="button" id="amApp" data-i="am_app"></button><button class="btn soft" type="button" id="amCopy" data-i="am_copy"></button></div>
+  </div>
+  <div class="card f1" id="adminAnn">
+   <h3 data-i="an_h"></h3>
+   <p class="mut" data-i="an_note"></p>
+   <label><span data-i="an_text"></span><textarea id="anTxt" rows="3" maxlength="300"></textarea></label>
+   <div class="row"><button class="btn" type="button" id="anSave" data-i="an_save"></button><button class="btn soft" type="button" id="anClear" data-i="an_clear"></button></div>
+   <p class="mut" id="anInfo" aria-live="polite"></p>
+  </div>
+ </div>
 </section>
 </main>
 
@@ -912,7 +938,46 @@ signed_up:["شمولیت","Signed up","تاريخ التسجيل","Inscription",
 last_active:["آخری بار فعال","Last active","آخر نشاط","Dernière activité","Son etkinlik","Был активен"],
 important:["ضروری بات:","Important:","مهم:","Important :","Önemli:","Важно:"],
 disclaimer:["یہ سب مشہور فارمولوں سے بنے اندازے ہیں، طبی مشورہ نہیں۔ جگر کی چربی، شوگر، بلڈ پریشر یا کسی بیماری میں ورزش اور ڈائٹ ڈاکٹر کے مشورے سے کریں۔ سینے میں درد، چکر یا سانس پھولنے پر فوراً ورزش روک دیں۔","These are estimates from well-known formulas, not medical advice. With fatty liver, diabetes, high blood pressure or any illness, plan exercise and diet with your doctor. Stop at once if you feel chest pain, dizziness or shortness of breath.","هذه تقديرات من معادلات معروفة وليست نصيحة طبية. مع الكبد الدهني أو السكري أو الضغط أو أي مرض، خطط للتمرين والغذاء مع طبيبك. توقف فورًا عند ألم الصدر أو الدوار أو ضيق النفس.","Ce sont des estimations issues de formules connues, pas un avis médical. En cas de foie gras, diabète, hypertension ou maladie, voyez avec votre médecin. Arrêtez immédiatement en cas de douleur thoracique, vertige ou essoufflement.","Bunlar bilinen formüllerden tahminlerdir, tıbbi tavsiye değildir. Yağlı karaciğer, diyabet, tansiyon veya herhangi bir hastalıkta egzersiz ve diyeti doktorunuzla planlayın. Göğüs ağrısı, baş dönmesi veya nefes darlığında hemen durun.","Это оценки по известным формулам, а не медицинский совет. При жировой болезни печени, диабете, гипертонии или других болезнях согласуйте нагрузки и питание с врачом. Немедленно остановитесь при боли в груди, головокружении или одышке."],
-methods:["فارمولے اور حوالے","Formulas and sources","المعادلات والمصادر","Formules et sources","Formüller ve kaynaklar","Формулы и источники"]
+methods:["فارمولے اور حوالے","Formulas and sources","المعادلات والمصادر","Formules et sources","Formüller ve kaynaklar","Формулы и источники"],
+email_ok_lab:["مجھے ای میل پر یاد دہانیاں اور خبریں بھیجیں","Send me reminders and news by email","أرسل لي تذكيرات وأخبارًا عبر البريد","M’envoyer des rappels et des nouvelles par e-mail","Bana e-postayla hatırlatma ve haber gönder","Присылать мне напоминания и новости по e-mail"],
+email_ok_note:["آپ اسے کبھی بھی اکاؤنٹ میں جا کر بند کر سکتے ہیں۔","You can turn this off anytime in Account.","يمكنك إيقافه في أي وقت من الحساب.","Vous pouvez le désactiver à tout moment dans Compte.","Bunu istediğin zaman Hesap bölümünden kapatabilirsin.","Это можно отключить в любой момент в разделе «Аккаунт»."],
+adm_status:["حالت","Status","الحالة","Statut","Durum","Статус"],
+adm_mail_col:["ای میل کی اجازت","Email OK","يقبل البريد","E-mail OK","E-posta izni","Письма"],
+adm_mail_no:["بند","Off","متوقف","Non","Kapalı","Выкл."],
+adm_active:["فعال","Active","نشط","Actif","Aktif","Активен"],
+adm_inactive_d:["غیر فعال · {0} دن","Inactive · {0} d","غير نشط · {0} يوم","Inactif · {0} j","Pasif · {0} gün","Неактивен · {0} дн."],
+adm_new_today:["آج نئے","New today","جدد اليوم","Nouveaux aujourd’hui","Bugün yeni","Новые сегодня"],
+adm_new_week:["اس ہفتے نئے","New this week","جدد هذا الأسبوع","Nouveaux cette semaine","Bu hafta yeni","Новые за неделю"],
+adm_active_3:["فعال (3 دن میں لاگ)","Active (logged in 3 days)","نشطون (سجلوا خلال 3 أيام)","Actifs (suivi sous 3 j)","Aktif (3 günde kayıt)","Активны (запись за 3 дня)"],
+adm_inactive_3:["غیر فعال (3+ دن سے لاگ نہیں)","Inactive (no log 3+ days)","غير نشطين (لا تسجيل 3+ أيام)","Inactifs (rien depuis 3+ j)","Pasif (3+ gündür kayıt yok)","Неактивны (нет записей 3+ дня)"],
+adm_sel_all:["سب منتخب کریں","Select all","تحديد الكل","Tout sélectionner","Tümünü seç","Выбрать всех"],
+adm_sel_n:["{0} صارف منتخب","{0} selected","{0} محدد","{0} sélectionné(s)","{0} seçili","Выбрано: {0}"],
+adm_optout_n:["{0} نے ای میل بند کی ہے (شامل نہیں)","{0} turned emails off (left out)","{0} أوقفوا البريد (مستبعدون)","{0} ont refusé les e-mails (exclus)","{0} kişi e-postayı kapattı (dahil değil)","{0} отключили письма (не включены)"],
+adm_pick_first:["پہلے صارفین منتخب کریں","Select users first","حدد المستخدمين أولًا","Sélectionnez d’abord des utilisateurs","Önce kullanıcı seç","Сначала выберите пользователей"],
+adm_too_long:["بہت زیادہ پتے ہیں، Gmail یا «ای میلز کاپی» استعمال کریں","Too many addresses for the mail app. Use Gmail or Copy emails.","عناوين كثيرة لتطبيق البريد. استخدم Gmail أو نسخ العناوين.","Trop d’adresses pour l’app mail. Utilisez Gmail ou Copier les e-mails.","Posta uygulaması için çok fazla adres. Gmail ya da E-postaları kopyala’yı kullan.","Слишком много адресов для почтового приложения. Используйте Gmail или «Копировать адреса»."],
+adm_filter:["فلٹر","Filter","تصفية","Filtre","Filtre","Фильтр"],
+adm_f_all:["سب صارفین","All users","كل المستخدمين","Tous","Tüm kullanıcılar","Все"],
+adm_f_inactive:["غیر فعال (3+ دن)","Inactive (3+ days)","غير نشطين (3+ أيام)","Inactifs (3+ j)","Pasif (3+ gün)","Неактивные (3+ дня)"],
+adm_f_active:["فعال","Active","نشطون","Actifs","Aktif","Активные"],
+adm_f_new7:["اس ہفتے نئے","New this week","جدد هذا الأسبوع","Nouveaux (7 j)","Bu hafta yeni","Новые за неделю"],
+am_h:["صارفین کو یاد دہانی ای میل","Reminder email to users","بريد تذكير للمستخدمين","E-mail de rappel aux utilisateurs","Kullanıcılara hatırlatma e-postası","Письмо-напоминание пользователям"],
+am_note:["صارفین منتخب کریں، پھر بٹن دبائیں۔ آپ کی ای میل ایپ یا Gmail میں تیار ڈرافٹ کھلے گا (سب BCC میں)۔ بھیجنا آپ خود دبائیں گے۔ جنہوں نے ای میل بند کی ہے وہ شامل نہیں ہوتے۔","Select users, then press a button. A ready draft opens in Gmail or your mail app, with everyone in BCC. You press Send yourself. People who turned emails off are left out.","حدد المستخدمين ثم اضغط زرًا. تُفتح مسودة جاهزة في Gmail أو تطبيق البريد والجميع في BCC. أنت من يضغط إرسال. من أوقف البريد مستبعد.","Sélectionnez des utilisateurs puis un bouton. Un brouillon s’ouvre dans Gmail ou votre app mail, tous en Cci. C’est vous qui envoyez. Ceux qui ont refusé les e-mails sont exclus.","Kullanıcıları seç, sonra bir düğmeye bas. Gmail’de ya da posta uygulamanda hazır bir taslak açılır, herkes BCC’de. Gönder’e sen basarsın. E-postayı kapatanlar dahil edilmez.","Выберите пользователей и нажмите кнопку. Готовый черновик откроется в Gmail или почтовом приложении, все в скрытой копии. «Отправить» нажимаете вы. Отключившие письма не включаются."],
+am_pick_inact:["غیر فعال صارفین منتخب کریں","Select inactive users","حدد غير النشطين","Sélectionner les inactifs","Pasif kullanıcıları seç","Выбрать неактивных"],
+am_sub:["عنوان","Subject","الموضوع","Objet","Konu","Тема"],
+am_body:["پیغام","Message","الرسالة","Message","Mesaj","Текст"],
+am_gmail:["Gmail میں ڈرافٹ کھولیں","Open draft in Gmail","فتح المسودة في Gmail","Ouvrir dans Gmail","Gmail’de taslak aç","Открыть в Gmail"],
+am_app:["ای میل ایپ میں کھولیں","Open in mail app","فتح في تطبيق البريد","Ouvrir dans l’app mail","Posta uygulamasında aç","Открыть в почте"],
+am_copy:["ای میلز کاپی کریں","Copy emails","نسخ العناوين","Copier les e-mails","E-postaları kopyala","Копировать адреса"],
+am_sub_def:["آج اپنا SehatFit 3D لاگ کریں 💪","Log your SehatFit 3D day today 💪","سجّل يومك في SehatFit 3D اليوم 💪","Notez votre journée SehatFit 3D aujourd’hui 💪","Bugün SehatFit 3D günlüğünü doldur 💪","Отметьте сегодня свой день в SehatFit 3D 💪"],
+am_body_def:["السلام علیکم!\n\nکچھ دن سے آپ کا SehatFit 3D لاگ نہیں آیا۔ آج کا وزن، پانی اور ورزش لکھیں، صرف 1 منٹ لگتا ہے۔\n\nکھولیں: {0}\n\nشکریہ،\nانجینئر عمران · FitPros\n\nیہ ای میلز نہیں چاہییں؟ SehatFit 3D میں اکاؤنٹ میں جا کر «ای میل یاد دہانیاں» بند کر دیں۔","Hi!\n\nWe haven’t seen your SehatFit 3D log for a few days. Add today’s weight, water and workout. It takes 1 minute.\n\nOpen: {0}\n\nThanks,\nEngineer Imran · FitPros\n\nDon’t want these emails? In SehatFit 3D, open Account and turn off email reminders.","مرحبًا!\n\nلم نرَ سجلك في SehatFit 3D منذ أيام. أضف وزن اليوم والماء والتمرين، يستغرق دقيقة واحدة.\n\nافتح: {0}\n\nشكرًا،\nالمهندس عمران · FitPros\n\nلا تريد هذه الرسائل؟ افتح الحساب في SehatFit 3D وأوقف تذكيرات البريد.","Bonjour !\n\nVotre suivi SehatFit 3D est en pause depuis quelques jours. Notez le poids, l’eau et la séance du jour : 1 minute suffit.\n\nOuvrir : {0}\n\nMerci,\nIngénieur Imran · FitPros\n\nVous ne voulez plus ces e-mails ? Dans SehatFit 3D, ouvrez Compte et désactivez les rappels.","Merhaba!\n\nBirkaç gündür SehatFit 3D kaydını görmedik. Bugünkü kilonu, suyunu ve antrenmanını ekle, 1 dakika sürer.\n\nAç: {0}\n\nTeşekkürler,\nMühendis İmran · FitPros\n\nBu e-postaları istemiyor musun? SehatFit 3D’de Hesap’ı açıp e-posta hatırlatmalarını kapat.","Здравствуйте!\n\nВы несколько дней не заходили в SehatFit 3D. Запишите сегодняшний вес, воду и тренировку — это 1 минута.\n\nОткрыть: {0}\n\nСпасибо,\nИнженер Имран · FitPros\n\nНе хотите получать письма? В SehatFit 3D откройте «Аккаунт» и отключите напоминания."],
+an_h:["ایپ میں اعلان","In-app announcement","إعلان داخل التطبيق","Annonce dans l’app","Uygulama içi duyuru","Объявление в приложении"],
+an_note:["یہ پیغام ہر صارف کو اگلی بار لاگ اِن پر اوپر دکھے گا۔","Every user sees this at the top next time they sign in.","يراه كل مستخدم أعلى الصفحة عند دخوله التالي.","Chaque utilisateur le verra en haut à sa prochaine connexion.","Her kullanıcı bir sonraki girişinde bunu üstte görür.","Каждый пользователь увидит это вверху при следующем входе."],
+an_text:["اعلان کا متن","Announcement text","نص الإعلان","Texte de l’annonce","Duyuru metni","Текст объявления"],
+an_save:["اعلان لگائیں","Publish announcement","نشر الإعلان","Publier l’annonce","Duyuruyu yayınla","Опубликовать"],
+an_clear:["اعلان ہٹائیں","Remove announcement","إزالة الإعلان","Retirer l’annonce","Duyuruyu kaldır","Убрать объявление"],
+ann_live:["اعلان لگ گیا۔ صارفین اگلی بار لاگ اِن پر دیکھیں گے۔","Announcement is live. Users see it next time they sign in.","الإعلان منشور. سيراه المستخدمون عند دخولهم التالي.","Annonce publiée. Les utilisateurs la verront à leur prochaine connexion.","Duyuru yayında. Kullanıcılar bir sonraki girişte görecek.","Объявление опубликовано. Пользователи увидят его при следующем входе."],
+ann_off:["اعلان ہٹا دیا گیا۔","Announcement removed.","تمت إزالة الإعلان.","Annonce retirée.","Duyuru kaldırıldı.","Объявление убрано."],
+ann_rules:["پہلے Firebase کے rules ایک بار اپڈیٹ کرنے ہیں: repo کی firebase/firestore.rules فائل Firebase console → Firestore → Rules میں پیسٹ کر کے Publish کریں۔","Firebase rules need one update first: paste the repo’s firebase/firestore.rules into Firebase console → Firestore → Rules, then Publish.","يجب تحديث قواعد Firebase مرة واحدة: الصق ملف firebase/firestore.rules في Firebase console ← Firestore ← Rules ثم انشر.","Mettez d’abord à jour les règles Firebase : collez firebase/firestore.rules dans Firebase console → Firestore → Rules, puis Publier.","Önce Firebase kurallarını bir kez güncelle: firebase/firestore.rules dosyasını Firebase console → Firestore → Rules’a yapıştırıp Yayınla.","Сначала обновите правила Firebase: вставьте firebase/firestore.rules в Firebase console → Firestore → Rules и нажмите Publish."],
 };
 function t(k,...a){const r=TX[k];let s=r?(r[LI[LANG]]||r[1]):k;return a.length?s.replace(/\{(\d)\}/g,(m,i)=>a[i]!=null?a[i]:''):s}
 function applyLang(){
@@ -1472,17 +1537,18 @@ const FB_LOCAL=['auth/operation-not-allowed','auth/configuration-not-found','aut
 function goLocal(){FB.off=true;toast(t('online_off'))}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;setTimeout(()=>no(new Error('timeout')),9000);document.head.appendChild(s)})}
 const authMsg=e=>{const c=e&&e.code||'';return t(c==='auth/email-already-in-use'?'email_used':c==='auth/weak-password'?'pw_short':/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)?'wrong_pw':c==='auth/too-many-requests'?'too_many':'login_fail')}
+function isAdmin(){const u=online()&&FB.ready&&FB.auth&&FB.auth.currentUser;return !!(u&&u.email&&SF_CONFIG.adminEmails.includes(String(u.email).toLowerCase()))}
 async function fbInit(){
  if(!online()||FB.ready)return FB.ready;if(FB.p)return FB.p;FB.p=(async()=>{
  const v='https://www.gstatic.com/firebasejs/10.12.2/';
  try{await loadScript(v+'firebase-app-compat.js');await loadScript(v+'firebase-auth-compat.js');await loadScript(v+'firebase-firestore-compat.js');
-  firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true}catch(e){FB.ready=false;FB.off=true}
+  firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true;if(FB.auth.onAuthStateChanged)FB.auth.onAuthStateChanged(u=>{if(u)showAnn();else hideAnn()})}catch(e){FB.ready=false;FB.off=true}
  return FB.ready})();return FB.p;
 }
 function dump(){const o={app:'SehatFit3D',v:2};for(const k of DATAK)o[k]=store.get(k,null);return o}
 function summary(){const R=RNOW();const a=me()||{};const last=[...weights.map(x=>x.d),...cardio.map(x=>x.d),...sessions.map(x=>x.d),...food.map(x=>x.d)].sort().pop()||'';
  const vt=tests.filter(x=>x.vo2).slice(-1)[0];
- return {name:a.name||'',email:a.email||'',created:a.created||'',lastActive:a.last||a.created||'',sex:P.sex,age:num(P.age),heightCm:Math.round(R.h),weightKg:Math.round(curKg()*10)/10,bmi:R.ok?Math.round(R.bmi*10)/10:null,goalKcal:Math.round(R.goal),goal:num(P.goal),targetKg:num(P.target),waistCm:num(P.waist),workouts:sessions.length+cardio.length,lastLog:last,vo2max:vt?Math.round(vt.vo2*10)/10:null,lang:LANG}}
+ return {name:a.name||'',email:a.email||'',created:a.created||'',lastActive:a.last||a.created||'',sex:P.sex,age:num(P.age),heightCm:Math.round(R.h),weightKg:Math.round(curKg()*10)/10,bmi:R.ok?Math.round(R.bmi*10)/10:null,goalKcal:Math.round(R.goal),goal:num(P.goal),targetKg:num(P.target),waistCm:num(P.waist),workouts:sessions.length+cardio.length,lastLog:last,vo2max:vt?Math.round(vt.vo2*10)/10:null,lang:LANG,emailOk:P.emailOk!==false}}
 let syncT=null;
 function queueSync(){if(!UID)return;const a=me();if(a){a.last=new Date().toISOString();GS.set('accounts',accounts)}
  if(!online())return;clearTimeout(syncT);syncT=setTimeout(pushRemote,2500)}
@@ -1504,7 +1570,7 @@ const API={
   const keep=UID;const out=[];for(const a of accounts){UID=a.id;loadState();out.push(summary())}UID=keep;loadState();return out}
 };
 function adoptLegacy(id){if(accounts.length)return;for(const k of DATAK){const v=GS.get(k,null);if(v!=null&&GS.get('u.'+id+'.'+k,null)==null)GS.set('u.'+id+'.'+k,v)}}
-function useAccount(a){if(!accounts.find(x=>x.id===a.id))accounts.push(a);GS.set('accounts',accounts);UID=a.id;GS.set('cur',UID);loadState();split=null;selDay=null;updateAcctBtn();fillProfile();$('#ps').value=plan.start;$('#pd').value=plan.days}
+function useAccount(a){if(!accounts.find(x=>x.id===a.id))accounts.push(a);GS.set('accounts',accounts);UID=a.id;GS.set('cur',UID);loadState();split=null;selDay=null;updateAcctBtn();fillProfile();$('#ps').value=plan.start;$('#pd').value=plan.days;showAnn()}
 
 /* ---------- calculations ---------- */
 const CATC=['#3aa6e6','#1fa968','#e8a317','#f07a20','#e2463c','#b3261e'];
@@ -1906,11 +1972,11 @@ function acctPanel(){
  const a=me();if(!a)return loginPanel();
  const others=accounts.filter(x=>x.id!==a.id);
  openOv(`<button type="button" class="x" data-close aria-label="${t('close')}">×</button><h2>${t('account')}</h2>
- <form id="aEdit" class="f1"><label>${t('name')}<input id="aName" value="${esc(a.name)}" autocomplete="name" maxlength="60" required></label><label>${t('email')}<input type="email" id="aEmail" value="${esc(a.email)}" autocomplete="email" maxlength="120" required ${online()?'readonly':''}></label><button class="btn" type="submit">${t('save')}</button></form>
+ <form id="aEdit" class="f1"><label>${t('name')}<input id="aName" value="${esc(a.name)}" autocomplete="name" maxlength="60" required></label><label>${t('email')}<input type="email" id="aEmail" value="${esc(a.email)}" autocomplete="email" maxlength="120" required ${online()?'readonly':''}></label><label class="chk"><input type="checkbox" id="aMail" ${P.emailOk!==false?'checked':''}><span>${t('email_ok_lab')}</span></label><button class="btn" type="submit">${t('save')}</button></form>
  <p class="mut">${t(online()?'store_online':'store_local')}</p>
  ${others.length&&!online()?`<h3>${t('other_profiles')}</h3><div class="list">${others.map(x=>`<button type="button" class="li pick" data-use="${x.id}"><span class="grow">${esc(x.name)}</span><span class="mut">${esc(x.email)}</span></button>`).join('')}</div>`:''}
  <div class="row" style="margin-top:10px"><button class="btn soft" type="button" data-newacct>${t('add_profile')}</button><button class="btn soft" type="button" data-logout>${t('logout')}</button></div>
- <div class="row" style="margin-top:8px">${!online()||SF_CONFIG.adminEmails.includes((a.email||'').toLowerCase())?`<button class="btn soft sm" type="button" data-go="admin" data-close>${t('admin')}</button>`:''}<button class="btn sm danger" type="button" data-delacct>${t('delete_profile')}</button></div>`);
+ <div class="row" style="margin-top:8px">${isAdmin()?`<button class="btn soft sm" type="button" data-go="admin" data-close>${t('admin')}</button>`:''}<button class="btn sm danger" type="button" data-delacct>${t('delete_profile')}</button></div>`);
 }
 function loginPanel(msg){
  openOv(`<h2>${t('login')}</h2>${msg?`<p class="warnBox">${esc(msg)}</p>`:''}
@@ -1923,11 +1989,11 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='ov'){if(me())closeOv();return}
  const u=e.target.closest('[data-use]');if(u){const a=accounts.find(x=>x.id===u.dataset.use);if(a){useAccount(a);closeOv();go(cur0());toast(t('hello',a.name))}return}
  if(e.target.closest('[data-newacct]')){wizard(1,true);return}
- if(e.target.closest('[data-logout]')){await flushSync();await API.signOut();UID=null;GS.set('cur',null);loadState();updateAcctBtn();loginPanel();return}
+ if(e.target.closest('[data-logout]')){await flushSync();await API.signOut();hideAnn();UID=null;GS.set('cur',null);loadState();updateAcctBtn();loginPanel();return}
  if(e.target.closest('[data-delacct]')){const a=me();if(!a||!confirm(t('confirm_del',a.name)))return;if(online()&&FB.ready&&FB.auth.currentUser){try{await FB.db.collection('users').doc(FB.auth.currentUser.uid).delete()}catch(e){}await API.signOut()}for(const k of DATAK)GS.del('u.'+a.id+'.'+k);accounts=accounts.filter(x=>x.id!==a.id);GS.set('accounts',accounts);UID=null;GS.set('cur',null);loadState();updateAcctBtn();if(accounts.length)loginPanel();else wizard(0);return}
 });
 document.addEventListener('submit',async e=>{
- if(e.target.id==='aEdit'){e.preventDefault();const a=me();a.name=$('#aName').value.trim()||a.name;if(!online())a.email=$('#aEmail').value.trim()||a.email;GS.set('accounts',accounts);queueSync();updateAcctBtn();closeOv();toast(t('saved'));if(!$('#v-dashboard').hidden)renderDash()}
+ if(e.target.id==='aEdit'){e.preventDefault();const a=me();a.name=$('#aName').value.trim()||a.name;if($('#aMail')){P.emailOk=$('#aMail').checked;saveProfile()}if(!online())a.email=$('#aEmail').value.trim()||a.email;GS.set('accounts',accounts);queueSync();updateAcctBtn();closeOv();toast(t('saved'));if(!$('#v-dashboard').hidden)renderDash()}
  if(e.target.id==='aLogin'){e.preventDefault();const em=$('#aEmail').value.trim();try{const a=await API.signIn(em,online()?$('#aPw').value:'');if(!a)return loginPanel(t('no_such_email'));useAccount(a);closeOv();go(cur0());toast(t('hello',a.name))}catch(err){loginPanel(authMsg(err))}}
 });
 
@@ -1937,7 +2003,7 @@ function wizard(step,isNew){WZ.step=step||0;WZ.isNew=!!isNew;WZ.draft=Object.ass
 function drawWiz(){
  const D=WZ.draft,s=WZ.step;let h='';
  if(s===0)h=`<h2>SehatFit 3D</h2><p class="mut">${t('pick_lang')}</p><div class="wLangs">${LANGS.map(([c,n])=>`<button type="button" data-wl="${c}" aria-pressed="${c===LANG}" lang="${c}">${n}</button>`).join('')}</div><button class="btn wide" type="button" data-wn>${t('next')}</button>${accounts.length?`<button class="btn soft wide" type="button" data-wlogin>${t('have_profile')}</button>`:''}`;
- if(s===1)h=`<h2>${t('wz_acct')}</h2><form id="wF" class="f1"><label>${t('name')}<input id="wName" autocomplete="name" required maxlength="60"></label><label>${t('email')}<input type="email" id="wEmail" autocomplete="email" required maxlength="120"></label>${online()?`<label>${t('password')}<input type="password" id="wPw" autocomplete="new-password" minlength="6" required></label>`:''}
+ if(s===1)h=`<h2>${t('wz_acct')}</h2><form id="wF" class="f1"><label>${t('name')}<input id="wName" autocomplete="name" required maxlength="60"></label><label>${t('email')}<input type="email" id="wEmail" autocomplete="email" required maxlength="120"></label>${online()?`<label>${t('password')}<input type="password" id="wPw" autocomplete="new-password" minlength="6" required></label>`:''}<label class="chk"><input type="checkbox" id="wMail" checked><span>${t('email_ok_lab')}</span></label><p class="mut sm">${t('email_ok_note')}</p>
   <p class="privacy">${t(online()?'privacy_online':'privacy_local')}</p><button class="btn wide" type="submit">${t('next')}</button></form>${accounts.length?`<button class="btn soft wide" type="button" data-wlogin>${t('have_profile')}</button>`:''}`;
  if(s===2)h=`<h2>${t('wz_body')}</h2><form id="wF" class="f1"><div class="field">${t('sex')}<div class="seg" data-wk="sex"><button type="button" data-v="m" aria-pressed="${D.sex==='m'}">${t('male')}</button><button type="button" data-v="f" aria-pressed="${D.sex==='f'}">${t('female')}</button></div></div>
   <label>${t('age')}<input type="number" inputmode="numeric" id="wAge" min="12" max="100" value="${D.age}" required></label>
@@ -1968,7 +2034,7 @@ document.addEventListener('submit',async e=>{
  if(e.target.id!=='wF')return;e.preventDefault();const D=WZ.draft,s=WZ.step;
  if(s===1){const name=$('#wName').value.trim(),email=$('#wEmail').value.trim();if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return toast(t('bad_value'));
   if(!online()&&accounts.some(a=>a.email.toLowerCase()===email.toLowerCase()))return toast(t('email_used'));
-  try{const a=await API.signUp(name,email,online()?$('#wPw').value:'');adoptLegacy(a.id);useAccount(a);WZ.draft=Object.assign({},P)}catch(err){return toast(authMsg(err))}
+  try{const a=await API.signUp(name,email,online()?$('#wPw').value:'');adoptLegacy(a.id);const mok=$('#wMail')?$('#wMail').checked:true;useAccount(a);P.emailOk=mok;saveProfile();WZ.draft=Object.assign({},P)}catch(err){return toast(authMsg(err))}
   WZ.step=2;drawWiz();return}
  if(s===2){const age=num($('#wAge').value),h=num($('#wH').value),kg=num($('#wKg').value);if(age<12||age>100||h<100||h>250||kg<25||kg>350)return toast(t('bad_value'));
   Object.assign(D,{age,unit:'cm',hcm:h,kg});const wa=num($('#wWa').value);if(wa>=40&&wa<=200)D.waist=wa;WZ.step=3;drawWiz();return}
@@ -1977,24 +2043,64 @@ document.addEventListener('submit',async e=>{
 });
 
 /* ---------- admin ---------- */
-let adminRows=[];
+let adminRows=[];const adminSel=new Set();
+const INACT=3;
+const dOf=v=>v?String(v).slice(0,10):'';
+const lastDay=r=>[dOf(r.lastActive),dOf(r.lastLog),dOf(r.created)].filter(Boolean).sort().pop()||'';
+const daysAgo=d=>d?Math.max(0,Math.round((parseD(today())-parseD(d))/864e5)):null;
+const isInact=r=>{const n=daysAgo(lastDay(r));return n==null||n>=INACT};
+const mailable=r=>!!(r.email&&r.emailOk!==false);
+function adminShown(){const q=($('#adminQ').value||'').toLowerCase(),f=$('#adminF').value,wk=addDays(today(),-6);
+ return adminRows.filter(r=>(!q||((r.name||'')+' '+(r.email||'')).toLowerCase().includes(q))&&(f==='all'||(f==='inactive'&&isInact(r))||(f==='active'&&!isInact(r))||(f==='new7'&&dOf(r.created)>=wk)))}
 async function renderAdmin(){
  const el=$('#adminOut');el.innerHTML=`<p class="mut">${t('loading')}</p>`;
- $('#adminMode').textContent=t(online()?'admin_online':'admin_local');
- try{await flushSync();adminRows=await API.listUsers()}catch(err){el.innerHTML=`<p class="warnBox">${t(online()?'admin_denied':'load_fail')}</p>`;return}
- const cols=[['name',t('name')],['email',t('email')],['created',t('signed_up')],['lastActive',t('last_active')],['sex',t('sex')],['age',t('age')],['heightCm','cm'],['weightKg','kg'],['bmi','BMI'],['goalKcal','kcal'],['vo2max','VO₂max'],['workouts',t('workout')]];
- const q=($('#adminQ').value||'').toLowerCase();const rows=adminRows.filter(r=>!q||((r.name||'')+' '+(r.email||'')).toLowerCase().includes(q));
- const f=v=>v==null||v===''?'–':/^\d{4}-\d\d-\d\dT/.test(v)?dLabel(String(v).slice(0,10)):esc(v);
- const act=adminRows.filter(r=>r.lastActive&&String(r.lastActive).slice(0,10)>=addDays(today(),-6)).length,bm=adminRows.filter(r=>r.bmi);
- el.innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-bottom:10px"><div class="card"><div class="mid">${adminRows.length}</div><p class="mut">${t('users')}</p></div><div class="card"><div class="mid">${act}</div><p class="mut">${t('active_7d')}</p></div><div class="card"><div class="mid">${bm.length?fmt(bm.reduce((a,r)=>a+r.bmi,0)/bm.length,1):'–'}</div><p class="mut">${t('avg_bmi')}</p></div></div>
- <div class="tbl"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td class="${['name','email'].includes(c[0])?'':'n'}">${c[0]==='sex'?(r.sex?t(r.sex==='f'?'female':'male'):'–'):f(r[c[0]])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">${t('no_users')}</td></tr>`}</tbody></table></div>`;
+ $('#adminMode').textContent=t('admin_online');
+ if(!isAdmin()){el.innerHTML=`<p class="warnBox">${t('admin_denied')}</p>`;return}
+ try{await flushSync();adminRows=await API.listUsers()}catch(err){el.innerHTML=`<p class="warnBox">${t('admin_denied')}</p>`;return}
+ if(!$('#amSub').value)$('#amSub').value=t('am_sub_def');
+ if(!$('#amBody').value)$('#amBody').value=t('am_body_def',location.origin+location.pathname);
+ try{const an=await annGet();if(!$('#anTxt').dataset.touched)$('#anTxt').value=an&&an.text||''}catch(e){}
+ drawAdmin();
 }
-const ADMK=['name','email','created','lastActive','sex','age','heightCm','weightKg','bmi','goalKcal','goal','targetKg','waistCm','vo2max','workouts','lastLog','lang'];
+function drawAdmin(){
+ const el=$('#adminOut'),td=today(),wk=addDays(td,-6);
+ const cols=[['name',t('name')],['email',t('email')],['created',t('signed_up')],['last',t('last_active')],['status',t('adm_status')],['emailOk',t('adm_mail_col')],['sex',t('sex')],['age',t('age')],['heightCm','cm'],['weightKg','kg'],['bmi','BMI'],['goalKcal','kcal'],['vo2max','VO₂max'],['workouts',t('workout')]];
+ const rows=adminShown();
+ const f=v=>v==null||v===''?'–':/^\d{4}-\d\d-\d\d/.test(v)?dLabel(String(v).slice(0,10)):esc(v);
+ const cell=(r,k)=>k==='sex'?(r.sex?t(r.sex==='f'?'female':'male'):'–'):k==='last'?f(lastDay(r)):k==='status'?(isInact(r)?`<span class="pill off">${t('adm_inactive_d',daysAgo(lastDay(r))==null?'–':daysAgo(lastDay(r)))}</span>`:`<span class="pill on">${t('adm_active')}</span>`):k==='emailOk'?(r.emailOk===false?t('adm_mail_no'):'✓'):f(r[k]);
+ const nNew=adminRows.filter(r=>dOf(r.created)===td).length,nWk=adminRows.filter(r=>dOf(r.created)>=wk).length,nIn=adminRows.filter(isInact).length,bm=adminRows.filter(r=>r.bmi);
+ const card=(v,k)=>`<div class="card"><div class="mid n">${v}</div><p class="mut">${k}</p></div>`;
+ const elig=rows.filter(mailable);const allOn=elig.length&&elig.every(r=>adminSel.has(r.email));
+ el.innerHTML=`<div class="grid admCards">${card(adminRows.length,t('users'))}${card(nNew,t('adm_new_today'))}${card(nWk,t('adm_new_week'))}${card(adminRows.length-nIn,t('adm_active_3'))}${card(nIn,t('adm_inactive_3'))}${card(bm.length?fmt(bm.reduce((a,r)=>a+r.bmi,0)/bm.length,1):'–',t('avg_bmi'))}</div>
+ <div class="tbl"><table><thead><tr><th><input type="checkbox" id="amAll" ${allOn?'checked':''} aria-label="${t('adm_sel_all')}"></th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${mailable(r)?`<input type="checkbox" data-sel="${esc(r.email)}" ${adminSel.has(r.email)?'checked':''} aria-label="${esc(r.email)}">`:'–'}</td>${cols.map(c=>`<td class="${['name','email','status'].includes(c[0])?'':'n'}">${cell(r,c[0])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${t('no_users')}</td></tr>`}</tbody></table></div>`;
+ amInfo();
+}
+function amList(){const ok=new Set(adminRows.filter(mailable).map(r=>r.email));return [...adminSel].filter(e=>ok.has(e))}
+function amInfo(){const n=amList().length,off=adminRows.filter(r=>r.email&&r.emailOk===false).length;$('#amInfo').textContent=t('adm_sel_n',n)+(off?' · '+t('adm_optout_n',off):'')}
+function amOpen(kind){const L=amList();if(!L.length)return toast(t('adm_pick_first'));const sub=$('#amSub').value.trim(),body=$('#amBody').value,E=encodeURIComponent;
+ if(kind==='gmail'){window.open('https://mail.google.com/mail/?view=cm&fs=1&bcc='+E(L.join(','))+'&su='+E(sub)+'&body='+E(body),'_blank','noopener');return}
+ const u='mailto:?bcc='+L.map(E).join(',')+'&subject='+E(sub)+'&body='+E(body);if(u.length>1900)return toast(t('adm_too_long'));location.href=u}
+/* announcement banner: owner writes, signed-in users read */
+async function annGet(){if(online()){if(!await fbInit()||!FB.auth.currentUser)return null;const d=await FB.db.collection('meta').doc('announce').get();return d.exists?d.data():null}return null}
+function hideAnn(){const el=$('#annBar');if(el){el.hidden=true;el.innerHTML=''}}
+async function showAnn(){const el=$('#annBar');if(!el)return;let a=null;try{a=await annGet()}catch(e){}
+ if(!a||!a.text||!UID||GS.get('annSeen.'+UID,null)===a.at){hideAnn();return}
+ el.innerHTML=`<span class="ai" aria-hidden="true">📣</span><span class="grow">${esc(a.text)}</span><button type="button" class="x" id="annX" aria-label="${t('close')}">×</button>`;el.dataset.at=a.at||'';el.hidden=false}
+const ADMK=['name','email','created','lastActive','sex','age','heightCm','weightKg','bmi','goalKcal','goal','targetKg','waistCm','vo2max','workouts','lastLog','lang','emailOk'];
 const adminCSV=()=>toCSV([ADMK,...adminRows.map(r=>ADMK.map(x=>r[x]))]);
 function bindAdmin(){
- $('#adminQ').addEventListener('input',renderAdmin);
+ $('#adminQ').addEventListener('input',drawAdmin);$('#adminF').addEventListener('change',drawAdmin);
  $('#adminCsv').addEventListener('click',()=>download('sehatfit-users-'+today()+'.csv',adminCSV(),'text/csv'));
  $('#adminCopy').addEventListener('click',async()=>{const x=[ADMK,...adminRows.map(r=>ADMK.map(k=>r[k]==null?'':String(r[k]).replace(/\t|\n/g,' ')))].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(x);toast(t('copied_sheet'))}catch(err){toast(t('copy_fail'))}});
+ $('#adminOut').addEventListener('change',e=>{const c=e.target;if(c.id==='amAll'){for(const r of adminShown().filter(mailable))c.checked?adminSel.add(r.email):adminSel.delete(r.email);drawAdmin();return}if(c.dataset.sel){c.checked?adminSel.add(c.dataset.sel):adminSel.delete(c.dataset.sel);amInfo()}});
+ $('#amInact').addEventListener('click',()=>{$('#adminF').value='inactive';$('#adminQ').value='';adminSel.clear();for(const r of adminShown().filter(mailable))adminSel.add(r.email);drawAdmin()});
+ $('#amGmail').addEventListener('click',()=>amOpen('gmail'));$('#amApp').addEventListener('click',()=>amOpen('app'));
+ $('#amCopy').addEventListener('click',async()=>{const L=amList();if(!L.length)return toast(t('adm_pick_first'));try{await navigator.clipboard.writeText(L.join(', '));toast(t('copied'))}catch(err){toast(t('copy_fail'))}});
+ $('#anTxt').addEventListener('input',()=>{$('#anTxt').dataset.touched='1'});
+ const annSave=async txt=>{if(!isAdmin())return;try{if(!await fbInit())throw new Error('net');await FB.db.collection('meta').doc('announce').set({text:txt,at:new Date().toISOString()});$('#anInfo').textContent=t(txt?'ann_live':'ann_off');showAnn()}catch(err){$('#anInfo').textContent=t(err&&err.code==='permission-denied'?'ann_rules':'load_fail')}};
+ $('#anSave').addEventListener('click',()=>{const v=$('#anTxt').value.trim();if(!v)return toast(t('bad_value'));annSave(v)});
+ $('#anClear').addEventListener('click',()=>{$('#anTxt').value='';annSave('')});
+ document.addEventListener('click',e=>{if(e.target.id==='annX'){const el=$('#annBar');if(UID)GS.set('annSeen.'+UID,el.dataset.at||'');hideAnn()}});
 }
 
 /* ---------- language + theme ---------- */
@@ -2008,6 +2114,7 @@ function bindTheme(){const th=GS.get('theme',null);if(th)document.documentElemen
 const VIEWS=['dashboard','calc','exercises','plan','diet','log','admin'];
 const cur0=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
 function go(v,keepScroll){
+ if(v==='admin'&&!isAdmin())v='dashboard';
  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
  if(v==='dashboard')renderDash();if(v==='calc')renderCalc();if(v==='exercises'){renderExList();renderExInfo()}if(v==='plan'){renderPlanner();renderPlanTop();renderCal()}if(v==='diet')renderDiet();if(v==='log'){renderW();renderM();renderC();renderS()}if(v==='admin')renderAdmin();

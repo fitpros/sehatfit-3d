@@ -45,17 +45,18 @@ const FB_LOCAL=['auth/operation-not-allowed','auth/configuration-not-found','aut
 function goLocal(){FB.off=true;toast(t('online_off'))}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;setTimeout(()=>no(new Error('timeout')),9000);document.head.appendChild(s)})}
 const authMsg=e=>{const c=e&&e.code||'';return t(c==='auth/email-already-in-use'?'email_used':c==='auth/weak-password'?'pw_short':/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)?'wrong_pw':c==='auth/too-many-requests'?'too_many':'login_fail')}
+function isAdmin(){const u=online()&&FB.ready&&FB.auth&&FB.auth.currentUser;return !!(u&&u.email&&SF_CONFIG.adminEmails.includes(String(u.email).toLowerCase()))}
 async function fbInit(){
  if(!online()||FB.ready)return FB.ready;if(FB.p)return FB.p;FB.p=(async()=>{
  const v='https://www.gstatic.com/firebasejs/10.12.2/';
  try{await loadScript(v+'firebase-app-compat.js');await loadScript(v+'firebase-auth-compat.js');await loadScript(v+'firebase-firestore-compat.js');
-  firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true}catch(e){FB.ready=false;FB.off=true}
+  firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true;if(FB.auth.onAuthStateChanged)FB.auth.onAuthStateChanged(u=>{if(u)showAnn();else hideAnn()})}catch(e){FB.ready=false;FB.off=true}
  return FB.ready})();return FB.p;
 }
 function dump(){const o={app:'SehatFit3D',v:2};for(const k of DATAK)o[k]=store.get(k,null);return o}
 function summary(){const R=RNOW();const a=me()||{};const last=[...weights.map(x=>x.d),...cardio.map(x=>x.d),...sessions.map(x=>x.d),...food.map(x=>x.d)].sort().pop()||'';
  const vt=tests.filter(x=>x.vo2).slice(-1)[0];
- return {name:a.name||'',email:a.email||'',created:a.created||'',lastActive:a.last||a.created||'',sex:P.sex,age:num(P.age),heightCm:Math.round(R.h),weightKg:Math.round(curKg()*10)/10,bmi:R.ok?Math.round(R.bmi*10)/10:null,goalKcal:Math.round(R.goal),goal:num(P.goal),targetKg:num(P.target),waistCm:num(P.waist),workouts:sessions.length+cardio.length,lastLog:last,vo2max:vt?Math.round(vt.vo2*10)/10:null,lang:LANG}}
+ return {name:a.name||'',email:a.email||'',created:a.created||'',lastActive:a.last||a.created||'',sex:P.sex,age:num(P.age),heightCm:Math.round(R.h),weightKg:Math.round(curKg()*10)/10,bmi:R.ok?Math.round(R.bmi*10)/10:null,goalKcal:Math.round(R.goal),goal:num(P.goal),targetKg:num(P.target),waistCm:num(P.waist),workouts:sessions.length+cardio.length,lastLog:last,vo2max:vt?Math.round(vt.vo2*10)/10:null,lang:LANG,emailOk:P.emailOk!==false}}
 let syncT=null;
 function queueSync(){if(!UID)return;const a=me();if(a){a.last=new Date().toISOString();GS.set('accounts',accounts)}
  if(!online())return;clearTimeout(syncT);syncT=setTimeout(pushRemote,2500)}
@@ -77,7 +78,7 @@ const API={
   const keep=UID;const out=[];for(const a of accounts){UID=a.id;loadState();out.push(summary())}UID=keep;loadState();return out}
 };
 function adoptLegacy(id){if(accounts.length)return;for(const k of DATAK){const v=GS.get(k,null);if(v!=null&&GS.get('u.'+id+'.'+k,null)==null)GS.set('u.'+id+'.'+k,v)}}
-function useAccount(a){if(!accounts.find(x=>x.id===a.id))accounts.push(a);GS.set('accounts',accounts);UID=a.id;GS.set('cur',UID);loadState();split=null;selDay=null;updateAcctBtn();fillProfile();$('#ps').value=plan.start;$('#pd').value=plan.days}
+function useAccount(a){if(!accounts.find(x=>x.id===a.id))accounts.push(a);GS.set('accounts',accounts);UID=a.id;GS.set('cur',UID);loadState();split=null;selDay=null;updateAcctBtn();fillProfile();$('#ps').value=plan.start;$('#pd').value=plan.days;showAnn()}
 
 /* ---------- calculations ---------- */
 const CATC=['#3aa6e6','#1fa968','#e8a317','#f07a20','#e2463c','#b3261e'];
@@ -479,11 +480,11 @@ function acctPanel(){
  const a=me();if(!a)return loginPanel();
  const others=accounts.filter(x=>x.id!==a.id);
  openOv(`<button type="button" class="x" data-close aria-label="${t('close')}">×</button><h2>${t('account')}</h2>
- <form id="aEdit" class="f1"><label>${t('name')}<input id="aName" value="${esc(a.name)}" autocomplete="name" maxlength="60" required></label><label>${t('email')}<input type="email" id="aEmail" value="${esc(a.email)}" autocomplete="email" maxlength="120" required ${online()?'readonly':''}></label><button class="btn" type="submit">${t('save')}</button></form>
+ <form id="aEdit" class="f1"><label>${t('name')}<input id="aName" value="${esc(a.name)}" autocomplete="name" maxlength="60" required></label><label>${t('email')}<input type="email" id="aEmail" value="${esc(a.email)}" autocomplete="email" maxlength="120" required ${online()?'readonly':''}></label><label class="chk"><input type="checkbox" id="aMail" ${P.emailOk!==false?'checked':''}><span>${t('email_ok_lab')}</span></label><button class="btn" type="submit">${t('save')}</button></form>
  <p class="mut">${t(online()?'store_online':'store_local')}</p>
  ${others.length&&!online()?`<h3>${t('other_profiles')}</h3><div class="list">${others.map(x=>`<button type="button" class="li pick" data-use="${x.id}"><span class="grow">${esc(x.name)}</span><span class="mut">${esc(x.email)}</span></button>`).join('')}</div>`:''}
  <div class="row" style="margin-top:10px"><button class="btn soft" type="button" data-newacct>${t('add_profile')}</button><button class="btn soft" type="button" data-logout>${t('logout')}</button></div>
- <div class="row" style="margin-top:8px">${!online()||SF_CONFIG.adminEmails.includes((a.email||'').toLowerCase())?`<button class="btn soft sm" type="button" data-go="admin" data-close>${t('admin')}</button>`:''}<button class="btn sm danger" type="button" data-delacct>${t('delete_profile')}</button></div>`);
+ <div class="row" style="margin-top:8px">${isAdmin()?`<button class="btn soft sm" type="button" data-go="admin" data-close>${t('admin')}</button>`:''}<button class="btn sm danger" type="button" data-delacct>${t('delete_profile')}</button></div>`);
 }
 function loginPanel(msg){
  openOv(`<h2>${t('login')}</h2>${msg?`<p class="warnBox">${esc(msg)}</p>`:''}
@@ -496,11 +497,11 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='ov'){if(me())closeOv();return}
  const u=e.target.closest('[data-use]');if(u){const a=accounts.find(x=>x.id===u.dataset.use);if(a){useAccount(a);closeOv();go(cur0());toast(t('hello',a.name))}return}
  if(e.target.closest('[data-newacct]')){wizard(1,true);return}
- if(e.target.closest('[data-logout]')){await flushSync();await API.signOut();UID=null;GS.set('cur',null);loadState();updateAcctBtn();loginPanel();return}
+ if(e.target.closest('[data-logout]')){await flushSync();await API.signOut();hideAnn();UID=null;GS.set('cur',null);loadState();updateAcctBtn();loginPanel();return}
  if(e.target.closest('[data-delacct]')){const a=me();if(!a||!confirm(t('confirm_del',a.name)))return;if(online()&&FB.ready&&FB.auth.currentUser){try{await FB.db.collection('users').doc(FB.auth.currentUser.uid).delete()}catch(e){}await API.signOut()}for(const k of DATAK)GS.del('u.'+a.id+'.'+k);accounts=accounts.filter(x=>x.id!==a.id);GS.set('accounts',accounts);UID=null;GS.set('cur',null);loadState();updateAcctBtn();if(accounts.length)loginPanel();else wizard(0);return}
 });
 document.addEventListener('submit',async e=>{
- if(e.target.id==='aEdit'){e.preventDefault();const a=me();a.name=$('#aName').value.trim()||a.name;if(!online())a.email=$('#aEmail').value.trim()||a.email;GS.set('accounts',accounts);queueSync();updateAcctBtn();closeOv();toast(t('saved'));if(!$('#v-dashboard').hidden)renderDash()}
+ if(e.target.id==='aEdit'){e.preventDefault();const a=me();a.name=$('#aName').value.trim()||a.name;if($('#aMail')){P.emailOk=$('#aMail').checked;saveProfile()}if(!online())a.email=$('#aEmail').value.trim()||a.email;GS.set('accounts',accounts);queueSync();updateAcctBtn();closeOv();toast(t('saved'));if(!$('#v-dashboard').hidden)renderDash()}
  if(e.target.id==='aLogin'){e.preventDefault();const em=$('#aEmail').value.trim();try{const a=await API.signIn(em,online()?$('#aPw').value:'');if(!a)return loginPanel(t('no_such_email'));useAccount(a);closeOv();go(cur0());toast(t('hello',a.name))}catch(err){loginPanel(authMsg(err))}}
 });
 
@@ -510,7 +511,7 @@ function wizard(step,isNew){WZ.step=step||0;WZ.isNew=!!isNew;WZ.draft=Object.ass
 function drawWiz(){
  const D=WZ.draft,s=WZ.step;let h='';
  if(s===0)h=`<h2>SehatFit 3D</h2><p class="mut">${t('pick_lang')}</p><div class="wLangs">${LANGS.map(([c,n])=>`<button type="button" data-wl="${c}" aria-pressed="${c===LANG}" lang="${c}">${n}</button>`).join('')}</div><button class="btn wide" type="button" data-wn>${t('next')}</button>${accounts.length?`<button class="btn soft wide" type="button" data-wlogin>${t('have_profile')}</button>`:''}`;
- if(s===1)h=`<h2>${t('wz_acct')}</h2><form id="wF" class="f1"><label>${t('name')}<input id="wName" autocomplete="name" required maxlength="60"></label><label>${t('email')}<input type="email" id="wEmail" autocomplete="email" required maxlength="120"></label>${online()?`<label>${t('password')}<input type="password" id="wPw" autocomplete="new-password" minlength="6" required></label>`:''}
+ if(s===1)h=`<h2>${t('wz_acct')}</h2><form id="wF" class="f1"><label>${t('name')}<input id="wName" autocomplete="name" required maxlength="60"></label><label>${t('email')}<input type="email" id="wEmail" autocomplete="email" required maxlength="120"></label>${online()?`<label>${t('password')}<input type="password" id="wPw" autocomplete="new-password" minlength="6" required></label>`:''}<label class="chk"><input type="checkbox" id="wMail" checked><span>${t('email_ok_lab')}</span></label><p class="mut sm">${t('email_ok_note')}</p>
   <p class="privacy">${t(online()?'privacy_online':'privacy_local')}</p><button class="btn wide" type="submit">${t('next')}</button></form>${accounts.length?`<button class="btn soft wide" type="button" data-wlogin>${t('have_profile')}</button>`:''}`;
  if(s===2)h=`<h2>${t('wz_body')}</h2><form id="wF" class="f1"><div class="field">${t('sex')}<div class="seg" data-wk="sex"><button type="button" data-v="m" aria-pressed="${D.sex==='m'}">${t('male')}</button><button type="button" data-v="f" aria-pressed="${D.sex==='f'}">${t('female')}</button></div></div>
   <label>${t('age')}<input type="number" inputmode="numeric" id="wAge" min="12" max="100" value="${D.age}" required></label>
@@ -541,7 +542,7 @@ document.addEventListener('submit',async e=>{
  if(e.target.id!=='wF')return;e.preventDefault();const D=WZ.draft,s=WZ.step;
  if(s===1){const name=$('#wName').value.trim(),email=$('#wEmail').value.trim();if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return toast(t('bad_value'));
   if(!online()&&accounts.some(a=>a.email.toLowerCase()===email.toLowerCase()))return toast(t('email_used'));
-  try{const a=await API.signUp(name,email,online()?$('#wPw').value:'');adoptLegacy(a.id);useAccount(a);WZ.draft=Object.assign({},P)}catch(err){return toast(authMsg(err))}
+  try{const a=await API.signUp(name,email,online()?$('#wPw').value:'');adoptLegacy(a.id);const mok=$('#wMail')?$('#wMail').checked:true;useAccount(a);P.emailOk=mok;saveProfile();WZ.draft=Object.assign({},P)}catch(err){return toast(authMsg(err))}
   WZ.step=2;drawWiz();return}
  if(s===2){const age=num($('#wAge').value),h=num($('#wH').value),kg=num($('#wKg').value);if(age<12||age>100||h<100||h>250||kg<25||kg>350)return toast(t('bad_value'));
   Object.assign(D,{age,unit:'cm',hcm:h,kg});const wa=num($('#wWa').value);if(wa>=40&&wa<=200)D.waist=wa;WZ.step=3;drawWiz();return}
@@ -550,24 +551,64 @@ document.addEventListener('submit',async e=>{
 });
 
 /* ---------- admin ---------- */
-let adminRows=[];
+let adminRows=[];const adminSel=new Set();
+const INACT=3;
+const dOf=v=>v?String(v).slice(0,10):'';
+const lastDay=r=>[dOf(r.lastActive),dOf(r.lastLog),dOf(r.created)].filter(Boolean).sort().pop()||'';
+const daysAgo=d=>d?Math.max(0,Math.round((parseD(today())-parseD(d))/864e5)):null;
+const isInact=r=>{const n=daysAgo(lastDay(r));return n==null||n>=INACT};
+const mailable=r=>!!(r.email&&r.emailOk!==false);
+function adminShown(){const q=($('#adminQ').value||'').toLowerCase(),f=$('#adminF').value,wk=addDays(today(),-6);
+ return adminRows.filter(r=>(!q||((r.name||'')+' '+(r.email||'')).toLowerCase().includes(q))&&(f==='all'||(f==='inactive'&&isInact(r))||(f==='active'&&!isInact(r))||(f==='new7'&&dOf(r.created)>=wk)))}
 async function renderAdmin(){
  const el=$('#adminOut');el.innerHTML=`<p class="mut">${t('loading')}</p>`;
- $('#adminMode').textContent=t(online()?'admin_online':'admin_local');
- try{await flushSync();adminRows=await API.listUsers()}catch(err){el.innerHTML=`<p class="warnBox">${t(online()?'admin_denied':'load_fail')}</p>`;return}
- const cols=[['name',t('name')],['email',t('email')],['created',t('signed_up')],['lastActive',t('last_active')],['sex',t('sex')],['age',t('age')],['heightCm','cm'],['weightKg','kg'],['bmi','BMI'],['goalKcal','kcal'],['vo2max','VO₂max'],['workouts',t('workout')]];
- const q=($('#adminQ').value||'').toLowerCase();const rows=adminRows.filter(r=>!q||((r.name||'')+' '+(r.email||'')).toLowerCase().includes(q));
- const f=v=>v==null||v===''?'–':/^\d{4}-\d\d-\d\dT/.test(v)?dLabel(String(v).slice(0,10)):esc(v);
- const act=adminRows.filter(r=>r.lastActive&&String(r.lastActive).slice(0,10)>=addDays(today(),-6)).length,bm=adminRows.filter(r=>r.bmi);
- el.innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-bottom:10px"><div class="card"><div class="mid">${adminRows.length}</div><p class="mut">${t('users')}</p></div><div class="card"><div class="mid">${act}</div><p class="mut">${t('active_7d')}</p></div><div class="card"><div class="mid">${bm.length?fmt(bm.reduce((a,r)=>a+r.bmi,0)/bm.length,1):'–'}</div><p class="mut">${t('avg_bmi')}</p></div></div>
- <div class="tbl"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${cols.map(c=>`<td class="${['name','email'].includes(c[0])?'':'n'}">${c[0]==='sex'?(r.sex?t(r.sex==='f'?'female':'male'):'–'):f(r[c[0]])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">${t('no_users')}</td></tr>`}</tbody></table></div>`;
+ $('#adminMode').textContent=t('admin_online');
+ if(!isAdmin()){el.innerHTML=`<p class="warnBox">${t('admin_denied')}</p>`;return}
+ try{await flushSync();adminRows=await API.listUsers()}catch(err){el.innerHTML=`<p class="warnBox">${t('admin_denied')}</p>`;return}
+ if(!$('#amSub').value)$('#amSub').value=t('am_sub_def');
+ if(!$('#amBody').value)$('#amBody').value=t('am_body_def',location.origin+location.pathname);
+ try{const an=await annGet();if(!$('#anTxt').dataset.touched)$('#anTxt').value=an&&an.text||''}catch(e){}
+ drawAdmin();
 }
-const ADMK=['name','email','created','lastActive','sex','age','heightCm','weightKg','bmi','goalKcal','goal','targetKg','waistCm','vo2max','workouts','lastLog','lang'];
+function drawAdmin(){
+ const el=$('#adminOut'),td=today(),wk=addDays(td,-6);
+ const cols=[['name',t('name')],['email',t('email')],['created',t('signed_up')],['last',t('last_active')],['status',t('adm_status')],['emailOk',t('adm_mail_col')],['sex',t('sex')],['age',t('age')],['heightCm','cm'],['weightKg','kg'],['bmi','BMI'],['goalKcal','kcal'],['vo2max','VO₂max'],['workouts',t('workout')]];
+ const rows=adminShown();
+ const f=v=>v==null||v===''?'–':/^\d{4}-\d\d-\d\d/.test(v)?dLabel(String(v).slice(0,10)):esc(v);
+ const cell=(r,k)=>k==='sex'?(r.sex?t(r.sex==='f'?'female':'male'):'–'):k==='last'?f(lastDay(r)):k==='status'?(isInact(r)?`<span class="pill off">${t('adm_inactive_d',daysAgo(lastDay(r))==null?'–':daysAgo(lastDay(r)))}</span>`:`<span class="pill on">${t('adm_active')}</span>`):k==='emailOk'?(r.emailOk===false?t('adm_mail_no'):'✓'):f(r[k]);
+ const nNew=adminRows.filter(r=>dOf(r.created)===td).length,nWk=adminRows.filter(r=>dOf(r.created)>=wk).length,nIn=adminRows.filter(isInact).length,bm=adminRows.filter(r=>r.bmi);
+ const card=(v,k)=>`<div class="card"><div class="mid n">${v}</div><p class="mut">${k}</p></div>`;
+ const elig=rows.filter(mailable);const allOn=elig.length&&elig.every(r=>adminSel.has(r.email));
+ el.innerHTML=`<div class="grid admCards">${card(adminRows.length,t('users'))}${card(nNew,t('adm_new_today'))}${card(nWk,t('adm_new_week'))}${card(adminRows.length-nIn,t('adm_active_3'))}${card(nIn,t('adm_inactive_3'))}${card(bm.length?fmt(bm.reduce((a,r)=>a+r.bmi,0)/bm.length,1):'–',t('avg_bmi'))}</div>
+ <div class="tbl"><table><thead><tr><th><input type="checkbox" id="amAll" ${allOn?'checked':''} aria-label="${t('adm_sel_all')}"></th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${mailable(r)?`<input type="checkbox" data-sel="${esc(r.email)}" ${adminSel.has(r.email)?'checked':''} aria-label="${esc(r.email)}">`:'–'}</td>${cols.map(c=>`<td class="${['name','email','status'].includes(c[0])?'':'n'}">${cell(r,c[0])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${t('no_users')}</td></tr>`}</tbody></table></div>`;
+ amInfo();
+}
+function amList(){const ok=new Set(adminRows.filter(mailable).map(r=>r.email));return [...adminSel].filter(e=>ok.has(e))}
+function amInfo(){const n=amList().length,off=adminRows.filter(r=>r.email&&r.emailOk===false).length;$('#amInfo').textContent=t('adm_sel_n',n)+(off?' · '+t('adm_optout_n',off):'')}
+function amOpen(kind){const L=amList();if(!L.length)return toast(t('adm_pick_first'));const sub=$('#amSub').value.trim(),body=$('#amBody').value,E=encodeURIComponent;
+ if(kind==='gmail'){window.open('https://mail.google.com/mail/?view=cm&fs=1&bcc='+E(L.join(','))+'&su='+E(sub)+'&body='+E(body),'_blank','noopener');return}
+ const u='mailto:?bcc='+L.map(E).join(',')+'&subject='+E(sub)+'&body='+E(body);if(u.length>1900)return toast(t('adm_too_long'));location.href=u}
+/* announcement banner: owner writes, signed-in users read */
+async function annGet(){if(online()){if(!await fbInit()||!FB.auth.currentUser)return null;const d=await FB.db.collection('meta').doc('announce').get();return d.exists?d.data():null}return null}
+function hideAnn(){const el=$('#annBar');if(el){el.hidden=true;el.innerHTML=''}}
+async function showAnn(){const el=$('#annBar');if(!el)return;let a=null;try{a=await annGet()}catch(e){}
+ if(!a||!a.text||!UID||GS.get('annSeen.'+UID,null)===a.at){hideAnn();return}
+ el.innerHTML=`<span class="ai" aria-hidden="true">📣</span><span class="grow">${esc(a.text)}</span><button type="button" class="x" id="annX" aria-label="${t('close')}">×</button>`;el.dataset.at=a.at||'';el.hidden=false}
+const ADMK=['name','email','created','lastActive','sex','age','heightCm','weightKg','bmi','goalKcal','goal','targetKg','waistCm','vo2max','workouts','lastLog','lang','emailOk'];
 const adminCSV=()=>toCSV([ADMK,...adminRows.map(r=>ADMK.map(x=>r[x]))]);
 function bindAdmin(){
- $('#adminQ').addEventListener('input',renderAdmin);
+ $('#adminQ').addEventListener('input',drawAdmin);$('#adminF').addEventListener('change',drawAdmin);
  $('#adminCsv').addEventListener('click',()=>download('sehatfit-users-'+today()+'.csv',adminCSV(),'text/csv'));
  $('#adminCopy').addEventListener('click',async()=>{const x=[ADMK,...adminRows.map(r=>ADMK.map(k=>r[k]==null?'':String(r[k]).replace(/\t|\n/g,' ')))].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(x);toast(t('copied_sheet'))}catch(err){toast(t('copy_fail'))}});
+ $('#adminOut').addEventListener('change',e=>{const c=e.target;if(c.id==='amAll'){for(const r of adminShown().filter(mailable))c.checked?adminSel.add(r.email):adminSel.delete(r.email);drawAdmin();return}if(c.dataset.sel){c.checked?adminSel.add(c.dataset.sel):adminSel.delete(c.dataset.sel);amInfo()}});
+ $('#amInact').addEventListener('click',()=>{$('#adminF').value='inactive';$('#adminQ').value='';adminSel.clear();for(const r of adminShown().filter(mailable))adminSel.add(r.email);drawAdmin()});
+ $('#amGmail').addEventListener('click',()=>amOpen('gmail'));$('#amApp').addEventListener('click',()=>amOpen('app'));
+ $('#amCopy').addEventListener('click',async()=>{const L=amList();if(!L.length)return toast(t('adm_pick_first'));try{await navigator.clipboard.writeText(L.join(', '));toast(t('copied'))}catch(err){toast(t('copy_fail'))}});
+ $('#anTxt').addEventListener('input',()=>{$('#anTxt').dataset.touched='1'});
+ const annSave=async txt=>{if(!isAdmin())return;try{if(!await fbInit())throw new Error('net');await FB.db.collection('meta').doc('announce').set({text:txt,at:new Date().toISOString()});$('#anInfo').textContent=t(txt?'ann_live':'ann_off');showAnn()}catch(err){$('#anInfo').textContent=t(err&&err.code==='permission-denied'?'ann_rules':'load_fail')}};
+ $('#anSave').addEventListener('click',()=>{const v=$('#anTxt').value.trim();if(!v)return toast(t('bad_value'));annSave(v)});
+ $('#anClear').addEventListener('click',()=>{$('#anTxt').value='';annSave('')});
+ document.addEventListener('click',e=>{if(e.target.id==='annX'){const el=$('#annBar');if(UID)GS.set('annSeen.'+UID,el.dataset.at||'');hideAnn()}});
 }
 
 /* ---------- language + theme ---------- */
@@ -581,6 +622,7 @@ function bindTheme(){const th=GS.get('theme',null);if(th)document.documentElemen
 const VIEWS=['dashboard','calc','exercises','plan','diet','log','admin'];
 const cur0=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
 function go(v,keepScroll){
+ if(v==='admin'&&!isAdmin())v='dashboard';
  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
  if(v==='dashboard')renderDash();if(v==='calc')renderCalc();if(v==='exercises'){renderExList();renderExInfo()}if(v==='plan'){renderPlanner();renderPlanTop();renderCal()}if(v==='diet')renderDiet();if(v==='log'){renderW();renderM();renderC();renderS()}if(v==='admin')renderAdmin();

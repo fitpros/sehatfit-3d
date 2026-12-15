@@ -15,6 +15,12 @@ service cloud.firestore {
       // The owner can read every user's record (admin panel, sheet sync).
       allow read: if isOwner();
     }
+    // Owner's announcement banner: any signed-in user can read it,
+    // only the owner can write it.
+    match /meta/announce {
+      allow read: if request.auth != null;
+      allow write: if isOwner();
+    }
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

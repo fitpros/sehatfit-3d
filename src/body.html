@@ -9,6 +9,7 @@
 </header>
 
 <main>
+<div class="annBar" id="annBar" role="status" hidden></div>
 <!-- DASHBOARD -->
 <section id="v-dashboard" class="view">
  <div class="hero"><div class="in">
@@ -220,8 +221,26 @@
 <section id="v-admin" class="view wrap" hidden>
  <h1 class="vh"><span data-i="admin"></span> <small class="sub">Admin</small></h1>
  <p class="mut" id="adminMode"></p>
- <div class="row" style="margin:8px 0"><input type="search" id="adminQ" data-ip="admin_search" data-ia="admin_search" style="flex:2 1 14em"><button class="btn soft" type="button" id="adminCsv" data-i="csv_file"></button><button class="btn soft" type="button" id="adminCopy" data-i="copy_sheet"></button></div>
+ <div class="row" style="margin:8px 0"><input type="search" id="adminQ" data-ip="admin_search" data-ia="admin_search" style="flex:2 1 14em"><select id="adminF" data-ia="adm_filter" style="flex:1 1 9em"><option value="all" data-i="adm_f_all"></option><option value="inactive" data-i="adm_f_inactive"></option><option value="active" data-i="adm_f_active"></option><option value="new7" data-i="adm_f_new7"></option></select><button class="btn soft" type="button" id="adminCsv" data-i="csv_file"></button><button class="btn soft" type="button" id="adminCopy" data-i="copy_sheet"></button></div>
  <div id="adminOut"></div>
+ <div class="grid admTools">
+  <div class="card f1" id="adminMail">
+   <h3 data-i="am_h"></h3>
+   <p class="mut" data-i="am_note"></p>
+   <button class="btn soft sm" type="button" id="amInact" data-i="am_pick_inact"></button>
+   <label><span data-i="am_sub"></span><input id="amSub" maxlength="140"></label>
+   <label><span data-i="am_body"></span><textarea id="amBody" rows="8"></textarea></label>
+   <p class="mut" id="amInfo"></p>
+   <div class="row"><button class="btn" type="button" id="amGmail" data-i="am_gmail"></button><button class="btn soft" type="button" id="amApp" data-i="am_app"></button><button class="btn soft" type="button" id="amCopy" data-i="am_copy"></button></div>
+  </div>
+  <div class="card f1" id="adminAnn">
+   <h3 data-i="an_h"></h3>
+   <p class="mut" data-i="an_note"></p>
+   <label><span data-i="an_text"></span><textarea id="anTxt" rows="3" maxlength="300"></textarea></label>
+   <div class="row"><button class="btn" type="button" id="anSave" data-i="an_save"></button><button class="btn soft" type="button" id="anClear" data-i="an_clear"></button></div>
+   <p class="mut" id="anInfo" aria-live="polite"></p>
+  </div>
+ </div>
 </section>
 </main>
 
