@@ -22,6 +22,16 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    lint {
+        // print every finding into the build log (the HTML report writer crashed on this AGP version)
+        textReport true
+        textOutput file("stdout")
+        htmlReport false
+        xmlReport false
+        sarifReport false
+        abortOnError false
+        checkDependencies false
+    }
     buildTypes {
         release {
             minifyEnabled true

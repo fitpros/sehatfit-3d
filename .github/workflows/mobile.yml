@@ -24,15 +24,15 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: mobile/package-lock.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -43,16 +43,27 @@ jobs:
       - name: Build debug APK
         working-directory: mobile/android
         run: ./gradlew --no-daemon assembleDebug
+      - name: Check the APK (permissions and phone code inside)
+        working-directory: mobile/android
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt
+          "$AAPT" dump permissions "$APK" | tee perms.txt
+          for p in READ_STEPS READ_DISTANCE READ_ACTIVE_CALORIES_BURNED READ_EXERCISE; do grep -q "android.permission.health.$p" perms.txt || { echo "missing $p"; exit 1; }; done
+          if grep -E "health\.WRITE_|LOCATION|READ_HEART|BACKGROUND|CAMERA|RECORD_AUDIO|READ_CONTACTS|READ_EXTERNAL|READ_MEDIA" perms.txt; then echo "unexpected permission"; exit 1; fi
+          unzip -p "$APK" assets/public/index.html | grep -q "SehatHealth" || { echo "phone layer missing"; exit 1; }
+          if unzip -p "$APK" assets/public/index.html | grep -q "fitfitpros@gmail.com"; then echo "email in app"; exit 1; fi
+          echo "APK checks passed"
       - name: Android lint
         working-directory: mobile/android
         continue-on-error: true
         run: ./gradlew --no-daemon lintDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: SehatFit-android-debug
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: android-lint-report
@@ -67,10 +78,10 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -85,5 +96,14 @@ jobs:
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -n 60
-          exit ${PIPESTATUS[0]}
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build | tail -n 60
+          test ${PIPESTATUS[0]} -eq 0
+      - name: Check the iPhone build (plugin and HealthKit text inside)
+        working-directory: mobile/ios/App
+        run: |
+          APP=$(find build/dd/Build/Products -name "App.app" -maxdepth 3 | head -1)
+          echo "$APP"
+          /usr/libexec/PlistBuddy -c "Print :NSHealthShareUsageDescription" "$APP/Info.plist"
+          strings "$APP/App" "$APP"/App.debug.dylib 2>/dev/null | grep -q "SehatHealth" || { echo "plugin not in binary"; exit 1; }
+          grep -q "SehatHealth" "$APP/public/index.html" || { echo "phone layer missing"; exit 1; }
+          echo "iPhone build checks passed"
