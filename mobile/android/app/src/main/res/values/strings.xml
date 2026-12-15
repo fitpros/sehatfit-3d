@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">SehatFit</string>
-    <string name="title_activity_main">SehatFit</string>
-    <string name="package_name">com.fitpros.sehatfit</string>
-    <string name="custom_url_scheme">com.fitpros.sehatfit</string>
+    <string name="app_name" translatable="false">SehatFit</string>
+    <string name="title_activity_main" translatable="false">SehatFit</string>
+    <string name="package_name" translatable="false">com.fitpros.sehatfit</string>
+    <string name="custom_url_scheme" translatable="false">com.fitpros.sehatfit</string>
     <string name="health_privacy_title">Why SehatFit uses your health data</string>
     <string name="health_privacy">SehatFit reads only these four kinds of data from Health Connect, and only after you allow it: steps, distance, active calories burned, and exercise sessions (type, time and length).\n\nIt uses them only to fill your SehatFit log and dashboard, so you do not have to type them. It reads the last 14 days. It never writes to Health Connect, and it does not read heart rate, sleep, location or anything else.\n\nThe data stays in SehatFit on this phone. If you sign in to a SehatFit account, it is saved in your own account like the rest of your log, so it also shows on the website. It is never sold, never used for ads and never given to anyone else. The app has no ads and no tracking tools.\n\nYou can take access back at any time in Health Connect settings. \"Delete profile\" in SehatFit deletes your account and its data.\n\nMade by Engineer Imran · FitPros. Instagram: @fitfitpros</string>
 </resources>
