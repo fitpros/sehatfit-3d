@@ -201,7 +201,7 @@ function renderBodyBar(R){const el=$('#bodyBar');if(!el)return;R=R||RNOW();if(!R
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;bodyMode=b.dataset.bm;bodyKg=null;renderBodyBar()});
 document.addEventListener('input',e=>{if(e.target.id!=='bodyKg')return;const R=RNOW();bodyMode='pick';bodyKg=+e.target.value;const m=R.h/100;$('#bodyOut').textContent=`${fmt(bodyKg,1)} kg · BMI ${fmt(bodyKg/(m*m),1)}`;$$('#bodyBar [data-bm]').forEach(x=>x.setAttribute('aria-pressed','false'));setBody(bodyFor(bodyKg,R))});
 function onDashNext(){const n=(cur+1)%EXD.length;setEx(n);dashLabel()}
-function dashLabel(){const x=exT(EXD[cur]);$('#dEx').textContent=x.n+(LANG==='en'?'':' · '+EXD[cur].en);$('#dExBtn').dataset.ex=cur}
+function dashLabel(){const x=exT(EXD[cur]);$('#dEx').innerHTML=esc(x.n)+(LANG==='en'?'':`<small class="exEn"> · ${esc(EXD[cur].en)}</small>`);$('#dEx').title=x.n;$('#dExBtn').dataset.ex=cur}
 
 /* ---------- calculators ---------- */
 function bindProfile(){

@@ -46,7 +46,12 @@ button{font:inherit;cursor:pointer}
 .dayPill b{display:block;font:800 26px/1.1 Outfit;color:var(--acc)}
 .dayPill span{font-size:12px;color:#cfe0f2}
 .heroBar{position:absolute;inset-inline:16px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.bodyBar{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid #ffffff1a}
+.heroBar .exName{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heroBar .btn{flex:none}
+@media(max-width:1024px){.heroBar{flex-wrap:nowrap}.heroBar .exName{flex:1 1 auto}}
+@media(max-width:600px){.heroBar{inset-inline:10px;bottom:8px}.heroBar .exName{font-size:14px}.heroBar .exEn{display:none}}
+.bodyBar{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;max-width:1240px;margin:auto;padding:10px 16px 14px;border-top:1px solid #ffffff1a;position:relative;z-index:1}
+.bodyBar[hidden]{display:none}
+@media(max-width:600px){.bodyBar{padding:10px 12px 12px}.bodyBar .seg{flex:1 1 auto}.bodyBar input[type=range]{flex:1 1 100%;min-width:0;order:3}.bodyBar .n{order:4}}
 .bodyBar .lab{font-size:14px;color:#cfe0f2;font-weight:700}
 .bodyBar input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
 .bodyBar .n{font-size:14px;color:#cfe0f2}
@@ -274,8 +279,8 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
    <div class="dayPill" id="dPill"><b class="n">–</b><span></span></div>
   </div>
   <div class="heroBar"><span class="exName" id="dEx"></span><button class="btn sm" type="button" data-go="exercises" id="dExBtn" data-i="see_ex"></button></div>
-  <div class="bodyBar" id="bodyBar" hidden></div>
- </div></div>
+ </div>
+ <div class="bodyBar" id="bodyBar" hidden></div></div>
  <div class="wrap">
   <div class="card start" id="dSample" hidden><h2 data-i="steps3"></h2><ol><li data-i="steps3_1"></li><li data-i="steps3_2"></li><li data-i="steps3_3"></li></ol><p class="mut" data-i="sample_note"></p><button class="btn" type="button" data-go="calc" data-i="enter_info"></button></div>
   <div class="grid" id="dashGrid"></div>
@@ -1693,7 +1698,7 @@ function renderBodyBar(R){const el=$('#bodyBar');if(!el)return;R=R||RNOW();if(!R
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;bodyMode=b.dataset.bm;bodyKg=null;renderBodyBar()});
 document.addEventListener('input',e=>{if(e.target.id!=='bodyKg')return;const R=RNOW();bodyMode='pick';bodyKg=+e.target.value;const m=R.h/100;$('#bodyOut').textContent=`${fmt(bodyKg,1)} kg · BMI ${fmt(bodyKg/(m*m),1)}`;$$('#bodyBar [data-bm]').forEach(x=>x.setAttribute('aria-pressed','false'));setBody(bodyFor(bodyKg,R))});
 function onDashNext(){const n=(cur+1)%EXD.length;setEx(n);dashLabel()}
-function dashLabel(){const x=exT(EXD[cur]);$('#dEx').textContent=x.n+(LANG==='en'?'':' · '+EXD[cur].en);$('#dExBtn').dataset.ex=cur}
+function dashLabel(){const x=exT(EXD[cur]);$('#dEx').innerHTML=esc(x.n)+(LANG==='en'?'':`<small class="exEn"> · ${esc(EXD[cur].en)}</small>`);$('#dEx').title=x.n;$('#dExBtn').dataset.ex=cur}
 
 /* ---------- calculators ---------- */
 function bindProfile(){

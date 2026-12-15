@@ -46,7 +46,12 @@ button{font:inherit;cursor:pointer}
 .dayPill b{display:block;font:800 26px/1.1 Outfit;color:var(--acc)}
 .dayPill span{font-size:12px;color:#cfe0f2}
 .heroBar{position:absolute;inset-inline:16px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.bodyBar{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid #ffffff1a}
+.heroBar .exName{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.heroBar .btn{flex:none}
+@media(max-width:1024px){.heroBar{flex-wrap:nowrap}.heroBar .exName{flex:1 1 auto}}
+@media(max-width:600px){.heroBar{inset-inline:10px;bottom:8px}.heroBar .exName{font-size:14px}.heroBar .exEn{display:none}}
+.bodyBar{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;max-width:1240px;margin:auto;padding:10px 16px 14px;border-top:1px solid #ffffff1a;position:relative;z-index:1}
+.bodyBar[hidden]{display:none}
+@media(max-width:600px){.bodyBar{padding:10px 12px 12px}.bodyBar .seg{flex:1 1 auto}.bodyBar input[type=range]{flex:1 1 100%;min-width:0;order:3}.bodyBar .n{order:4}}
 .bodyBar .lab{font-size:14px;color:#cfe0f2;font-weight:700}
 .bodyBar input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
 .bodyBar .n{font-size:14px;color:#cfe0f2}
