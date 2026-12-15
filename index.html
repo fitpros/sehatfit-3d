@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SehatFit 3D</title>
+<meta name="claude:search" content="SehatFit 3D is an Urdu-first fitness web app with a dashboard, health calculators and a library of exercises shown as animated 3D figures. People work out BMI, calorie and protein needs, body fat and heart rate zones, follow a smart workout planner, and log weight, cardio and strength sessions with charts. It looks like a dark navy sports app with orange highlights, similar to a gym tracker or fitness calculator.">
+<meta name="description" content="SehatFit 3D: BMI، کیلوری، باڈی فیٹ کیلکولیٹر، 3D ورزش گائیڈ، اسمارٹ ورک آؤٹ پلانر اور فٹنس ریکارڈ — اردو میں۔">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08111b);--ink:light-dark(#0d1b2a,#e9eff6);--mut:light-dark(#55626f,#9fb1c4);--card:light-dark(#f5f2ec,#111f2e);--card2:light-dark(#ece7de,#182a3d);--line:light-dark(#e2ddd4,#22364d);--hero:#0d1b2a;--acc:#ff6b1a;--acc2:light-dark(#d9530b,#ff8a45);--sky:#3aa6e6;--ok:#1fa968;--warn:#e8a317;--bad:#e2463c;--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/2 'Noto Nastaliq Urdu','Outfit',serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.7}
+h1{font-size:clamp(24px,5vw,34px)}h2{font-size:20px}h3{font-size:16px;margin-top:6px}
+p{margin:0 0 6px}
+small,.en{font-family:Outfit,system-ui,sans-serif;font-weight:500;color:var(--mut);font-size:13px}
+.n,input,select,textarea{font-family:Outfit,system-ui,sans-serif}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+a{color:var(--acc2)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.top{background:var(--hero);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 16px;position:sticky;top:0;z-index:20}
+.top b{font:800 20px/1 Outfit;letter-spacing:.2px}.top b i{font-style:normal;color:var(--acc)}
+.top span{font-size:13px;color:#9fb1c4;margin-inline-start:auto}
+.logo{width:30px;height:30px;flex:none}
+.wrap{max-width:1240px;margin:auto;padding:14px 16px}
+.view[hidden]{display:none}
+.hero{background:radial-gradient(120% 90% at 70% 30%,#1b3d63 0,#0d1b2a 60%);color:#fff;position:relative}
+.hero .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);position:relative}
+.stage{position:relative;height:min(54vh,470px);min-height:300px}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.stage .ph{position:absolute;inset:0;display:grid;place-items:center;color:#9fb1c4;font-size:14px;text-align:center;padding:20px}
+.heroTxt{position:absolute;inset-inline:16px;top:12px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.heroTxt>*{pointer-events:auto}
+.heroTxt h1{font-size:clamp(20px,4.6vw,30px);text-shadow:0 2px 10px #0008}
+.heroTxt .lab{font-size:14px;color:#cfe0f2}
+.dayPill{background:#ffffff14;border:1px solid #ffffff2a;border-radius:14px;padding:4px 12px;text-align:center;flex:none;backdrop-filter:blur(6px)}
+.dayPill b{display:block;font:800 26px/1.1 Outfit;color:var(--acc)}
+.dayPill span{font-size:12px;color:#cfe0f2}
+.heroBar{position:absolute;inset-inline:16px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.exName{background:#0d1b2acc;border-radius:12px;padding:2px 12px;font-size:15px}
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn.soft{background:var(--card2);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.card{background:var(--card);border-radius:var(--r);padding:14px 16px;animation:up .55s both;animation-delay:calc(var(--i,0)*55ms)}
+.card h2 small,.vh small{margin-inline-start:6px}
+@keyframes up{from{opacity:0;transform:perspective(700px) translateY(16px) rotateX(10deg)}to{opacity:1;transform:none}}
+.kv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big{font:800 40px/1.15 Outfit;direction:ltr;unicode-bidi:isolate}
+.mid{font:700 24px/1.2 Outfit;direction:ltr;unicode-bidi:isolate}
+.unit{font:600 14px Outfit;color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+.chip{display:inline-block;border-radius:999px;padding:0 12px;font-size:14px;font-weight:700;color:#fff;line-height:2}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;direction:ltr}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--acc);width:0;transition:width 1s ease}
+.ring{width:96px;height:96px;flex:none}
+.ring .rt{font:800 20px Outfit;fill:var(--ink)}
+.rg{animation:ringIn 1.3s ease both}
+@keyframes ringIn{from{stroke-dashoffset:var(--c)}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.gauge{width:100%;max-width:240px;display:block;margin:auto}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tog{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;text-align:start}
+.tog .bx{width:22px;height:22px;border-radius:7px;border:2px solid var(--mut);flex:none;display:grid;place-items:center}
+.tog[aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.tog[aria-pressed=true] .bx{background:var(--ok);border-color:var(--ok)}
+.tog[aria-pressed=true] .bx::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px 12px}
+label,.field{display:grid;gap:2px;font-size:14px;color:var(--mut)}
+input,select,textarea{font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+input[type=number],input.num{direction:ltr;text-align:start}
+textarea{min-height:90px;direction:ltr;font-size:13px}
+.seg{display:flex;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;border-radius:9px;min-height:36px;background:transparent;color:var(--ink);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--hero);color:#fff}
+:root[data-theme=dark] .seg button[aria-pressed=true]{background:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:var(--acc)}}
+.note{font-size:13px;color:var(--mut);background:var(--card);border-radius:12px;padding:4px 12px;margin:0 0 10px}
+.res h2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.res .how{font-size:12px;color:var(--mut);margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
+.zones{display:grid;gap:6px;margin-top:6px}
+.zones div{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.zones .bar{height:14px}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.chips button{flex:none;scroll-snap-align:start;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.exGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.exCard{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 10px;text-align:start;min-height:64px;display:grid;align-content:center}
+.exCard b{font-size:15px;line-height:1.8}.exCard small{font-size:12px}
+.exCard[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.exStage{border-radius:var(--r);overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#1b3d63 0,#0d1b2a 62%);color:#fff;position:relative}
+.exStage .stage{height:min(58vh,480px)}
+.ctrl{position:absolute;inset-inline:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ctrl button{min-height:40px;border-radius:10px;border:1px solid #ffffff33;background:#0d1b2acc;color:#fff;padding:0 12px;font-size:14px}
+.ctrl button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.ctrl .cnt{margin-inline-start:auto;background:#0d1b2acc;border-radius:10px;padding:0 12px;font:700 15px/40px Outfit}
+.exTop{position:absolute;inset-inline:12px;top:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.exTop h2{text-shadow:0 2px 8px #000a;font-size:clamp(18px,4.4vw,24px)}
+.legend{font-size:12px;color:#cfe0f2;display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--acc);display:inline-block}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.split .exStage{position:sticky;top:60px}.top span{font-size:14px}}
+ol,ul{margin:0;padding-inline-start:22px}
+li{margin-bottom:2px}
+.bad li::marker{color:var(--bad)}
+.tip{background:color-mix(in srgb,var(--sky) 14%,var(--card));border-radius:12px;padding:6px 12px;margin-top:8px;font-size:14px}
+.warnBox{background:color-mix(in srgb,var(--warn) 18%,var(--card));border-radius:12px;padding:6px 12px;margin-top:8px;font-size:14px}
+.pill{display:inline-block;background:var(--hero);color:#fff;border-radius:10px;padding:0 10px;font-size:14px;margin:4px 0}
+.list{display:grid;gap:6px;margin-top:8px}
+.li{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:4px 10px;font-size:14px}
+.li .grow{flex:1}
+.li button{border:0;background:transparent;color:var(--mut);min-width:40px;min-height:40px;border-radius:10px;font-size:18px}
+.chart{width:100%;min-height:60px;direction:ltr}
+.chart svg{display:block}
+.chart text{font:11px Outfit;fill:var(--mut)}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:12px 0}
+.wbars{display:grid;gap:4px;margin-top:6px}
+.wbars div{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:13px}
+.wbars .bar{height:16px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;direction:ltr}
+.cal button{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px/1.1 Outfit;display:grid;place-items:center;padding:2px;position:relative;overflow:hidden}
+.cal button i{position:absolute;inset:auto 0 0 0;background:var(--ok);opacity:.85}
+.cal button span{position:relative}
+.cal button.today{border-color:var(--acc);border-width:2.5px}
+.cal button.sel{outline:3px solid var(--sky);outline-offset:1px}
+.cal button.fut{opacity:.55}
+.pl{display:grid;gap:8px;margin-top:8px}
+.plx{background:var(--bg);border-radius:14px;padding:8px 12px;display:grid;gap:4px}
+.plx .hd{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.plx .hd b{font-size:16px}
+.plx .sg{font:700 16px Outfit;direction:ltr;unicode-bidi:isolate;color:var(--acc2)}
+.plx .why{font-size:13px;color:var(--mut)}
+.plx .in3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.plx .in3 label{font-size:12px}
+.plx .in3 input{min-height:40px;padding:4px 8px}
+.srch{position:relative}
+.srch input{padding-inline-start:12px}
+.refs{font-size:13px;color:var(--mut)}
+.refs li{margin-bottom:4px}
+footer{max-width:1240px;margin:auto;padding:10px 16px 20px}
+.disc{background:color-mix(in srgb,var(--warn) 16%,var(--card));border-radius:14px;padding:8px 14px;font-size:14px}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--hero);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0003}
+nav.tabs button{border:0;background:transparent;color:#9fb1c4;display:grid;justify-items:center;gap:0;font-size:12px;line-height:1.7;padding:4px 0;min-height:56px;border-radius:12px}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current=page]{color:#fff;background:#ffffff12}
+nav.tabs button[aria-current=page] svg{stroke:var(--acc)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--hero);color:#fff;border-radius:12px;padding:4px 16px;font-size:14px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:600px){.big{font-size:34px}.wrap{padding:12px}.card{padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ff6b1a"/><path d="M7 17h4l2-6 4 12 3-8 2 2h3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<b>SehatFit <i>3D</i></b>
+<span>صحت فِٹ · آپ کا فٹنس ساتھی</span>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<section id="v-dashboard" class="view">
+ <div class="hero"><div class="in">
+  <div class="stage" id="stageDash"><div class="ph">3D ماڈل لوڈ ہو رہا ہے…</div></div>
+  <div class="heroTxt">
+   <div><h1>آج کا ڈیش بورڈ</h1><p class="lab" id="dDate"></p></div>
+   <div class="dayPill" id="dPill"><b class="n">–</b><span>48 دن کا پلان</span></div>
+  </div>
+  <div class="heroBar"><span class="exName" id="dEx"></span><button class="btn sm" data-go="exercises" id="dExBtn">یہ ورزش دیکھیں</button></div>
+ </div></div>
+ <div class="wrap">
+  <p class="note" id="dSample" hidden>مثال کے اعداد دکھائے جا رہے ہیں۔ اپنا قد، وزن اور عمر <a href="#calc">کیلکولیٹر</a> میں ڈالیں۔</p>
+  <div class="grid" id="dashGrid"></div>
+ </div>
+</section>
+
+<!-- CALCULATORS -->
+<section id="v-calc" class="view wrap" hidden>
+ <h1 class="vh">کیلکولیٹر <small>Calculators</small></h1>
+ <p class="mut">اپنی معلومات ایک بار ڈالیں، سارے نتائج خود بنیں گے اور اسی فون میں محفوظ رہیں گے۔</p>
+ <form id="pf" class="card f" autocomplete="off">
+  <div class="field">جنس<div class="seg" data-k="sex"><button type="button" data-v="m">مرد</button><button type="button" data-v="f">عورت</button></div></div>
+  <label>عمر (سال)<input type="number" inputmode="numeric" id="p-age" min="12" max="100"></label>
+  <div class="field">قد کی اکائی<div class="seg" data-k="unit"><button type="button" data-v="cm">سینٹی میٹر</button><button type="button" data-v="ft">فٹ / انچ</button></div></div>
+  <label class="u-cm">قد (cm)<input type="number" inputmode="decimal" id="p-hcm"></label>
+  <label class="u-ft">فٹ<input type="number" inputmode="numeric" id="p-ft"></label>
+  <label class="u-ft">انچ<input type="number" inputmode="decimal" id="p-inch"></label>
+  <label>وزن (کلو)<input type="number" inputmode="decimal" id="p-kg"></label>
+  <label>کمر (cm) ناف کی سیدھ میں<input type="number" inputmode="decimal" id="p-waist"></label>
+  <label>گردن (cm)<input type="number" inputmode="decimal" id="p-neck"></label>
+  <label class="fem">کولہے (cm)<input type="number" inputmode="decimal" id="p-hip"></label>
+  <label>روزانہ سرگرمی<select id="p-act">
+   <option value="1.2">بیٹھے رہنا، ورزش نہیں</option>
+   <option value="1.375">ہلکی: ہفتے میں 1–3 دن ورزش</option>
+   <option value="1.55">درمیانی: ہفتے میں 3–5 دن</option>
+   <option value="1.725">زیادہ: ہفتے میں 6–7 دن</option>
+   <option value="1.9">بہت زیادہ: سخت جسمانی کام</option>
+  </select></label>
+  <label>ہدف<select id="p-goal">
+   <option value="-750">تیزی سے وزن کم (تقریباً 0.7 کلو فی ہفتہ)</option>
+   <option value="-500">وزن کم (تقریباً 0.5 کلو فی ہفتہ)</option>
+   <option value="-250">آہستہ وزن کم</option>
+   <option value="0">وزن برقرار</option>
+   <option value="300">مسل اور وزن بڑھانا</option>
+  </select></label>
+  <label>ہدف وزن (کلو)<input type="number" inputmode="decimal" id="p-target"></label>
+ </form>
+ <div class="grid" id="calcOut" style="margin-top:12px"></div>
+</section>
+
+<!-- EXERCISES -->
+<section id="v-exercises" class="view wrap" hidden>
+ <h1 class="vh">ورزش لائبریری <small>3D exercise library</small></h1>
+ <div class="split">
+  <div>
+   <div class="exStage">
+    <div class="stage" id="stageEx"><div class="ph">3D ماڈل لوڈ ہو رہا ہے…</div></div>
+    <div class="exTop"><h2 id="exTitle"></h2><span class="legend"><i></i>کام کرنے والے پٹھے</span></div>
+    <div class="ctrl">
+     <button type="button" id="cPlay" aria-label="چلائیں یا روکیں">⏸ روکیں</button>
+     <button type="button" id="cSlow" aria-pressed="false">آہستہ</button>
+     <button type="button" data-view="front">سامنے</button>
+     <button type="button" data-view="side">سائیڈ</button>
+     <button type="button" id="cRot" aria-pressed="false">گھمائیں</button>
+     <span class="cnt n" id="cCnt">0</span>
+    </div>
+   </div>
+   <p class="mut" style="margin-top:6px">ماڈل کو انگلی سے دائیں بائیں گھسیٹ کر ہر طرف سے دیکھیں۔</p>
+  </div>
+  <div>
+   <div class="srch"><input type="search" id="exQ" placeholder="تلاش کریں: بازو، squat، پیٹ…" aria-label="ورزش تلاش کریں"></div>
+   <div class="chips" id="exCats" style="margin-top:8px"></div>
+   <div class="exGrid" id="exList"></div>
+   <div class="card" id="exInfo" style="margin-top:12px"></div>
+  </div>
+ </div>
+</section>
+
+<!-- PLAN -->
+<section id="v-plan" class="view wrap" hidden>
+ <h1 class="vh">پلانر <small>Smart planner</small></h1>
+ <div class="card" style="--i:0">
+  <h2>آج کی اسمارٹ ورزش <small>adapts to your log</small></h2>
+  <p class="mut">آپ جو ریپس اور وزن محفوظ کریں گے، اگلی بار کا وزن اور ریپس انہی سے خود بدلیں گے۔</p>
+  <div class="seg" id="splitSeg" style="margin:8px 0"></div>
+  <div id="planList" class="pl"></div>
+  <div class="row" style="margin-top:10px">
+   <label style="flex:0 1 9em">کل وقت (منٹ)<input type="number" inputmode="numeric" id="sessMin" value="45"></label>
+   <button class="btn" id="sessSave" type="button">ورزش مکمل، محفوظ کریں</button>
+  </div>
+ </div>
+ <div class="card" style="--i:1;margin-top:12px">
+  <h2>48 دن کا پلان <small>daily tracker</small></h2>
+  <div class="f" style="margin:6px 0 10px">
+   <label>شروع کی تاریخ<input type="date" id="ps"></label>
+   <label>کل دن<input type="number" inputmode="numeric" id="pd" min="7" max="365"></label>
+  </div>
+  <div class="grid" id="planTop" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))"></div>
+  <div class="cal" id="cal" style="margin-top:12px"></div>
+  <div id="dayBox" style="margin-top:12px"></div>
+ </div>
+ <div class="card" style="--i:2;margin-top:12px">
+  <h2>ہفتہ وار رہنمائی</h2>
+  <ul>
+   <li>ہفتے میں کم از کم 150–300 منٹ درمیانی کارڈیو، جیسے تیز واک، سائیکل یا کراس ٹرینر (WHO)۔</li>
+   <li>ہفتے میں 2–3 دن طاقت والی ورزش، تمام بڑے پٹھوں کے لیے۔</li>
+   <li>ہر ہفتے تقریباً 0.5–0.7 کلو وزن کم کرنا محفوظ رفتار ہے۔</li>
+   <li>نیند 7–8 گھنٹے، پانی پورا، اور ہفتے میں ایک دن آرام۔</li>
+  </ul>
+ </div>
+</section>
+
+<!-- LOG -->
+<section id="v-log" class="view wrap" hidden>
+ <h1 class="vh">ریکارڈ <small>Progress log</small></h1>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+  <div class="card" style="--i:0">
+   <h2>وزن <small>Weight</small></h2>
+   <form id="wf" class="row" style="margin-top:6px">
+    <input type="date" id="wd" aria-label="تاریخ" style="flex:1 1 9em">
+    <input type="number" inputmode="decimal" id="wk" placeholder="کلو" aria-label="وزن کلو میں" style="flex:1 1 6em">
+    <button class="btn" type="submit" style="flex:0 0 auto">شامل کریں</button>
+   </form>
+   <div class="chart" id="wChart"></div>
+   <div class="list" id="wList"></div>
+  </div>
+  <div class="card" style="--i:1">
+   <h2>کارڈیو <small>Running · Walking · Cycling</small></h2>
+   <form id="cf" class="f" style="margin-top:6px">
+    <label>تاریخ<input type="date" id="cd"></label>
+    <label>قسم<select id="ct">
+     <option value="walk">تیز واک</option><option value="run">دوڑ</option><option value="bike">سائیکل</option><option value="ell">کراس ٹرینر</option>
+    </select></label>
+    <label>فاصلہ (کلومیٹر)<input type="number" inputmode="decimal" id="ck" step="0.01"></label>
+    <label>وقت (منٹ)<input type="number" inputmode="decimal" id="cm"></label>
+    <button class="btn" type="submit" style="align-self:end">شامل کریں</button>
+   </form>
+   <p class="mut" id="cPrev"></p>
+   <h3>ہفتہ وار فاصلہ (کلومیٹر)</h3>
+   <div class="wbars" id="cBars"></div>
+   <h3>رفتار کا رجحان (منٹ فی کلومیٹر، کم بہتر)</h3>
+   <div class="chart" id="cChart"></div>
+   <div class="list" id="cList"></div>
+  </div>
+  <div class="card" style="--i:2">
+   <h2>طاقت کی ورزشیں <small>Strength sessions</small></h2>
+   <p class="mut">پلانر سے محفوظ کی گئی ورزشیں یہاں آتی ہیں۔</p>
+   <div id="sStats"></div>
+   <div class="list" id="sList"></div>
+  </div>
+  <div class="card" style="--i:3">
+   <h2>ڈیٹا بیک اپ <small>Backup</small></h2>
+   <p class="mut">آپ کا سارا ڈیٹا صرف اسی فون کے براؤزر میں ہے۔ بیک اپ کاپی کر کے کہیں محفوظ رکھیں، اور نئے فون پر یہاں پیسٹ کر کے واپس لائیں۔</p>
+   <div class="row"><button class="btn soft" type="button" id="bCopy">کاپی کریں</button><button class="btn soft" type="button" id="bDown">فائل ڈاؤن لوڈ</button><button class="btn soft" type="button" id="bImp">پیسٹ سے واپس لائیں</button></div>
+   <textarea id="bTxt" aria-label="بیک اپ ڈیٹا" style="margin-top:8px"></textarea>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <p class="disc"><b>ضروری بات:</b> یہ سب اندازے ہیں جو مشہور فارمولوں سے بنتے ہیں، طبی مشورہ نہیں۔ جگر کی چربی، شوگر، بلڈ پریشر یا کسی بیماری میں ورزش اور ڈائٹ ڈاکٹر کے مشورے سے کریں۔ سینے میں درد، چکر یا سانس پھولنے پر فوراً ورزش روک دیں۔</p>
+ <details style="margin-top:10px"><summary>فارمولے اور حوالے <small>Methods & sources</small></summary>
+ <ul class="refs">
+  <li>BMI درجے: World Health Organization (WHO) BMI classification.</li>
+  <li>ایشیائی BMI حد (23 اور 27.5): WHO Expert Consultation, The Lancet, 2004.</li>
+  <li>BMR: Mifflin–St Jeor equation (1990). TDEE = BMR × activity factor.</li>
+  <li>باڈی فیٹ: U.S. Navy circumference method (Hodgdon &amp; Beckett, 1984).</li>
+  <li>مثالی وزن: Devine (1974) اور Robinson (1983) فارمولے، اور صحت مند BMI حد۔</li>
+  <li>کمر اور قد کا تناسب 0.5 سے کم: Ashwell, waist-to-height ratio.</li>
+  <li>زیادہ سے زیادہ دل کی دھڑکن: Tanaka (2001): 208 − 0.7 × عمر۔</li>
+  <li>1RM: Epley formula. پروٹین: ورزش کرنے والوں کے لیے 1.2–1.6 گرام فی کلو (زیادہ وزن ہو تو صحت مند وزن کے حساب سے)۔</li>
+  <li>کیلوری جلنا: Compendium of Physical Activities (MET values)۔ 1 کلو چربی ≈ 7,700 کیلوری۔</li>
+  <li>ہفتہ وار ورزش: WHO Guidelines on Physical Activity, 2020.</li>
+ </ul></details>
+ <p class="mut" style="margin-top:8px">SehatFit 3D · v1.0</p>
+</footer>
+
+<nav class="tabs" aria-label="سیکشن">
+ <button type="button" data-go="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>ڈیش بورڈ</button>
+ <button type="button" data-go="calc"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 19h2M12 19h4"/></svg>کیلکولیٹر</button>
+ <button type="button" data-go="exercises"><svg viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>ورزشیں</button>
+ <button type="button" data-go="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg>پلانر</button>
+ <button type="button" data-go="log"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>ریکارڈ</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<noscript><p class="wrap">یہ ٹول چلانے کے لیے JavaScript آن کریں۔</p></noscript>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------- exercise library (Urdu) ---------- */
+const CATS=[['all','سب'],['arms','بازو'],['shoulders','کندھے'],['chest','سینہ'],['back','کمر'],['legs','ٹانگیں'],['core','پیٹ / کور'],['cardio','کارڈیو']];
+const EXD=[
+{id:'curl',cat:['arms'],ur:'ڈمبل بائسپس کرل',en:'Dumbbell biceps curl',mus:'بائسپس، یعنی بازو کا اگلا حصہ',sets:'3 سیٹ × 10–12 ریپس',
+ steps:['سیدھے کھڑے ہوں، ڈمبل ہاتھوں میں، ہتھیلیاں سامنے کی طرف۔','کہنیاں پسلیوں کے ساتھ لگا کر رکھیں اور ڈمبل کندھوں کی طرف اٹھائیں۔','اوپر ایک سیکنڈ رکیں، پھر 2–3 سیکنڈ میں آہستہ نیچے لائیں۔'],
+ bad:['جسم کو جھلا کر وزن اٹھانا۔','کہنیاں آگے یا پیچھے لے جانا۔','اتنا بھاری وزن کہ آخری ریپس ٹھیک نہ ہوں۔'],tip:'اوپر اٹھاتے وقت سانس باہر نکالیں، نیچے لاتے وقت اندر لیں۔'},
+{id:'hammer',cat:['arms'],ur:'ہیمر کرل',en:'Hammer curl',mus:'بائسپس اور کلائی کے پٹھے',sets:'3 سیٹ × 10–12 ریپس',
+ steps:['ڈمبل ایسے پکڑیں کہ ہتھیلیاں ایک دوسرے کی طرف ہوں، جیسے ہتھوڑا۔','کہنیاں پسلیوں کے ساتھ رکھ کر ڈمبل کندھوں کی طرف اٹھائیں۔','آہستہ نیچے لائیں، بازو پورا سیدھا کریں۔'],
+ bad:['کلائی موڑنا۔','جسم آگے پیچھے جھلانا۔'],tip:'بازو موٹے اور مضبوط کرنے کے لیے بائسپس کرل کے ساتھ اچھی ورزش۔'},
+{id:'triceps',cat:['arms'],ur:'اوور ہیڈ ٹرائسپس ایکسٹینشن',en:'Overhead triceps extension',mus:'ٹرائسپس، یعنی بازو کا پچھلا حصہ',sets:'3 سیٹ × 10–12 ریپس',
+ steps:['ڈمبل سر کے اوپر پکڑیں، بازو سیدھے۔','صرف کہنیاں موڑ کر ڈمبل سر کے پیچھے نیچے لائیں۔','کہنیاں کانوں کے قریب رکھتے ہوئے بازو واپس سیدھے کریں۔'],
+ bad:['کہنیاں باہر پھیلانا۔','کمر کو پیچھے جھکانا۔','تیزی سے نیچے لانا۔'],tip:'بازو کا دو تہائی حصہ ٹرائسپس ہیں، بازو بڑے دکھانے کے لیے یہ ضروری ہے۔'},
+{id:'dips',cat:['arms','chest'],ur:'بینچ ڈِپس',en:'Bench triceps dips',mus:'ٹرائسپس، سینہ اور کندھے',sets:'3 سیٹ × 8–12 ریپس',
+ steps:['بینچ کے کنارے پر ہاتھ رکھیں، انگلیاں آگے کی طرف۔','پاؤں آگے فرش پر رکھیں، گھٹنے مڑے ہوئے (آسان) یا سیدھے (مشکل)۔','کہنیاں پیچھے موڑ کر جسم نیچے لائیں، جب تک بازو تقریباً 90 ڈگری ہوں۔','ہتھیلیوں سے دبا کر واپس اوپر آئیں۔'],
+ bad:['بہت نیچے جانا، اس سے کندھے پر زور پڑتا ہے۔','کہنیاں باہر پھیلانا۔','کمر بینچ سے دور کرنا۔'],tip:'کندھے میں درد ہو تو یہ ورزش نہ کریں، اس کی جگہ ٹرائسپس ایکسٹینشن کریں۔'},
+{id:'press',cat:['shoulders','arms'],ur:'ڈمبل شولڈر پریس',en:'Dumbbell shoulder press',mus:'کندھے اور ٹرائسپس',sets:'3 سیٹ × 8–12 ریپس',
+ steps:['کھڑے ہوں یا بینچ پر بیٹھیں، ڈمبل کندھوں کی اونچائی پر، کہنیاں 90 ڈگری۔','ڈمبل سر کے اوپر سیدھا اٹھائیں، بازو تقریباً سیدھے۔','آہستہ واپس کندھوں تک لائیں۔'],
+ bad:['کمر کو پیچھے موڑنا۔','اوپر کہنیاں لاک کرنا۔','ڈمبل آپس میں ٹکرانا۔'],tip:'پیٹ کو ٹائٹ رکھیں تاکہ کمر محفوظ رہے۔'},
+{id:'lateral',cat:['shoulders'],ur:'لیٹرل ریز',en:'Lateral raise',mus:'کندھے کا سائیڈ والا حصہ',sets:'3 سیٹ × 12–15 ریپس (ہلکا وزن)',
+ steps:['ڈمبل جسم کے ساتھ، کہنیاں تھوڑی سی مڑی ہوئیں۔','بازو سائیڈ سے کندھوں کی اونچائی تک اٹھائیں۔','آہستہ نیچے لائیں۔'],
+ bad:['کندھوں سے اوپر اٹھانا۔','جھٹکا دے کر اٹھانا۔','کندھے کانوں کی طرف اچکانا۔'],tip:'کندھے چوڑے دکھانے کے لیے بہترین، مگر ہلکے وزن سے۔'},
+{id:'front',cat:['shoulders'],ur:'فرنٹ ریز',en:'Front raise',mus:'کندھے کا اگلا حصہ',sets:'3 سیٹ × 10–12 ریپس',
+ steps:['ڈمبل رانوں کے سامنے پکڑیں۔','بازو سیدھے رکھتے ہوئے سامنے کندھوں کی اونچائی تک اٹھائیں۔','آہستہ نیچے لائیں۔'],
+ bad:['کمر پیچھے جھکا کر اٹھانا۔','کندھوں سے بہت اوپر لے جانا۔'],tip:'باری باری ایک ایک بازو سے بھی کر سکتے ہیں۔'},
+{id:'pushup',cat:['chest','arms','core'],ur:'پُش اپ',en:'Push-up',mus:'سینہ، ٹرائسپس، کندھے اور پیٹ',sets:'3 سیٹ × 8–15 ریپس',
+ steps:['ہاتھ کندھوں کے نیچے، کندھوں سے تھوڑے چوڑے۔','سر سے ایڑی تک جسم ایک سیدھی لائن میں۔','سینہ فرش کے قریب لائیں، کہنیاں جسم سے تقریباً 45 ڈگری پر۔','ہاتھوں سے دھکیل کر واپس اوپر۔'],
+ bad:['کمر نیچے لٹکانا۔','کولہے اوپر اٹھانا۔','آدھا نیچے جانا۔'],tip:'شروع میں مشکل ہو تو گھٹنوں کے بل یا دیوار کے سہارے کریں۔'},
+{id:'row',cat:['back','arms'],ur:'بینٹ اوور ڈمبل رو',en:'Bent-over dumbbell row',mus:'کمر کے بڑے پٹھے اور بائسپس',sets:'3 سیٹ × 10–12 ریپس',
+ steps:['گھٹنے ہلکے موڑیں، کولہے پیچھے کر کے کمر سیدھی رکھتے ہوئے آگے جھکیں۔','ڈمبل سیدھے نیچے لٹکائیں۔','کہنیاں پیچھے کھینچ کر ڈمبل پیٹ کی طرف لائیں، کندھوں کی ہڈیاں قریب کریں۔','آہستہ نیچے لائیں۔'],
+ bad:['کمر گول کرنا۔','جھٹکے سے کھینچنا۔','گردن اوپر اٹھانا۔'],tip:'سیدھا کھڑا ہونے اور اچھی پوسچر کے لیے کمر کی ورزش ضروری ہے۔'},
+{id:'rdl',cat:['back','legs'],ur:'رومانین ڈیڈ لفٹ',en:'Romanian deadlift',mus:'رانوں کا پچھلا حصہ، کولہے اور کمر',sets:'3 سیٹ × 10 ریپس',
+ steps:['ڈمبل رانوں کے سامنے، گھٹنے ہلکے مڑے ہوئے۔','کولہے پیچھے دھکیلیں اور کمر سیدھی رکھتے ہوئے آگے جھکیں۔','ڈمبل پنڈلیوں کے درمیان تک لائیں۔','کولہے آگے کر کے سیدھے کھڑے ہوں۔'],
+ bad:['کمر گول کرنا۔','گھٹنے زیادہ موڑنا، اس طرح یہ اسکواٹ بن جاتا ہے۔','ڈمبل جسم سے دور رکھنا۔'],tip:'ہلکے وزن سے شروع کریں اور حرکت آئینے میں دیکھیں۔'},
+{id:'squat',cat:['legs','core'],ur:'اسکواٹ',en:'Squat',mus:'رانیں، کولہے اور پیٹ',sets:'3 سیٹ × 12–15 ریپس',
+ steps:['پاؤں کندھوں جتنے کھلے، پنجے تھوڑے باہر۔','کولہے پیچھے کرتے ہوئے نیچے بیٹھیں جیسے کرسی پر بیٹھ رہے ہوں۔','رانیں فرش کے برابر تک، سینہ اونچا۔','ایڑیوں پر زور دے کر کھڑے ہوں۔'],
+ bad:['ایڑیاں اٹھانا۔','گھٹنے اندر کی طرف مڑنا۔','کمر گول کرنا۔'],tip:'ٹانگیں جسم کے سب سے بڑے پٹھے ہیں، اسکواٹ سے سب سے زیادہ کیلوری جلتی ہے۔'},
+{id:'lunge',cat:['legs'],ur:'لَنج',en:'Lunge',mus:'رانیں، کولہے اور توازن',sets:'3 سیٹ × 10 ریپس ہر ٹانگ',
+ steps:['ایک پاؤں بڑا قدم آگے رکھیں۔','دونوں گھٹنے تقریباً 90 ڈگری تک موڑ کر نیچے جائیں۔','پچھلا گھٹنا فرش کے قریب ہو، فرش کو نہ لگے۔','اگلی ایڑی سے دبا کر اوپر آئیں، پھر ٹانگ بدلیں۔'],
+ bad:['اگلا گھٹنا پنجوں سے بہت آگے لے جانا۔','جسم آگے جھکانا۔','بہت چھوٹا قدم۔'],tip:'توازن مشکل ہو تو دیوار کا سہارا لیں۔'},
+{id:'calf',cat:['legs'],ur:'کاف ریز',en:'Calf raise',mus:'پنڈلی کے پٹھے',sets:'3 سیٹ × 15–20 ریپس',
+ steps:['سیدھے کھڑے ہوں، پاؤں تھوڑے کھلے۔','ایڑیاں اٹھا کر پنجوں پر آئیں۔','ایک سیکنڈ رکیں، پھر آہستہ نیچے۔'],
+ bad:['جھٹکے سے اچھلنا۔','آدھی حرکت کرنا۔'],tip:'سیڑھی کے کنارے پر کریں تو حرکت لمبی ہو جاتی ہے۔'},
+{id:'bridge',cat:['legs','core'],ur:'گلوٹ برج',en:'Glute bridge',mus:'کولہے، کمر کا نچلا حصہ اور رانوں کا پچھلا حصہ',sets:'3 سیٹ × 12–15 ریپس',
+ steps:['پیٹھ کے بل لیٹیں، گھٹنے مڑے ہوئے، پاؤں فرش پر۔','ایڑیوں سے دبا کر کولہے اوپر اٹھائیں، کندھوں سے گھٹنوں تک سیدھی لائن۔','اوپر 2 سیکنڈ رکیں، پھر آہستہ نیچے۔'],
+ bad:['کمر کو ضرورت سے زیادہ اوپر موڑنا۔','پاؤں جسم سے بہت دور رکھنا۔'],tip:'دیر تک بیٹھنے والوں کی کمر کے درد میں مددگار۔'},
+{id:'plank',cat:['core'],ur:'پلانک',en:'Plank',mus:'پیٹ (کور)، کمر اور کندھے',sets:'3 سیٹ × 20–45 سیکنڈ',
+ steps:['کہنیاں کندھوں کے نیچے، بازو فرش پر۔','پنجوں پر جسم اٹھائیں، سر سے ایڑی تک سیدھی لائن۔','پیٹ اور کولہے ٹائٹ رکھیں اور عام طرح سانس لیتے رہیں۔'],
+ bad:['کولہے نیچے لٹکانا۔','کولہے بہت اوپر اٹھانا۔','سانس روکنا۔'],tip:'یاد رکھیں: صرف پیٹ کی ورزش سے پیٹ کی چربی کم نہیں ہوتی۔ چربی کیلوری کی کمی اور کارڈیو سے پورے جسم سے کم ہوتی ہے، یہ ورزش پیٹ کو مضبوط کرتی ہے۔'},
+{id:'crunch',cat:['core'],ur:'کرنچ',en:'Crunch',mus:'پیٹ کے سامنے والے پٹھے',sets:'3 سیٹ × 12–20 ریپس',
+ steps:['پیٹھ کے بل لیٹیں، گھٹنے مڑے ہوئے، پاؤں فرش پر۔','پیٹ سکیڑ کر کندھے فرش سے تھوڑا اوپر اٹھائیں۔','آہستہ واپس نیچے آئیں۔'],
+ bad:['گردن کو ہاتھوں سے کھینچنا۔','جھٹکے سے اٹھنا۔'],tip:'آہستہ اور کنٹرول کے ساتھ کرنا زیادہ ریپس سے بہتر ہے۔'},
+{id:'climber',cat:['core','cardio'],ur:'ماؤنٹین کلائمبر',en:'Mountain climber',mus:'پیٹ، کندھے اور دل (کارڈیو)',sets:'3 سیٹ × 20–40 سیکنڈ',
+ steps:['پُش اپ کی اوپر والی پوزیشن میں آئیں۔','ایک گھٹنا سینے کی طرف لائیں، پھر ٹانگ بدلیں۔','رفتار تیز رکھیں مگر کمر سیدھی۔'],
+ bad:['کولہے اوپر اٹھانا۔','ہاتھ کندھوں سے آگے رکھنا۔'],tip:'کم وقت میں دل کی دھڑکن بڑھانے والی ورزش۔'},
+{id:'jacks',cat:['cardio'],ur:'جمپنگ جیکس',en:'Jumping jacks',mus:'پورا جسم، دل اور پھیپھڑے',sets:'3 سیٹ × 30–45 سیکنڈ',
+ steps:['سیدھے کھڑے ہوں، بازو ساتھ۔','چھلانگ لگا کر پاؤں کھولیں اور بازو سر کے اوپر لے جائیں۔','واپس چھلانگ لگا کر شروع کی پوزیشن میں آئیں۔'],
+ bad:['ایڑیوں پر زور سے اترنا۔','گھٹنے بالکل سیدھے لاک کرنا۔'],tip:'گھٹنوں میں درد ہو تو چھلانگ کے بغیر ایک ایک پاؤں سائیڈ پر رکھیں۔'},
+{id:'treadmill',cat:['cardio'],ur:'ٹریڈمل',en:'Treadmill',mus:'دل، ٹانگیں اور پورا جسم',sets:'20–40 منٹ',cardio:true,
+ steps:['5 منٹ آہستہ واک سے وارم اپ کریں۔','تیز واک 5.5–6.5 کلومیٹر فی گھنٹہ، انکلائن 3–6٪۔ یہ چربی کم کرنے کے لیے بہت اچھا ہے۔','چاہیں تو وقفوں میں دوڑیں: 1 منٹ دوڑ، 2 منٹ واک، 6–8 بار۔','آخر میں 5 منٹ آہستہ واک۔'],
+ bad:['ہینڈل مضبوطی سے پکڑ کر چلنا، اس سے کیلوری کم جلتی ہے۔','پہلے دن ہی بہت تیز دوڑنا۔'],tip:''},
+{id:'bike',cat:['cardio'],ur:'اسٹیشنری سائیکل',en:'Stationary bike',mus:'دل، رانیں اور پنڈلیاں',sets:'20–40 منٹ',cardio:true,
+ steps:['سیٹ کی اونچائی ایسی رکھیں کہ پیڈل نیچے ہو تو گھٹنا تھوڑا سا مڑا ہو۔','درمیانی ریزسٹنس، تقریباً 70–90 چکر فی منٹ۔','کمر سیدھی اور کندھے ڈھیلے رکھیں۔'],
+ bad:['سیٹ بہت نیچی رکھنا، اس سے گھٹنوں پر زور پڑتا ہے۔','بالکل بغیر ریزسٹنس کے چلانا۔'],tip:''},
+{id:'ell',cat:['cardio'],ur:'کراس ٹرینر',en:'Cross trainer (elliptical)',mus:'دل، ٹانگیں، بازو اور کمر',sets:'20–40 منٹ',cardio:true,
+ steps:['پورا پاؤں پیڈل پر رکھیں۔','ہینڈل کو دھکیلیں اور کھینچیں تاکہ بازو بھی کام کریں۔','ہر 3–4 منٹ بعد 1 منٹ کے لیے ریزسٹنس بڑھائیں۔'],
+ bad:['ایڑیاں اٹھا کر صرف پنجوں پر چلانا۔','آگے جھک کر سارا وزن ہینڈل پر ڈالنا۔'],tip:''}
+];
+const EXI=Object.fromEntries(EXD.map((d,i)=>[d.id,i]));
+
+/* ---------- smart planner ---------- */
+const SPLITS={
+ A:{ur:'اوپری جسم',items:[{id:'pushup',u:'bw',lo:8,hi:15,s:3,inc:2},{id:'press',u:'kg',lo:8,hi:12,s:3,inc:2,k0:5},{id:'row',u:'kg',lo:10,hi:12,s:3,inc:2,k0:6},{id:'curl',u:'kg',lo:10,hi:12,s:3,inc:1,k0:5},{id:'triceps',u:'kg',lo:10,hi:12,s:3,inc:1,k0:6},{id:'lateral',u:'kg',lo:12,hi:15,s:2,inc:1,k0:3}]},
+ B:{ur:'ٹانگیں اور پیٹ',items:[{id:'squat',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'lunge',u:'bw',lo:8,hi:12,s:3,inc:1},{id:'rdl',u:'kg',lo:10,hi:12,s:3,inc:2,k0:8},{id:'bridge',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'calf',u:'bw',lo:15,hi:25,s:2,inc:3},{id:'plank',u:'s',lo:20,hi:60,s:3,inc:5}]},
+ C:{ur:'کارڈیو اور کور',items:[{id:'ell',u:'min',lo:20,hi:40,s:1,inc:3},{id:'climber',u:'s',lo:20,hi:45,s:3,inc:5},{id:'crunch',u:'bw',lo:12,hi:20,s:3,inc:2},{id:'jacks',u:'s',lo:30,hi:60,s:3,inc:5}]}
+};
+const MET={walk:4.3,run:8.3,bike:6.8,ell:5.0};
+const CT={walk:'تیز واک',run:'دوڑ',bike:'سائیکل',ell:'کراس ٹرینر'};
+/* ---------- 3D engine (three.js r128) ---------- */
+const GL={ok:false};
+const S=[1,-1],UA=.29,FA=.26,TH=.43,SH=.42,STAND=.965,TM=.135;
+const RD=d=>d*Math.PI/180;
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function wave(t,a,h,d){if(t<a)return sm(t/a);t-=a;if(t<h)return 1;t-=h;if(t<d)return 1-sm(t/d);return 0}
+const B={sh:[],el:[],hd:[],hip:[],kn:[],an:[]},EQ={},HL={},DB=[];
+let T,scene,camera,renderer,canvas,MAT,CAM,V,tmpV,stripes=[],crank,pedB=[],pedE=[],handles=[],links=[],fly;
+let cur=0,mode='dash',playing=true,speed=1,phase=0,reps=0,clk=0,exClock=0,yaw=.7,pitch=.12,autoRot=true,dragging=false,lastCnt='';
+
+function initGL(){
+ if(!window.THREE)return false;
+ T=THREE;V=(x,y,z)=>new T.Vector3(x,y,z);tmpV=new T.Vector3();
+ canvas=document.createElement('canvas');
+ try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return false}
+ if(!renderer.getContext())return false;
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ renderer.outputEncoding=T.sRGBEncoding;
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ scene=new T.Scene();
+ camera=new T.PerspectiveCamera(34,1,.05,40);
+ scene.add(new T.HemisphereLight(0xe4eeff,0x26384d,.95));
+ const dl=new T.DirectionalLight(0xffffff,1.1);dl.position.set(2.4,4.6,3.2);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);
+ Object.assign(dl.shadow.camera,{left:-2.2,right:2.2,top:2.2,bottom:-2.2,near:.5,far:12});dl.shadow.bias=-.0006;scene.add(dl);
+ const rim=new T.DirectionalLight(0x7fc3ff,.55);rim.position.set(-3,2.5,-3);scene.add(rim);
+ const m=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:0},o||{}));
+ MAT={skin:m(0xb07150,{roughness:.55}),shirt:m(0x24489a,{roughness:.6}),shorts:m(0x18212e,{roughness:.75}),shoe:m(0xeef1f5,{roughness:.45}),sole:m(0x2b2f36),hair:m(0x17110d,{roughness:.85}),eye:m(0x111111),
+  metal:m(0x9aa6b5,{metalness:.75,roughness:.3}),dark:m(0x26303d,{roughness:.55}),dark2:m(0x3a4656,{roughness:.5}),belt:m(0x15191f,{roughness:.9}),stripe:m(0x56606e),seat:m(0x111418,{roughness:.8}),
+  pad:m(0x7a2d10,{roughness:.7}),mat:m(0x1d4f6e,{roughness:.9}),plate:m(0x20262e,{metalness:.3,roughness:.4}),acc:m(0xff6b1a,{roughness:.45}),
+  floor:m(0x16283b,{roughness:.95}),hl:m(0xff6b1a,{emissive:0xff4a00,emissiveIntensity:.5,roughness:.45})};
+ const fl=new T.Mesh(new T.CircleGeometry(2.7,72),MAT.floor);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
+ const ring=new T.Mesh(new T.RingGeometry(2.55,2.62,72),new T.MeshBasicMaterial({color:0xff6b1a}));ring.rotation.x=-Math.PI/2;ring.position.y=.002;scene.add(ring);
+ const ring2=new T.Mesh(new T.RingGeometry(1.2,1.215,72),new T.MeshBasicMaterial({color:0x3a5f86}));ring2.rotation.x=-Math.PI/2;ring2.position.y=.002;scene.add(ring2);
+ buildBody();buildEquip();
+ canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture(e.pointerId);canvas._x=e.clientX;canvas._y=e.clientY;canvas.style.cursor='grabbing';if(mode==='ex'){autoRot=false;setRotBtn()}});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-canvas._x,dy=e.clientY-canvas._y;canvas._x=e.clientX;canvas._y=e.clientY;yaw-=dx*.012;pitch=Math.max(-.15,Math.min(1.1,pitch+dy*.006))});
+ const up=()=>{dragging=false;canvas.style.cursor=''};
+ canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+ GL.ok=true;requestAnimationFrame(loop);return true;
+}
+function J(p,x,y,z){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
+function tag(t,o){(HL[t]=HL[t]||[]).push(o);o.userData.base=o.material}
+function mesh(p,geo,mat,x,y,z){const o=new T.Mesh(geo,mat);o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function limb(p,len,r1,r2,mat,t){const c=mesh(p,new T.CylinderGeometry(r1,r2,len,20),mat,0,-len/2,0);const b=mesh(p,new T.SphereGeometry(r1,20,14),mat);if(t){tag(t,c);tag(t,b)}return c}
+function box(p,w,h,d,mat,x,y,z){return mesh(p,new T.BoxGeometry(w,h,d),mat,x,y,z)}
+const UPV=()=>V(0,1,0);
+function rod(p,a,b,r,mat){const o=mesh(p,new T.CylinderGeometry(r,r,1,14),mat);setRod(o,a,b);return o}
+function setRod(o,a,b){const d=V(b.x-a.x,b.y-a.y,b.z-a.z);const L=d.length();o.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.scale.set(1,L,1);o.quaternion.setFromUnitVectors(UPV(),d.normalize())}
+
+function buildBody(){
+ const root=J(scene,0,STAND,0);B.root=root;
+ const pel=mesh(root,new T.SphereGeometry(1,28,18),MAT.shorts);pel.scale.set(.17,.12,.125);tag('glute',pel);
+ B.spine=J(root,0,.05,0);
+ const ab=mesh(B.spine,new T.CylinderGeometry(.145,.158,.25,28),MAT.shirt,0,.1,0);ab.scale.z=.74;tag('abs',ab);
+ B.chest=J(B.spine,0,.22,0);
+ const ch=mesh(B.chest,new T.CylinderGeometry(.185,.148,.31,28),MAT.shirt,0,.13,0);ch.scale.z=.68;tag('chest',ch);
+ const top=mesh(B.chest,new T.SphereGeometry(1,28,14),MAT.shirt,0,.28,0);top.scale.set(.19,.065,.13);
+ B.neck=J(B.chest,0,.29,0);
+ mesh(B.neck,new T.CylinderGeometry(.048,.056,.1,16),MAT.skin,0,.04,0);
+ B.head=J(B.neck,0,.17,0);
+ const hd=mesh(B.head,new T.SphereGeometry(.105,28,20),MAT.skin);hd.scale.set(.95,1.1,1);
+ const hair=mesh(B.head,new T.SphereGeometry(.112,28,16,0,Math.PI*2,0,Math.PI*.52),MAT.hair,0,.012,-.008);hair.rotation.x=-.38;hair.scale.set(.96,1.08,1.02);
+ mesh(B.head,new T.SphereGeometry(.014,10,8),MAT.eye,.037,.018,.094);mesh(B.head,new T.SphereGeometry(.014,10,8),MAT.eye,-.037,.018,.094);
+ mesh(B.head,new T.SphereGeometry(.018,10,8),MAT.skin,0,-.012,.104);
+ mesh(B.head,new T.SphereGeometry(.022,10,8),MAT.skin,.1,0,0);mesh(B.head,new T.SphereGeometry(.022,10,8),MAT.skin,-.1,0,0);
+ for(const i of [0,1]){
+  const s=S[i];
+  const sh=B.sh[i]=J(B.chest,s*.215,.245,0);
+  const dl=mesh(sh,new T.SphereGeometry(.068,20,14),MAT.shirt);tag('delt',dl);
+  mesh(sh,new T.CylinderGeometry(.066,.058,.12,18),MAT.shirt,0,-.05,0);
+  limb(sh,UA,.052,.043,MAT.skin,'uarm');
+  const el=B.el[i]=J(sh,0,-UA,0);limb(el,FA,.043,.033,MAT.skin,'farm');
+  const hd2=B.hd[i]=J(el,0,-FA,0);const hand=mesh(hd2,new T.SphereGeometry(1,14,10),MAT.skin,0,-.04,0);hand.scale.set(.036,.055,.03);
+  const db=dumbbell();db.position.set(0,-.045,0);hd2.add(db);DB.push(db);
+  const hp=B.hip[i]=J(root,s*.095,-.04,0);
+  mesh(hp,new T.CylinderGeometry(.1,.09,.2,20),MAT.shorts,0,-.08,0);
+  limb(hp,TH,.085,.06,MAT.skin,'thigh');
+  const kn=B.kn[i]=J(hp,0,-TH,0);limb(kn,SH,.06,.042,MAT.skin,'calf');
+  const an=B.an[i]=J(kn,0,-SH,0);
+  box(an,.095,.07,.25,MAT.shoe,0,-.04,.06);box(an,.1,.018,.255,MAT.sole,0,-.072,.06);
+ }
+}
+function dumbbell(){const g=new T.Group();const h=mesh(g,new T.CylinderGeometry(.013,.013,.2,10),MAT.metal);h.rotation.z=Math.PI/2;
+ for(const x of [-.085,.085]){const p=mesh(g,new T.CylinderGeometry(.05,.05,.045,18),MAT.plate,x,0,0);p.rotation.z=Math.PI/2}return g}
+
+function buildEquip(){
+ // treadmill
+ const tm=EQ.tm=new T.Group();scene.add(tm);
+ box(tm,.8,.11,1.85,MAT.dark,0,.055,.05);box(tm,.62,.02,1.7,MAT.belt,0,.12,.05);
+ for(let k=0;k<10;k++)stripes.push(box(tm,.6,.006,.04,MAT.stripe,0,.133,0));
+ for(const s of S){rod(tm,V(s*.38,.1,.92),V(s*.38,1.16,.8),.026,MAT.dark2);rod(tm,V(s*.38,1.0,.84),V(s*.38,1.0,.28),.02,MAT.metal)}
+ const con=box(tm,.84,.08,.26,MAT.dark,0,1.18,.8);con.rotation.x=-.5;box(tm,.3,.01,.12,MAT.acc,0,1.225,.79).rotation.x=-.5;
+ // bike
+ const bk=EQ.bike=new T.Group();scene.add(bk);
+ rod(bk,V(0,.05,-.58),V(0,.05,.62),.035,MAT.dark);rod(bk,V(-.26,.035,-.58),V(.26,.035,-.58),.03,MAT.dark);rod(bk,V(-.26,.035,.62),V(.26,.035,.62),.03,MAT.dark);
+ rod(bk,V(0,.05,-.5),V(0,.86,-.29),.032,MAT.dark2);box(bk,.2,.055,.27,MAT.seat,0,.885,-.28);
+ rod(bk,V(0,.05,.55),V(0,1.04,.35),.032,MAT.dark2);rod(bk,V(-.25,1.07,.33),V(.25,1.07,.33),.018,MAT.metal);rod(bk,V(0,1.04,.35),V(0,1.07,.33),.02,MAT.dark2);
+ for(const s of S)box(bk,.05,.05,.12,MAT.seat,s*.24,1.07,.33);
+ rod(bk,V(0,.38,.12),V(0,.05,-.25),.028,MAT.dark2);
+ fly=new T.Group();fly.position.set(0,.4,.42);bk.add(fly);const fw=mesh(fly,new T.CylinderGeometry(.22,.22,.05,40),MAT.dark2);fw.rotation.z=Math.PI/2;
+ const fw2=mesh(fly,new T.BoxGeometry(.055,.04,.4),MAT.acc);
+ crank=new T.Group();crank.position.set(0,.38,.12);bk.add(crank);
+ box(crank,.02,.17,.03,MAT.metal,.07,.085,0);box(crank,.02,.17,.03,MAT.metal,-.07,-.085,0);
+ for(const s of S)pedB.push(box(bk,.1,.025,.07,MAT.dark,0,0,0));
+ // elliptical
+ const el=EQ.ell=new T.Group();scene.add(el);
+ box(el,.56,.06,1.5,MAT.dark,0,.03,.12);box(el,.42,.36,.32,MAT.dark2,0,.2,-.58);
+ rod(el,V(0,.05,.78),V(0,1.25,.64),.042,MAT.dark2);box(el,.34,.18,.08,MAT.dark,0,1.3,.62).rotation.x=-.3;box(el,.2,.08,.01,MAT.acc,0,1.31,.665).rotation.x=-.3;
+ for(const s of S){const h=new T.Group();h.position.set(s*.27,.72,.44);el.add(h);rod(h,V(0,0,0),V(0,.62,0),.022,MAT.metal);box(h,.05,.12,.05,MAT.seat,0,.6,0);handles.push(h);
+  pedE.push(box(el,.13,.03,.34,MAT.dark2,0,0,0));links.push(rod(el,V(0,0,0),V(0,1,0),.02,MAT.metal))}
+ // bench
+ const bn=EQ.bench=new T.Group();scene.add(bn);
+ box(bn,1.1,.07,.42,MAT.pad,0,.415,-.42);for(const x of [-.45,.45])for(const z of [-.25,-.6])rod(bn,V(x,0,z),V(x,.38,z),.025,MAT.metal);
+ // mat
+ const mt=EQ.mat=new T.Group();scene.add(mt);box(mt,.8,.012,1.95,MAT.mat,0,.006,-.15);
+}
+
+function setHL(list){for(const k in HL)for(const o of HL[k])o.material=list.includes(k)?MAT.hl:o.userData.base}
+function resetPose(){
+ B.root.position.set(0,STAND,0);B.root.rotation.set(0,0,0);
+ for(const j of [B.spine,B.chest,B.neck,B.head,...B.sh,...B.el,...B.hd,...B.hip,...B.kn,...B.an])j.rotation.set(0,0,0);
+ for(const i of [0,1]){B.sh[i].rotation.z=S[i]*RD(7)}
+}
+function ik(up,lo,L1,L2,tw,bend){
+ B.root.updateMatrixWorld(true);
+ tmpV.copy(tw);up.parent.worldToLocal(tmpV);
+ const dy=tmpV.y-up.position.y,dz=tmpV.z-up.position.z;const raw=Math.hypot(dy,dz)||1e-6;
+ const d=Math.min(Math.max(raw,Math.abs(L1-L2)+1e-3),L1+L2-1e-3);
+ const base=Math.atan2(-dz,-dy);const a=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+ const pu=base+bend*a;up.rotation.x=pu;up.rotation.z=0;
+ const k=d/raw,ty=dy*k,tz=dz*k,ey=-L1*Math.cos(pu),ez=-L1*Math.sin(pu);
+ lo.rotation.x=Math.atan2(-(tz-ez),-(ty-ey))-pu;
+}
+function flat(i){B.an[i].rotation.x=-(B.root.rotation.x+B.hip[i].rotation.x+B.kn[i].rotation.x)}
+function arms(f){for(const i of [0,1])f(i,S[i])}
+
+/* poses: t = 0..1 within one rep */
+const POSE={
+ curl:{dur:2.6,eq:['db'],hl:['uarm'],cam:{yaw:.75,pitch:.12,y:1,d:3},pose(t){const f=wave(t,.38,.1,.45);arms((i,s)=>{B.sh[i].rotation.x=-RD(4*f);B.el[i].rotation.x=-RD(8+128*f)})}},
+ hammer:{dur:2.6,eq:['db'],dbRot:1,hl:['uarm','farm'],cam:{yaw:.8,pitch:.12,y:1,d:3},pose(t){const f=wave(t,.38,.1,.45);arms((i,s)=>{B.sh[i].rotation.x=-RD(4*f);B.el[i].rotation.x=-RD(8+125*f)})}},
+ triceps:{dur:2.8,eq:['db'],hl:['uarm'],cam:{yaw:1.15,pitch:.1,y:1.1,d:3.2},pose(t){const f=wave(t,.42,.1,.42);arms((i,s)=>{B.sh[i].rotation.set(-RD(168),0,s*RD(-2));B.el[i].rotation.x=-RD(4+132*(1-f))})}},
+ press:{dur:2.8,eq:['db'],hl:['delt','uarm'],cam:{yaw:.3,pitch:.1,y:1.1,d:3.3},pose(t){const f=wave(t,.4,.12,.45);arms((i,s)=>{B.sh[i].rotation.z=s*RD(82+83*f);B.el[i].rotation.z=s*RD(98-86*f)})}},
+ lateral:{dur:2.6,eq:['db'],hl:['delt'],cam:{yaw:.25,pitch:.12,y:1,d:3.2},pose(t){const f=wave(t,.4,.1,.45);arms((i,s)=>{B.sh[i].rotation.z=s*RD(8+78*f);B.el[i].rotation.x=-RD(14)})}},
+ front:{dur:2.6,eq:['db'],hl:['delt'],cam:{yaw:1.0,pitch:.12,y:1,d:3.1},pose(t){const f=wave(t,.4,.1,.45);arms((i,s)=>{B.sh[i].rotation.x=-RD(4+84*f);B.el[i].rotation.x=-RD(8)})}},
+ dips:{dur:2.8,eq:['bench'],hl:['uarm','chest'],cam:{yaw:1.25,pitch:.18,y:.6,d:3},pose(t){const f=wave(t,.45,.08,.4);B.root.position.set(0,.47-.19*f,-.02);B.spine.rotation.x=RD(6);B.neck.rotation.x=-RD(6);
+  for(const i of [0,1]){ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.215,.5,-.22),1);B.hd[i].rotation.x=RD(60);ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.62),-1);flat(i)}}},
+ pushup:{dur:2.6,eq:['mat'],hl:['chest','uarm'],cam:{yaw:1.35,pitch:.25,y:.35,z:-.15,d:3.1},pose(t){const f=wave(t,.45,.05,.4);const th=RD(72+12*f);B.root.rotation.x=th;B.root.position.set(0,.17+.89*Math.cos(th),-.85+.89*Math.sin(th));B.neck.rotation.x=-RD(18);
+  for(const i of [0,1]){B.an[i].rotation.x=RD(65)-th;ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.25,.06,.47),1);B.hd[i].rotation.x=RD(-20)}}},
+ row:{dur:2.6,eq:['db'],hl:['uarm','delt'],cam:{yaw:1.3,pitch:.15,y:.8,d:3},pose(t){const f=wave(t,.4,.12,.45);const lean=RD(52);B.root.position.set(0,.89,-.08);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(30);
+  for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.02),-1);flat(i);B.sh[i].rotation.set(-lean+RD(72*f),0,S[i]*RD(6));B.el[i].rotation.x=-RD(6+80*f)}}},
+ rdl:{dur:3,eq:['db'],hl:['thigh','glute'],cam:{yaw:1.3,pitch:.12,y:.8,d:3},pose(t){const f=wave(t,.45,.08,.42);const lean=RD(4+56*f);B.root.position.set(0,.955-.07*f,-.2*f);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(10*f);
+  for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,0),-1);flat(i);B.sh[i].rotation.set(-lean-RD(4),0,S[i]*RD(5));B.el[i].rotation.x=0}}},
+ squat:{dur:2.8,eq:[],hl:['thigh','glute'],cam:{yaw:1.05,pitch:.12,y:.75,d:3.1},pose(t){const f=wave(t,.45,.1,.4);const lean=RD(6+34*f);B.root.position.set(0,STAND-.01-.42*f,-.17*f);B.spine.rotation.x=lean;B.neck.rotation.x=-lean*.6;
+  for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,0),-1);flat(i);B.sh[i].rotation.set(-RD(20+65*f)-lean,0,S[i]*RD(4))}}},
+ lunge:{dur:3,eq:[],hl:['thigh','glute'],cam:{yaw:1.35,pitch:.12,y:.7,d:3.1},pose(t){const f=wave(t,.45,.1,.4);B.root.position.set(0,.85-.38*f,-.03);
+  ik(B.hip[0],B.kn[0],TH,SH,V(.095,.075,.4),-1);flat(0);ik(B.hip[1],B.kn[1],TH,SH,V(-.095,.13,-.44),-1);B.an[1].rotation.x=RD(35)-(B.hip[1].rotation.x+B.kn[1].rotation.x);
+  arms((i,s)=>{B.sh[i].rotation.z=s*RD(9);B.el[i].rotation.x=-RD(10)})}},
+ calf:{dur:2,eq:[],hl:['calf'],cam:{yaw:1.2,pitch:.08,y:.85,d:3},pose(t){const f=wave(t,.35,.15,.4);B.root.position.y=STAND+.075*f;for(const i of [0,1])B.an[i].rotation.x=RD(33*f)}},
+ bridge:{dur:2.8,eq:['mat'],hl:['glute','thigh'],cam:{yaw:1.45,pitch:.3,y:.3,z:-.1,d:2.9},pose(t){const f=wave(t,.4,.15,.4);const al=RD(30*f);B.root.rotation.x=-Math.PI/2-al;B.root.position.set(0,.125+.51*Math.sin(al),-.5+.51*Math.cos(al));B.neck.rotation.x=RD(10)+al*.5;
+  for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.11,.075,.36),-1);flat(i);ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.24,.05,.04),-1)}}},
+ crunch:{dur:2.4,eq:['mat'],hl:['abs'],cam:{yaw:1.45,pitch:.3,y:.3,z:-.1,d:2.9},pose(t){const f=wave(t,.4,.12,.4);B.root.rotation.x=-Math.PI/2;B.root.position.set(0,.125,0);B.spine.rotation.x=RD(12*f);B.chest.rotation.x=RD(22*f);B.neck.rotation.x=RD(14)+RD(8*f);
+  for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.11,.075,.5),-1);flat(i);B.sh[i].rotation.set(-RD(28),0,S[i]*RD(8))}}},
+ plank:{dur:4,count:'s',eq:['mat'],hl:['abs','delt'],cam:{yaw:1.3,pitch:.25,y:.3,z:0,d:3.2},pose(t){const b=Math.sin(t*Math.PI*2)*.008;const th=RD(82);B.root.rotation.x=th;B.root.position.set(0,.17+.89*Math.cos(th)+b,-.85+.89*Math.sin(th));B.neck.rotation.x=-RD(20);
+  for(const i of [0,1]){B.an[i].rotation.x=RD(65)-th;ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.2,.07,.8),1);B.hd[i].rotation.x=RD(-10)}}},
+ climber:{dur:.9,count:'s',eq:['mat'],hl:['abs','thigh'],cam:{yaw:1.3,pitch:.22,y:.4,z:-.15,d:3},pose(t){const th=RD(66);B.root.rotation.x=th;B.root.position.set(0,.12+.89*Math.cos(th),-.85+.89*Math.sin(th));B.neck.rotation.x=-RD(20);
+  for(const i of [0,1]){const k=Math.max(0,Math.sin(t*Math.PI*2+i*Math.PI));B.an[i].rotation.x=RD(65)-th;
+   if(k>.001){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.12+.1*k,-.85+.55*k),-1);B.hip[i].rotation.z=S[i]*RD(35*k);B.an[i].rotation.x=RD(65)-th-(B.hip[i].rotation.x+B.kn[i].rotation.x)+RD(25*k)}
+   ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.25,.1,.48),1);B.hd[i].rotation.x=RD(-20)}}},
+ jacks:{dur:1,count:'s',eq:[],hl:['delt','thigh','calf'],cam:{yaw:.25,pitch:.1,y:1,d:3.4},pose(t){const f=.5-.5*Math.cos(t*Math.PI*2);B.root.position.y=STAND+.09*Math.abs(Math.sin(t*Math.PI*2));
+  for(const i of [0,1]){const s=S[i];B.hip[i].rotation.z=s*RD(13*f);B.an[i].rotation.z=-s*RD(13*f);B.sh[i].rotation.z=s*RD(10+150*f);B.el[i].rotation.z=s*RD(10*f)}}},
+ treadmill:{dur:.74,count:'s',eq:['tm'],hl:['thigh','calf'],cam:{yaw:1.25,pitch:.12,y:.95,d:3.5},pose(t){const p=t*Math.PI*2;B.root.position.set(0,TM+STAND-.05+.035*Math.abs(Math.cos(p)),0);B.spine.rotation.x=RD(8);B.neck.rotation.x=-RD(6);
+  for(const i of [0,1]){const q=p+i*Math.PI;const hx=-RD(30*Math.sin(q));B.hip[i].rotation.x=hx;const k=RD(18+65*Math.pow(Math.max(0,Math.sin(q+1.15)),1.2));B.kn[i].rotation.x=k;B.an[i].rotation.x=-(hx+k)*.55;
+   B.sh[i].rotation.set(RD(32*Math.sin(q)),0,S[i]*RD(8));B.el[i].rotation.x=-RD(88)}
+  const off=(clk*1.6)%.17;stripes.forEach((o,k)=>{o.position.z=-.8+((k*.17+off)%1.7)})}},
+ bike:{dur:1.1,count:'s',eq:['bike'],hl:['thigh','calf'],cam:{yaw:1.3,pitch:.12,y:.75,d:3.2},pose(t){const p=-t*Math.PI*2;B.root.position.set(0,.935,-.27);B.spine.rotation.x=RD(24);B.neck.rotation.x=-RD(18);
+  crank.rotation.x=Math.PI/2-p;fly.rotation.x=-t*Math.PI*6;
+  for(const i of [0,1]){const q=p+i*Math.PI;const pz=.12+.17*Math.cos(q),py=.38+.17*Math.sin(q);pedB[i].position.set(S[i]*.12,py,pz);
+   ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,py+.072,pz-.03),-1);flat(i);B.an[i].rotation.x+=RD(8);ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.22,1.08,.33),1);B.hd[i].rotation.x=RD(-20)}}},
+ ell:{dur:1.3,count:'s',eq:['ell'],hl:['thigh','uarm'],cam:{yaw:1.15,pitch:.12,y:.95,d:3.4},pose(t){const p=-t*Math.PI*2;B.root.position.set(0,1.15+.015*Math.sin(2*p),.08);B.spine.rotation.x=RD(5);
+  for(const i of [0,1]){const q=p+i*Math.PI;const pz=.1+.2*Math.cos(q),py=.28+.06*Math.sin(q);pedE[i].position.set(S[i]*.12,py,pz);
+   setRod(links[i],V(S[i]*.12,py+.02,pz-.16),V(S[i]*.17,.3,-.48));
+   ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,py+.08,pz-.04),-1);flat(i);
+   const a=-.2*Math.cos(q);handles[i].rotation.x=a;tmpV.set(S[i]*.27,.72+.6*Math.cos(a),.44+.6*Math.sin(a));const g=tmpV.clone();
+   ik(B.sh[i],B.el[i],UA,FA,g,1);B.hd[i].rotation.x=RD(-15)}}}
+};
+
+function setEx(i){
+ cur=i;const d=POSE[EXD[i].id];
+ for(const k in EQ)EQ[k].visible=d.eq.includes(k);
+ for(const db of DB){db.visible=d.eq.includes('db');db.rotation.y=d.dbRot?Math.PI/2:0}
+ setHL(d.hl);phase=0;reps=0;exClock=0;CAM=d.cam;yaw=CAM.yaw;pitch=CAM.pitch;lastCnt='';
+}
+function placeCam(){
+ const p=canvas.parentElement;const asp=p?(p.clientWidth/(p.clientHeight||1)):1;
+ const d=1.12*CAM.d*(asp<1?Math.min(1.75,.35+.75/asp):1);
+ const cz=CAM.z||0;
+ camera.position.set(Math.sin(yaw)*Math.cos(pitch)*d,CAM.y+Math.sin(pitch)*d,cz+Math.cos(yaw)*Math.cos(pitch)*d);
+ camera.lookAt(0,CAM.y,cz);
+}
+function fitGL(){if(!GL.ok)return;const p=canvas.parentElement;if(!p)return;const w=p.clientWidth,h=p.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+let lastT=0;
+function loop(now){
+ requestAnimationFrame(loop);
+ const dt=Math.min(.05,(now-(lastT||now))/1000);lastT=now;
+ if(!canvas.isConnected||document.hidden||!canvas.offsetParent)return;
+ const id=EXD[cur].id,d=POSE[id];
+ if(playing){phase+=dt*speed/d.dur;clk+=dt*speed;exClock+=dt*speed;while(phase>=1){phase-=1;reps++}}
+ if(autoRot&&!dragging)yaw+=dt*(mode==='dash'?.22:.35);
+ resetPose();d.pose(phase);
+ MAT.hl.emissiveIntensity=.35+.3*Math.sin(now/240);
+ placeCam();renderer.render(scene,camera);
+ if(mode==='ex'){const c=d.count==='s'?Math.floor(exClock)+' سیکنڈ':reps+' ریپ';if(c!==lastCnt){lastCnt=c;cntEl.textContent=c}}
+ else if(exClock>9){onDashNext()}
+}
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('sf3d.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sf3d.'+k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parseD=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const dayDiff=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const s=String(v==null?'':v).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(',','.');const n=parseFloat(s);return isFinite(n)?n:0};
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const r05=x=>Math.round(x*2)/2;
+const dLabel=s=>parseD(s).toLocaleDateString('ur-PK-u-nu-latn',{day:'numeric',month:'short'});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- state ---------- */
+const DEF={sex:'m',age:30,unit:'cm',hcm:170,ft:5,inch:7,kg:80,waist:94,neck:38,hip:100,act:1.375,goal:-500,target:70};
+let P=Object.assign({},DEF,store.get('profile',{}));
+let isSample=!store.get('profile',null);
+let weights=store.get('weights',[]),cardio=store.get('cardio',[]),sessions=store.get('sessions',[]),water=store.get('water',{});
+let plan=Object.assign({start:'2026-12-14',days:48,log:{}},store.get('plan',{}));
+const save=()=>{store.set('weights',weights);store.set('cardio',cardio);store.set('sessions',sessions);store.set('water',water);store.set('plan',plan)};
+
+/* ---------- calculations ---------- */
+const CAT=[['کم وزن','Underweight','#3aa6e6'],['نارمل','Normal','#1fa968'],['زیادہ وزن','Overweight','#e8a317'],['موٹاپا درجہ 1','Obese I','#f07a20'],['موٹاپا درجہ 2','Obese II','#e2463c'],['موٹاپا درجہ 3','Obese III','#b3261e']];
+const ASIAN=['کم وزن','صحت مند','خطرہ بڑھا ہوا','زیادہ خطرہ'];
+function hCm(p){return p.unit==='cm'?num(p.hcm):(num(p.ft)*12+num(p.inch))*2.54}
+function curKg(){const w=weights.slice().sort((a,b)=>a.d<b.d?-1:1);return w.length?w[w.length-1].kg:num(P.kg)}
+function calc(p){
+ const h=hCm(p),m=h/100,w=num(p.kg),a=num(p.age),male=p.sex==='m',ok=h>=100&&h<=250&&w>=25&&w<=350&&a>=10&&a<=100;
+ const bmi=ok?w/(m*m):0;
+ const cat=bmi<18.5?0:bmi<25?1:bmi<30?2:bmi<35?3:bmi<40?4:5;
+ const asian=bmi<18.5?0:bmi<23?1:bmi<27.5?2:3;
+ const lo=18.5*m*m,hi=24.9*m*m,hiA=22.9*m*m;
+ const bmr=10*w+6.25*h-5*a+(male?5:-161),tdee=bmr*num(p.act);
+ let goal=tdee+num(p.goal);const floor=male?1500:1200;const floored=num(p.goal)<0&&goal<floor;if(floored)goal=floor;
+ const pb=bmi>25?hi:w,prot=[Math.round(1.2*pb),Math.round(1.6*pb)];
+ const waterL=w*.035;
+ let bf=null;const wa=num(p.waist),ne=num(p.neck),hp=num(p.hip);
+ if(male){const x=wa-ne;if(x>0&&wa>0)bf=495/(1.0324-.19077*Math.log10(x)+.15456*Math.log10(h))-450}
+ else{const x=wa+hp-ne;if(x>0&&wa>0&&hp>0)bf=495/(1.29579-.35004*Math.log10(x)+.221*Math.log10(h))-450}
+ if(bf!=null&&(bf<2||bf>70))bf=null;
+ const over=Math.max(0,h/2.54-60);
+ const devine=(male?50:45.5)+2.3*over,robinson=male?52+1.9*over:49+1.7*over;
+ const whtr=wa>0?wa/h:null;
+ const hrmax=208-.7*a;
+ const tgt=num(p.target)||hi,toLose=Math.max(0,w-tgt);
+ const def=-num(p.goal);const weeks=def>0&&toLose>0?toLose/(def*7/7700):null;
+ return {ok,h,w,a,male,bmi,cat,asian,lo,hi,hiA,bmr,tdee,goal,floored,prot,waterL,bf,devine,robinson,whtr,hrmax,tgt,toLose,weeks};
+}
+function bfCat(bf,male){const c=male?[[6,'بہت کم'],[14,'ایتھلیٹ'],[18,'فٹ'],[25,'اوسط'],[99,'زیادہ']]:[[14,'بہت کم'],[21,'ایتھلیٹ'],[25,'فٹ'],[32,'اوسط'],[99,'زیادہ']];return c.find(x=>bf<x[0])[1]}
+function whtrCat(r){return r<.4?['کم','#3aa6e6']:r<.5?['صحت مند','#1fa968']:r<.6?['خطرہ بڑھا ہوا','#e8a317']:['زیادہ خطرہ','#e2463c']}
+
+/* ---------- small svg widgets ---------- */
+function arcP(cx,cy,r,a0,a1){const x0=cx+r*Math.cos(a0),y0=cy-r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy-r*Math.sin(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+function gauge(bmi){
+ const A=b=>Math.PI*(1-(Math.min(40,Math.max(15,b))-15)/25);
+ const seg=[[15,18.5,'#3aa6e6'],[18.5,25,'#1fa968'],[25,30,'#e8a317'],[30,35,'#f07a20'],[35,40,'#e2463c']];
+ const a=A(bmi),nx=100+66*Math.cos(a),ny=100-66*Math.sin(a);
+ return `<svg class="gauge" viewBox="0 0 200 112" role="img" aria-label="BMI ${fmt(bmi,1)}">${seg.map(s=>`<path d="${arcP(100,100,80,A(s[0])-.01,A(s[1])+.01)}" stroke="${s[2]}" stroke-width="16" fill="none"/>`).join('')}
+ <line x1="100" y1="100" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="currentColor" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="${(a*180/Math.PI-180).toFixed(1)} 100 100" to="0 100 100" dur="1.1s" fill="freeze"/></line><circle cx="100" cy="100" r="7" fill="currentColor"/>
+ <text x="22" y="110" font-size="10" fill="currentColor" opacity=".6" font-family="Outfit">15</text><text x="168" y="110" font-size="10" fill="currentColor" opacity=".6" font-family="Outfit">40</text></svg>`}
+function ring(p,col,txt){const C=2*Math.PI*42;p=Math.max(0,Math.min(1,p));return `<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="rg" style="--c:${C.toFixed(1)}" cx="50" cy="50" r="42" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" class="rt">${txt}</text></svg>`}
+function countUp(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;root.querySelectorAll('[data-cu]').forEach(el=>{const v=+el.dataset.cu,dec=+(el.dataset.dec||0),t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/900),e=1-Math.pow(1-k,3);el.textContent=fmt(v*e,dec);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+const cu=(v,d=0)=>`<span data-cu="${v}" data-dec="${d}">${fmt(v,d)}</span>`;
+function lineChart(el,pts,opt){
+ opt=opt||{};const W=Math.max(240,el.clientWidth||320),H=opt.h||170,L=34,Rr=10,Tp=12,Bt=22;
+ if(pts.length<2){el.innerHTML=`<p class="empty">${opt.empty||'چارٹ کے لیے کم از کم 2 اندراج ڈالیں۔'}</p>`;return}
+ const xs=pts.map(p=>p.t),ys=pts.map(p=>p.y).concat(opt.target?[opt.target]:[]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.floor(Math.min(...ys)-1),y1=Math.ceil(Math.max(...ys)+1);
+ const sx=t=>L+(W-L-Rr)*(x1===x0?.5:(t-x0)/(x1-x0)),sy=y=>Tp+(H-Tp-Bt)*(1-(y-y0)/(y1-y0||1));
+ const d=pts.map((p,i)=>(i?'L':'M')+sx(p.t).toFixed(1)+' '+sy(p.y).toFixed(1)).join('');
+ const area=d+`L${sx(pts[pts.length-1].t).toFixed(1)} ${H-Bt}L${sx(pts[0].t).toFixed(1)} ${H-Bt}Z`;
+ const gl=[y0,(y0+y1)/2,y1].map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${fmt(v,v%1?1:0)}</text>`).join('');
+ const tg=opt.target?`<line x1="${L}" x2="${W-Rr}" y1="${sy(opt.target)}" y2="${sy(opt.target)}" stroke="var(--ok)" stroke-dasharray="5 4" stroke-width="2"/><text x="${W-Rr}" y="${sy(opt.target)-5}" text-anchor="end" style="fill:var(--ok)">${opt.tlabel||'ہدف'}</text>`:'';
+ const lab=`<text x="${L}" y="${H-5}">${esc(pts[0].l)}</text><text x="${W-Rr}" y="${H-5}" text-anchor="end">${esc(pts[pts.length-1].l)}</text>`;
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${gl}${tg}<path d="${area}" fill="var(--acc)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${sx(p.t).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.5" fill="var(--acc)"/>`).join('')}${lab}</svg>`;
+}
+
+/* ---------- plan helpers ---------- */
+function planInfo(){const n=dayDiff(plan.start,today())+1,tot=Math.max(1,num(plan.days)||48);const day=Math.max(0,Math.min(tot,n));
+ let done=0,streak=0;for(let k=0;k<tot;k++){const d=addDays(plan.start,k);const s=score(d);if(s>=3)done++}
+ for(let k=Math.min(n,tot)-1;k>=0;k--){const d=addDays(plan.start,k);if(score(d)>=3)streak++;else if(d!==today())break}
+ return {n,day,tot,done,streak,end:addDays(plan.start,tot-1),before:n<1,after:n>tot}}
+function score(d){const l=plan.log[d]||{};return (l.g?1:0)+(l.d?1:0)+(l.w?1:0)+(l.s?1:0)}
+const CHK=[['g','ورزش کی'],['d','کیلوری ہدف میں رہا'],['w','پانی پورا پیا'],['s','7+ گھنٹے نیند']];
+function checksHtml(d){const l=plan.log[d]||{};return `<div class="checks">${CHK.map(([k,t])=>`<button type="button" class="tog" data-chk="${k}" data-d="${d}" aria-pressed="${!!l[k]}"><span class="bx"></span>${t}</button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(!b)return;const d=b.dataset.d,k=b.dataset.chk;const l=plan.log[d]=plan.log[d]||{};l[k]=!l[k];save();b.setAttribute('aria-pressed',!!l[k]);
+ if(!$('#v-plan').hidden)renderPlanTop(),renderCal();if(!$('#v-dashboard').hidden){const c=$('#planCard');if(c)c.outerHTML=planCard(calc(Object.assign({},P,{kg:curKg()})),true)}});
+
+/* ---------- dashboard ---------- */
+function weekMin(){const from=addDays(today(),-6);let m=0,k=0;for(const c of cardio)if(c.d>=from){m+=c.min;k+=c.kcal||0}for(const s of sessions)if(s.d>=from){m+=s.min||0;k+=s.kcal||0}return {m,k}}
+function planCard(R,noAnim){const pi=planInfo();return `<div class="card" id="planCard" style="--i:6${noAnim?';animation:none':''}"><h2>آج کی چیک لسٹ <small>${pi.before?'پلان ابھی شروع نہیں ہوا':'دن '+pi.day+' / '+pi.tot}</small></h2>${checksHtml(today())}<p class="mut" style="margin-top:6px">کم از کم 3 کام پورے ہوں تو دن مکمل گنا جاتا ہے۔</p></div>`}
+function renderDash(){
+ const kg=curKg(),R=calc(Object.assign({},P,{kg}));const pi=planInfo();
+ $('#dSample').hidden=!isSample;
+ $('#dDate').textContent=new Date().toLocaleDateString('ur-PK-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+ $('#dPill').innerHTML=pi.before?`<b class="n">${-pi.n+1}</b><span>دن باقی، پلان شروع ہونے میں</span>`:`<b class="n">${pi.day}/${pi.tot}</b><span>48 دن کا پلان</span>`.replace('48',pi.tot);
+ const wt=water[today()]||0,wg=R.waterL*1000;
+ const sw=weights.slice().sort((a,b)=>a.d<b.d?-1:1);const ch=sw.length>1?sw[sw.length-1].kg-sw[0].kg:0;
+ const wm=weekMin();
+ const spark=sw.length>1?(()=>{const ys=sw.map(x=>x.kg),mn=Math.min(...ys),mx=Math.max(...ys);return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width:100%;height:40px;display:block"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${ys.map((y,i)=>(i*100/(ys.length-1)).toFixed(1)+','+(28-(y-mn)/((mx-mn)||1)*26).toFixed(1)).join(' ')}"/></svg>`})():'<p class="mut">ریکارڈ میں وزن ڈالیں تو یہاں گراف بنے گا۔</p>';
+ const ns=nextSplit();
+ const c=CAT[R.cat];
+ $('#dashGrid').innerHTML=!R.ok?`<div class="card"><p>قد، وزن یا عمر درست نہیں۔ <a href="#calc">کیلکولیٹر</a> میں ٹھیک کریں۔</p></div>`:`
+ <div class="card" style="--i:0"><h2>BMI <small>Body mass index</small></h2>${gauge(R.bmi)}<div class="kv" style="justify-content:center"><span class="big">${cu(R.bmi,1)}</span><span class="chip" style="background:${c[2]}">${c[0]}</span></div><p class="mut" style="text-align:center">صحت مند وزن: <span class="n">${fmt(R.lo,0)}–${fmt(R.hi,0)}</span> کلو · ایشیائی معیار: ${ASIAN[R.asian]}</p></div>
+ <div class="card" style="--i:1"><h2>روزانہ کیلوری ہدف</h2><div class="kv"><span class="big">${cu(R.goal)}</span><span class="unit">kcal</span></div><p class="mut">جسم روزانہ تقریباً <span class="n">${fmt(R.tdee)}</span> کیلوری خرچ کرتا ہے، آرام میں <span class="n">${fmt(R.bmr)}</span>۔</p><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,R.goal/R.tdee*100).toFixed(0)}%"></i></div></div>
+ <div class="card" style="--i:2"><h2>پروٹین اور پانی</h2><div class="row" style="align-items:flex-start"><div><span class="mid">${R.prot[0]}–${R.prot[1]}</span> <span class="unit">g</span><p class="mut">پروٹین روزانہ</p></div><div><span class="mid">${fmt(R.waterL,1)}</span> <span class="unit">L</span><p class="mut">پانی روزانہ</p></div></div>
+  <div class="row"><div class="bar" style="flex:1 1 100%"><i style="width:${Math.min(100,wt/wg*100).toFixed(0)}%;background:var(--sky)"></i></div></div>
+  <div class="row" style="margin-top:6px"><span class="mut">آج: <span class="n">${fmt(wt/1000,2)}</span> لیٹر</span><button class="btn sm soft" type="button" data-water="-250" aria-label="ایک گلاس کم">−</button><button class="btn sm" type="button" data-water="250">+ ایک گلاس</button></div></div>
+ <div class="card" style="--i:3"><h2>وزن <small>${sw.length?'آخری اندراج':'پروفائل'}</small></h2><div class="kv"><span class="big">${cu(kg,1)}</span><span class="unit">kg</span>${sw.length>1?`<span class="chip" style="background:${ch<=0?'var(--ok)':'var(--bad)'}">${ch<=0?'':'+'}${fmt(ch,1)} کلو</span>`:''}</div>${spark}<p class="mut">ہدف <span class="n">${fmt(R.tgt,1)}</span> کلو · باقی <span class="n">${fmt(R.toLose,1)}</span> کلو${R.weeks?` · تقریباً <span class="n">${Math.ceil(R.weeks)}</span> ہفتے`:''}</p></div>
+ <div class="card" style="--i:4"><h2>48 دن کی پیش رفت</h2><div class="row" style="flex-wrap:nowrap">${ring(pi.tot?pi.done/pi.tot:0,'#ff6b1a',pi.done+'/'+pi.tot)}<div><p>مکمل دن: <b class="n">${pi.done}</b></p><p>لگاتار: <b class="n">${pi.streak}</b> دن</p><p class="mut">اختتام: ${dLabel(pi.end)}</p></div></div></div>
+ <div class="card" style="--i:5"><h2>اس ہفتے کی ورزش</h2><div class="row" style="flex-wrap:nowrap">${ring(wm.m/150,'#3aa6e6',Math.round(wm.m))}<div><p>منٹ پچھلے 7 دن میں، ہدف <span class="n">150</span>+</p><p class="mut">تقریباً <span class="n">${fmt(wm.k)}</span> کیلوری جلیں</p><p>اگلی ورزش: <b>${SPLITS[ns].ur}</b></p></div></div><button class="btn sm" type="button" data-go="plan">آج کی ورزش شروع کریں</button></div>
+ ${planCard(R)}
+ <div class="card" style="--i:7"><h2>کمر اور قد کا تناسب <small>پیٹ کی چربی کا اشارہ</small></h2>${R.whtr?`<div class="kv"><span class="big">${cu(R.whtr,2)}</span><span class="chip" style="background:${whtrCat(R.whtr)[1]}">${whtrCat(R.whtr)[0]}</span></div><p class="mut">کمر قد کے آدھے سے کم رکھیں: آپ کے لیے <span class="n">${fmt(R.h/2,0)}</span> سینٹی میٹر سے کم۔</p>`:'<p class="mut">کیلکولیٹر میں کمر کا ناپ ڈالیں۔</p>'}</div>`;
+ countUp($('#dashGrid'));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-water]');if(!b)return;const t=today();water[t]=Math.max(0,(water[t]||0)+ +b.dataset.water);save();renderDash()});
+function onDashNext(){const n=(cur+1)%EXD.length;setEx(n);dashLabel()}
+function dashLabel(){$('#dEx').textContent=EXD[cur].ur+' · '+EXD[cur].en;$('#dExBtn').dataset.ex=cur}
+
+/* ---------- calculators ---------- */
+function bindProfile(){
+ const f=$('#pf');
+ for(const k of ['age','hcm','ft','inch','kg','waist','neck','hip','target']){const el=$('#p-'+k);el.value=P[k];el.addEventListener('input',()=>{P[k]=num(el.value);saveP()})}
+ for(const k of ['act','goal']){const el=$('#p-'+k);el.value=String(P[k]);el.addEventListener('change',()=>{P[k]=num(el.value);saveP()})}
+ f.querySelectorAll('.seg').forEach(sg=>{const k=sg.dataset.k;sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P[k]=b.dataset.v;if(k==='unit'){syncHeight(b.dataset.v)}saveP()})});
+ f.addEventListener('submit',e=>e.preventDefault());
+}
+function syncHeight(u){const h=hCm(Object.assign({},P,{unit:u==='cm'?'ft':'cm'}));if(u==='cm'){P.hcm=Math.round(h)}else{const inch=h/2.54;P.ft=Math.floor(inch/12);P.inch=Math.round(inch-P.ft*12);if(P.inch===12){P.ft++;P.inch=0}}$('#p-hcm').value=P.hcm;$('#p-ft').value=P.ft;$('#p-inch').value=P.inch}
+function saveP(){isSample=false;store.set('profile',P);renderCalc()}
+function segSync(){$$('#pf .seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',P[sg.dataset.k]===b.dataset.v)));$$('.u-cm').forEach(e=>e.hidden=P.unit!=='cm');$$('.u-ft').forEach(e=>e.hidden=P.unit==='cm');$$('.fem').forEach(e=>e.hidden=P.sex==='m')}
+function renderCalc(){
+ segSync();const R=calc(P);const o=$('#calcOut');
+ if(!R.ok){o.innerHTML=`<div class="card"><p>براہ کرم درست قد (100–250 سینٹی میٹر)، وزن (25–350 کلو) اور عمر ڈالیں۔</p></div>`;return}
+ const c=CAT[R.cat];const zs=[[.5,.6,'آسان، ریکوری','#3aa6e6'],[.6,.7,'چربی جلانا (زون 2)','#1fa968'],[.7,.8,'ایروبک فٹنس','#e8a317'],[.8,.9,'تیز، مشکل','#f07a20'],[.9,1,'زیادہ سے زیادہ','#e2463c']];
+ const m5=R.w*.95,m10=R.w*.9;
+ o.innerHTML=`
+ <div class="card res" style="--i:0"><h2>BMI <span class="chip" style="background:${c[2]}">${c[0]} · ${c[1]}</span></h2>${gauge(R.bmi)}<div class="kv" style="justify-content:center"><span class="big">${fmt(R.bmi,1)}</span><span class="unit">kg/m²</span></div>
+  <p>صحت مند وزن (WHO): <b class="n">${fmt(R.lo,1)}–${fmt(R.hi,1)}</b> کلو</p><p>ایشیائی معیار: <b>${ASIAN[R.asian]}</b>۔ جنوبی ایشیائی لوگوں میں BMI 23 سے اوپر شوگر اور دل کا خطرہ بڑھنا شروع ہو جاتا ہے، اس لیے بہتر حد <span class="n">${fmt(R.lo,0)}–${fmt(R.hiA,0)}</span> کلو ہے۔</p><p class="how">وزن ÷ (قد میٹر میں)²</p></div>
+ <div class="card res" style="--i:1"><h2>کیلوری <small>BMR · TDEE</small></h2>
+  <div class="row"><div><span class="mid">${fmt(R.bmr)}</span><p class="mut">BMR: آرام میں روزانہ</p></div><div><span class="mid">${fmt(R.tdee)}</span><p class="mut">TDEE: سرگرمی سمیت</p></div></div>
+  <p>آپ کے ہدف کے لیے روزانہ: <b class="big" style="font-size:30px">${fmt(R.goal)}</b> <span class="unit">kcal</span></p>${R.floored?`<p class="warnBox">کیلوری ${R.male?'1,500':'1,200'} سے کم نہ کریں، اس لیے ہدف یہاں روک دیا گیا ہے۔</p>`:''}<p class="how">Mifflin–St Jeor فارمولا × سرگرمی کا عدد۔ 500 کیلوری روزانہ کمی ≈ 0.45 کلو فی ہفتہ۔</p></div>
+ <div class="card res" style="--i:2"><h2>پروٹین، کارب، چکنائی</h2><p>پروٹین: <b class="mid">${R.prot[0]}–${R.prot[1]}</b> <span class="unit">g/day</span></p>
+  ${(()=>{const pg=(R.prot[0]+R.prot[1])/2,pk=pg*4,fk=R.goal*.28,ck=Math.max(0,R.goal-pk-fk);return `<p class="mut">مثال کی تقسیم: پروٹین <span class="n">${fmt(pg)}g</span> · چکنائی <span class="n">${fmt(fk/9)}g</span> · کاربوہائیڈریٹ <span class="n">${fmt(ck/4)}g</span></p><div class="bar" style="display:flex;height:14px"><i style="width:${(pk/R.goal*100).toFixed(0)}%;background:var(--acc);border-radius:0"></i><i style="width:${(fk/R.goal*100).toFixed(0)}%;background:var(--warn);border-radius:0"></i><i style="width:${(ck/R.goal*100).toFixed(0)}%;background:var(--sky);border-radius:0"></i></div>`})()}
+  <p class="mut" style="margin-top:6px">ہر کھانے میں 25–40 گرام پروٹین: انڈے، چکن، مچھلی، دال، دہی، چنے۔</p><p class="how">1.2–1.6 گرام فی کلو${R.bmi>25?'، صحت مند وزن کے حساب سے':''}۔ چکنائی تقریباً 28٪ کیلوری۔</p></div>
+ <div class="card res" style="--i:3"><h2>پانی</h2><div class="kv"><span class="big">${fmt(R.waterL,1)}</span><span class="unit">L</span></div><p>تقریباً <b class="n">${Math.round(R.waterL/.25)}</b> گلاس روزانہ، ورزش والے دن ہر گھنٹے پر 0.5 لیٹر مزید۔</p><p class="how">35 ملی لیٹر فی کلو وزن (عام اندازہ)</p></div>
+ <div class="card res" style="--i:4"><h2>باڈی فیٹ <small>US Navy</small></h2>${R.bf!=null?`<div class="kv"><span class="big">${fmt(R.bf,1)}%</span><span class="chip" style="background:var(--hero)">${bfCat(R.bf,R.male)}</span></div><p>چربی: <b class="n">${fmt(R.w*R.bf/100,1)}</b> کلو · باقی جسم (مسل، ہڈیاں، پانی): <b class="n">${fmt(R.w*(1-R.bf/100),1)}</b> کلو</p>`:`<p class="mut">کمر اور گردن${R.male?'':'، کولہوں'} کا ناپ ڈالیں (کمر گردن سے بڑی ہونی چاہیے)۔</p>`}<p class="how">کمر، گردن${R.male?'':'، کولہے'} اور قد سے اندازہ، ±3–4٪ فرق ممکن۔</p></div>
+ <div class="card res" style="--i:5"><h2>مثالی وزن</h2><div class="list"><div class="li"><span class="grow">Devine</span><b class="n">${fmt(R.devine,1)} kg</b></div><div class="li"><span class="grow">Robinson</span><b class="n">${fmt(R.robinson,1)} kg</b></div><div class="li"><span class="grow">صحت مند BMI حد</span><b class="n">${fmt(R.lo,0)}–${fmt(R.hi,0)} kg</b></div></div><p class="how">قد کے حساب سے فارمولے۔ مسل والے لوگوں کے لیے BMI زیادہ دکھا سکتا ہے۔</p></div>
+ <div class="card res" style="--i:6"><h2>کمر اور قد کا تناسب</h2>${R.whtr?`<div class="kv"><span class="big">${fmt(R.whtr,2)}</span><span class="chip" style="background:${whtrCat(R.whtr)[1]}">${whtrCat(R.whtr)[0]}</span></div><p>ہدف: کمر <b class="n">${fmt(R.h/2,0)}</b> سینٹی میٹر سے کم۔ ${R.whtr>=.5?`آپ کو تقریباً <b class="n">${fmt(num(P.waist)-R.h/2,0)}</b> سینٹی میٹر کم کرنا ہے۔`:''}</p>`:'<p class="mut">کمر کا ناپ ڈالیں۔</p>'}<p class="how">پیٹ کی چربی کا BMI سے بہتر اشارہ: 0.5 سے کم صحت مند۔</p></div>
+ <div class="card res" style="--i:7"><h2>وزن کا ہدف</h2><p>ہدف <b class="n">${fmt(R.tgt,1)}</b> کلو تک: <b class="n">${fmt(R.toLose,1)}</b> کلو${R.weeks?`، موجودہ رفتار سے تقریباً <b class="n">${Math.ceil(R.weeks)}</b> ہفتے`:''}۔</p>
+  <div class="list"><div class="li"><span class="grow">پہلا قدم: 5٪ کمی</span><b class="n">${fmt(m5,1)} kg</b></div><div class="li"><span class="grow">دوسرا قدم: 10٪ کمی</span><b class="n">${fmt(m10,1)} kg</b></div></div>
+  <p class="tip">جسم کا 5–10٪ وزن کم ہونے سے عام طور پر جگر کی چربی، شوگر اور بلڈ پریشر میں واضح بہتری آتی ہے۔ اپنے ڈاکٹر سے چیک اپ کرواتے رہیں۔</p></div>
+ <div class="card res" style="--i:8"><h2>دل کی دھڑکن کے زون</h2><p>زیادہ سے زیادہ: <b class="n">${Math.round(R.hrmax)}</b> bpm</p><div class="zones">${zs.map(z=>`<div><span>${z[2]}</span><div class="bar"><i style="width:${z[1]*100}%;background:${z[3]}"></i></div><b class="n">${Math.round(R.hrmax*z[0])}–${Math.round(R.hrmax*z[1])}</b></div>`).join('')}</div><p class="how">Tanaka: 208 − 0.7 × عمر۔ چربی کے لیے زیادہ تر کارڈیو زون 2 میں کریں۔</p></div>
+ <div class="card res" style="--i:9"><h2>1RM <small>ایک بار اٹھانے کی طاقت</small></h2><div class="f"><label>وزن (کلو)<input type="number" inputmode="decimal" id="rmW" value="${store.get('rmW',10)}"></label><label>ریپس<input type="number" inputmode="numeric" id="rmR" value="${store.get('rmR',8)}"></label></div><div id="rmOut"></div><p class="how">Epley: وزن × (1 + ریپس ÷ 30)</p></div>`;
+ const rm=()=>{const w=num($('#rmW').value),r=num($('#rmR').value);store.set('rmW',w);store.set('rmR',r);const one=w*(1+r/30);$('#rmOut').innerHTML=w>0&&r>0?`<p>اندازہ 1RM: <b class="mid">${fmt(one,1)}</b> kg</p><div class="list">${[[.75,'10 ریپس کے لیے'],[.8,'8 ریپس کے لیے'],[.85,'6 ریپس کے لیے']].map(x=>`<div class="li"><span class="grow">${x[1]}</span><b class="n">${fmt(one*x[0],1)} kg</b></div>`).join('')}</div>`:''};
+ $('#rmW').addEventListener('input',rm);$('#rmR').addEventListener('input',rm);rm();
+}
+
+/* ---------- exercise library ---------- */
+let exCat='all',exSel=0;
+function renderExList(){
+ const q=$('#exQ').value.trim().toLowerCase();
+ const list=EXD.map((d,i)=>[d,i]).filter(([d])=>(exCat==='all'||d.cat.includes(exCat))&&(!q||(d.ur+' '+d.en+' '+d.mus).toLowerCase().includes(q)));
+ $('#exList').innerHTML=list.length?list.map(([d,i])=>`<button type="button" class="exCard" data-ex="${i}" aria-pressed="${i===exSel}"><b>${d.ur}</b><small>${d.en}</small></button>`).join(''):'<p class="empty">کوئی ورزش نہیں ملی۔</p>';
+}
+function renderExInfo(){
+ const d=EXD[exSel];const R=calc(Object.assign({},P,{kg:curKg()}));
+ $('#exTitle').textContent=d.ur;
+ const hr=d.cardio&&R.ok?`<p class="tip">آپ کا چربی جلانے والا زون (زون 2): <b class="n">${Math.round(R.hrmax*.6)}–${Math.round(R.hrmax*.7)}</b> دھڑکن فی منٹ۔ اتنی رفتار رکھیں کہ بات کر سکیں مگر گانا نہ گا سکیں۔</p>`:'';
+ $('#exInfo').innerHTML=`<h2>${d.ur} <small>${d.en}</small></h2><p class="mut">کام کرنے والے پٹھے: ${d.mus}</p><span class="pill">${d.sets}</span>
+ <h3>${d.cardio?'طریقہ اور مشورے':'طریقہ'}</h3><ol>${d.steps.map(s=>`<li>${s}</li>`).join('')}</ol><h3>عام غلطیاں</h3><ul class="bad">${d.bad.map(s=>`<li>${s}</li>`).join('')}</ul>${d.tip?`<p class="tip">${d.tip}</p>`:''}${hr}`;
+}
+function selectEx(i,scroll){exSel=i;renderExList();renderExInfo();if(GL.ok&&mode==='ex'){setEx(i);autoRot=false;setRotBtn();setPlayBtn()}if(scroll)$('.exStage').scrollIntoView({behavior:'smooth',block:'start'})}
+function setRotBtn(){const b=$('#cRot');if(b)b.setAttribute('aria-pressed',autoRot)}
+function setPlayBtn(){$('#cPlay').textContent=playing?'⏸ روکیں':'▶ چلائیں'}
+function bindEx(){
+ $('#exCats').innerHTML=CATS.map(([k,t])=>`<button type="button" data-cat="${k}" aria-pressed="${k===exCat}">${t}</button>`).join('');
+ $('#exCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;exCat=b.dataset.cat;$$('#exCats button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderExList()});
+ $('#exQ').addEventListener('input',renderExList);
+ $('#exList').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)selectEx(+b.dataset.ex,innerWidth<900)});
+ $('#cPlay').addEventListener('click',()=>{playing=!playing;setPlayBtn()});
+ $('#cSlow').addEventListener('click',e=>{speed=speed===1?.45:1;e.currentTarget.setAttribute('aria-pressed',speed<1)});
+ $('#cRot').addEventListener('click',()=>{autoRot=!autoRot;setRotBtn()});
+ $$('[data-view]').forEach(b=>b.addEventListener('click',()=>{autoRot=false;setRotBtn();if(b.dataset.view==='front'){yaw=0;pitch=.1}else{yaw=Math.PI/2;pitch=.12}}));
+}
+
+/* ---------- smart planner ---------- */
+let split=null;
+function nextSplit(){const s=sessions.slice().sort((a,b)=>a.d<b.d?-1:1);if(!s.length)return 'A';const l=s[s.length-1].split;return {A:'B',B:'C',C:'A'}[l]||'A'}
+function history(id){const out=[];for(const s of sessions.slice().sort((a,b)=>a.d<b.d?1:-1))for(const it of s.items)if(it.id===id)out.push(it);return out}
+function suggest(c){
+ const h=history(c.id),last=h[0];const U={kg:'kg',bw:'ریپس',s:'سیکنڈ',min:'منٹ'};
+ if(!last)return {sets:c.s,reps:c.lo,kg:c.k0||0,why:'پہلی بار: آرام دہ وزن سے شروع کریں، تکنیک پر دھیان دیں۔'};
+ if(c.u==='kg'){
+  if(last.reps>=c.hi)return {sets:c.s,reps:c.lo,kg:r05(last.kg+c.inc),why:`پچھلی بار ${c.hi} ریپس پورے ہوئے: وزن ${c.inc} کلو بڑھائیں۔`};
+  if(last.reps<c.lo){if(h[1]&&h[1].reps<c.lo&&h[1].kg===last.kg)return {sets:c.s,reps:c.lo,kg:r05(last.kg*.9),why:'دو بار ہدف سے کم ریپس: وزن 10٪ کم کر کے فارم ٹھیک کریں۔'};return {sets:c.s,reps:c.lo,kg:last.kg,why:'پچھلی بار ہدف سے کم: اسی وزن پر دوبارہ کوشش کریں۔'}}
+  return {sets:c.s,reps:Math.min(c.hi,last.reps+1),kg:last.kg,why:'اسی وزن پر ایک ریپ زیادہ کریں۔'}}
+ if(last.reps>=c.hi){if((last.sets||c.s)<4&&c.u!=='min')return {sets:(last.sets||c.s)+1,reps:c.lo,kg:0,why:'ہدف پورا ہوا: ایک سیٹ بڑھائیں۔'};return {sets:last.sets||c.s,reps:c.hi,kg:0,why:'بہترین! اب مشکل طریقہ آزمائیں یا آہستہ کریں۔'}}
+ return {sets:last.sets||c.s,reps:Math.min(c.hi,last.reps+c.inc),kg:0,why:`پچھلی بار ${last.reps} ${U[c.u]}: اس بار ${c.inc} زیادہ۔`};
+}
+function renderPlanner(){
+ if(!split)split=nextSplit();
+ $('#splitSeg').innerHTML=Object.entries(SPLITS).map(([k,v])=>`<button type="button" data-split="${k}" aria-pressed="${k===split}">${v.ur}${k===nextSplit()?' ★':''}</button>`).join('');
+ const U={kg:'ریپس',bw:'ریپس',s:'سیکنڈ',min:'منٹ'};
+ $('#planList').innerHTML=SPLITS[split].items.map((c,j)=>{const d=EXD[EXI[c.id]],g=suggest(c);
+  return `<div class="plx" data-j="${j}"><div class="hd"><b>${d.ur}</b><button type="button" class="btn sm soft" data-open="${EXI[c.id]}">3D دیکھیں</button></div>
+  <span class="sg">${c.u==='min'?g.reps+' min':g.sets+' × '+g.reps+(c.u==='s'?' s':'')+(c.u==='kg'?' @ '+fmt(g.kg,1)+' kg':'')}</span><span class="why">${g.why}</span>
+  <div class="in3"><label>سیٹ<input type="number" inputmode="numeric" data-f="sets" value="${g.sets}"></label><label>${U[c.u]} ${c.u==='min'?'':'فی سیٹ'}<input type="number" inputmode="numeric" data-f="reps" value="${g.reps}"></label>${c.u==='kg'?`<label>وزن (کلو)<input type="number" inputmode="decimal" data-f="kg" value="${g.kg}"></label>`:'<span></span>'}</div></div>`}).join('');
+}
+function bindPlanner(){
+ $('#splitSeg').addEventListener('click',e=>{const b=e.target.closest('[data-split]');if(!b)return;split=b.dataset.split;renderPlanner()});
+ $('#planList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b){exSel=+b.dataset.open;location.hash='exercises'}});
+ $('#sessSave').addEventListener('click',()=>{
+  const items=$$('#planList .plx').map(x=>{const c=SPLITS[split].items[+x.dataset.j];const g=f=>{const i=x.querySelector(`[data-f="${f}"]`);return i?num(i.value):0};return {id:c.id,u:c.u,sets:g('sets'),reps:g('reps'),kg:g('kg')}}).filter(i=>i.sets>0&&i.reps>0);
+  if(!items.length){toast('کم از کم ایک ورزش کے ریپس ڈالیں');return}
+  const min=num($('#sessMin').value)||45,kcal=Math.round(5*curKg()*min/60);
+  sessions.push({d:today(),split,items,min,kcal});const l=plan.log[today()]=plan.log[today()]||{};l.g=1;save();split=null;renderPlanner();renderPlanTop();renderCal();toast('ورزش محفوظ ہو گئی، اگلی بار کا پلان تیار ہے');
+ });
+}
+
+/* ---------- 48-day tracker ---------- */
+let selDay=null;
+function renderPlanTop(){const pi=planInfo();$('#planTop').innerHTML=[
+ [pi.before?'شروع نہیں ہوا':pi.day+' / '+pi.tot,'آج کا دن'],[pi.done,'مکمل دن'],[pi.streak,'لگاتار دن'],[dLabel(pi.end),'اختتام']
+].map((x,i)=>`<div class="card" style="--i:${i};background:var(--bg)"><div class="mid">${x[0]}</div><p class="mut">${x[1]}</p></div>`).join('')}
+function renderCal(){
+ const tot=Math.max(1,Math.min(365,num(plan.days)||48)),t=today();if(!selDay)selDay=t;
+ let h='';const off=(parseD(plan.start).getDay()+6)%7;
+ h+=['پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ','اتوار'].map(x=>`<span class="mut" style="text-align:center;font-size:11px">${x}</span>`).join('');
+ for(let k=0;k<off;k++)h+='<span></span>';
+ for(let k=0;k<tot;k++){const d=addDays(plan.start,k),s=score(d);h+=`<button type="button" data-day="${d}" class="${d===t?'today ':''}${d===selDay?'sel ':''}${d>t?'fut':''}" aria-label="دن ${k+1}، ${s} میں سے 4"><i style="height:${s*25}%"></i><span>${k+1}<br><small style="font-size:9px">${parseD(d).getDate()}/${parseD(d).getMonth()+1}</small></span></button>`}
+ $('#cal').innerHTML=h;
+ $('#dayBox').innerHTML=`<h3>${dLabel(selDay)}${selDay===t?' (آج)':''}</h3>${selDay>t?'<p class="mut">یہ دن ابھی نہیں آیا۔</p>':checksHtml(selDay)}`;
+}
+function bindPlan(){
+ $('#ps').value=plan.start;$('#pd').value=plan.days;
+ $('#ps').addEventListener('change',e=>{if(e.target.value){plan.start=e.target.value;save();renderPlanTop();renderCal()}});
+ $('#pd').addEventListener('input',e=>{const v=Math.round(num(e.target.value));if(v>=7&&v<=365){plan.days=v;save();renderPlanTop();renderCal()}});
+ $('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selDay=b.dataset.day;renderCal()});
+}
+
+/* ---------- logs ---------- */
+function drawW(){const sw=weights.slice().sort((a,b)=>a.d<b.d?-1:1);lineChart($('#wChart'),sw.map(x=>({t:parseD(x.d).getTime(),y:x.kg,l:dLabel(x.d)})),{target:num(P.target)||null,tlabel:'ہدف'})}
+function renderW(){drawW();const sw=weights.map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b[0].d?1:-1);
+ $('#wList').innerHTML=sw.length?sw.slice(0,12).map(([x,i])=>`<div class="li"><span class="grow">${dLabel(x.d)}</span><b class="n">${fmt(x.kg,1)} kg</b><button type="button" data-delw="${i}" aria-label="حذف کریں">×</button></div>`).join(''):'<p class="empty">ابھی کوئی وزن درج نہیں۔ ہفتے میں ایک بار، صبح خالی پیٹ وزن کریں۔</p>'}
+function cKcal(c){let met=MET[c.t];const sp=c.km&&c.min?c.km/(c.min/60):0;if(c.t==='walk'&&sp)met=sp<4.8?3.3:sp<5.6?3.8:sp<6.4?4.3:5.0;if(c.t==='run'&&sp)met=Math.max(6,.98*sp+.5);return Math.round(met*curKg()*c.min/60)}
+function pace(c){return c.km>0?c.min/c.km:null}
+const fmtPace=p=>{const m=Math.floor(p),s=Math.round((p-m)*60);return m+':'+pad(s===60?59:s)};
+function drawC(){const rw=cardio.filter(c=>(c.t==='run'||c.t==='walk')&&c.km>0).sort((a,b)=>a.d<b.d?-1:1);
+ lineChart($('#cChart'),rw.map(c=>({t:parseD(c.d).getTime(),y:Math.round(pace(c)*10)/10,l:dLabel(c.d)})),{h:150,empty:'دوڑ یا واک کے 2 اندراج ہوں تو رفتار کا گراف بنے گا۔'})}
+function renderC(){
+ const wk=[];for(let k=5;k>=0;k--){const end=addDays(today(),-7*k),st=addDays(end,-6);let km=0,mn=0;for(const c of cardio)if(c.d>=st&&c.d<=end){km+=c.km||0;mn+=c.min}wk.push({l:dLabel(st),km,mn})}
+ const mx=Math.max(1,...wk.map(w=>w.km));
+ $('#cBars').innerHTML=wk.map(w=>`<div><span class="mut">${w.l}</span><div class="bar"><i style="width:${(w.km/mx*100).toFixed(0)}%"></i></div><b class="n">${fmt(w.km,1)}</b></div>`).join('');
+ drawC();
+ const cs=cardio.map((c,i)=>[c,i]).sort((a,b)=>a[0].d<b[0].d?1:-1);
+ $('#cList').innerHTML=cs.length?cs.slice(0,12).map(([c,i])=>{const p=pace(c);return `<div class="li"><span class="grow">${dLabel(c.d)} · ${CT[c.t]}</span><span class="n">${c.km?fmt(c.km,2)+' km · ':''}${fmt(c.min)} min${p?' · '+fmtPace(p)+'/km':''} · ${c.kcal} kcal</span><button type="button" data-delc="${i}" aria-label="حذف کریں">×</button></div>`}).join(''):'<p class="empty">ابھی کوئی کارڈیو درج نہیں۔</p>';
+}
+function cPreview(){const c={t:$('#ct').value,km:num($('#ck').value),min:num($('#cm').value)};if(!c.min){$('#cPrev').textContent='';return}const p=pace(c);$('#cPrev').innerHTML=`${p?'رفتار <b class="n">'+fmtPace(p)+'</b> منٹ فی کلومیٹر · <b class="n">'+fmt(c.km/(c.min/60),1)+'</b> km/h · ':''}تقریباً <b class="n">${cKcal(c)}</b> کیلوری`}
+function renderS(){
+ const ss=sessions.map((s,i)=>[s,i]).sort((a,b)=>a[0].d<b[0].d?1:-1);
+ const from=addDays(today(),-27),n=sessions.filter(s=>s.d>=from).length;
+ const vol=s=>s.items.reduce((a,it)=>a+(it.u==='kg'?it.sets*it.reps*it.kg:0),0);
+ $('#sStats').innerHTML=`<p>پچھلے 4 ہفتوں میں <b class="n">${n}</b> سیشن · ہدف ہفتے میں 3</p>`;
+ $('#sList').innerHTML=ss.length?ss.slice(0,10).map(([s,i])=>`<div class="li"><span class="grow">${dLabel(s.d)} · ${SPLITS[s.split]?SPLITS[s.split].ur:''}</span><span class="n">${s.items.length} ex · ${fmt(vol(s))} kg vol · ${s.min} min</span><button type="button" data-dels="${i}" aria-label="حذف کریں">×</button></div>`).join(''):'<p class="empty">پلانر میں ورزش محفوظ کریں تو یہاں آئے گی۔</p>';
+}
+function bindLog(){
+ $('#wd').value=today();$('#cd').value=today();
+ $('#wf').addEventListener('submit',e=>{e.preventDefault();const kg=num($('#wk').value),d=$('#wd').value||today();if(kg<25||kg>350){toast('درست وزن ڈالیں');return}
+  const ex=weights.findIndex(w=>w.d===d);if(ex>=0)weights[ex].kg=kg;else weights.push({d,kg});P.kg=kg;store.set('profile',P);isSample=false;save();$('#wk').value='';renderW();toast('وزن محفوظ ہو گیا')});
+ $('#cf').addEventListener('submit',e=>{e.preventDefault();const c={d:$('#cd').value||today(),t:$('#ct').value,km:num($('#ck').value),min:num($('#cm').value)};if(c.min<=0||c.min>600){toast('درست وقت ڈالیں');return}
+  c.kcal=cKcal(c);cardio.push(c);const l=plan.log[c.d]=plan.log[c.d]||{};l.g=1;save();$('#ck').value='';$('#cm').value='';cPreview();renderC();toast('کارڈیو محفوظ ہو گیا')});
+ for(const id of ['#ct','#ck','#cm'])$(id).addEventListener('input',cPreview);
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-delw],[data-delc],[data-dels]');if(!a)return;
+  if(a.dataset.delw!=null){weights.splice(+a.dataset.delw,1);save();renderW()}if(a.dataset.delc!=null){cardio.splice(+a.dataset.delc,1);save();renderC()}if(a.dataset.dels!=null){sessions.splice(+a.dataset.dels,1);save();renderS()}});
+ const dump=()=>JSON.stringify({app:'SehatFit3D',v:1,profile:P,weights,cardio,sessions,water,plan});
+ $('#bCopy').addEventListener('click',async()=>{const t=dump();$('#bTxt').value=t;try{await navigator.clipboard.writeText(t);toast('کاپی ہو گیا')}catch(err){$('#bTxt').select();toast('نیچے سے متن کاپی کریں')}});
+ $('#bDown').addEventListener('click',()=>{const t=dump();$('#bTxt').value=t;if(window.self!==window.top){toast('اس پریویو میں ڈاؤن لوڈ نہیں ہوتا، نیچے کا متن کاپی کر لیں');return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='sehatfit-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('فائل ڈاؤن لوڈ ہو رہی ہے')}catch(err){toast('ڈاؤن لوڈ نہیں ہو سکا، متن کاپی کریں')}});
+ $('#bImp').addEventListener('click',()=>{try{const o=JSON.parse($('#bTxt').value);if(o.app!=='SehatFit3D')throw 0;P=Object.assign({},DEF,o.profile||{});weights=o.weights||[];cardio=o.cardio||[];sessions=o.sessions||[];water=o.water||{};plan=Object.assign({start:'2026-12-14',days:48,log:{}},o.plan||{});store.set('profile',P);save();isSample=false;
+  ['age','hcm','ft','inch','kg','waist','neck','hip','target','act','goal'].forEach(k=>$('#p-'+k).value=P[k]);$('#ps').value=plan.start;$('#pd').value=plan.days;toast('ڈیٹا واپس آ گیا');go(cur0())}catch(err){toast('یہ درست بیک اپ نہیں')}});
+}
+
+/* ---------- routing ---------- */
+const VIEWS=['dashboard','calc','exercises','plan','log'];
+const cur0=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
+function go(v){
+ $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ $$('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
+ if(v==='dashboard')renderDash();if(v==='calc')renderCalc();if(v==='exercises'){renderExList();renderExInfo()}if(v==='plan'){renderPlanner();renderPlanTop();renderCal()}if(v==='log'){renderW();renderC();renderS()}
+ if(GL.ok){if(v==='dashboard'){$('#stageDash').appendChild(canvas);mode='dash';setEx(cur);autoRot=!matchMedia('(prefers-reduced-motion: reduce)').matches;dashLabel()}
+  else if(v==='exercises'){$('#stageEx').appendChild(canvas);mode='ex';setEx(exSel);autoRot=false;setRotBtn();setPlayBtn()}fitGL()}
+ window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.id==='dExBtn')exSel=cur;const v=b.dataset.go;if(location.hash==='#'+v)go(v);else location.hash=v});
+addEventListener('hashchange',()=>go(cur0()));
+
+/* ---------- start ---------- */
+const cntEl=$('#cCnt');
+bindProfile();bindEx();bindPlanner();bindPlan();bindLog();
+const glOk=initGL();
+if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fitGL);ro.observe($('#stageDash'));ro.observe($('#stageEx'));cur=(Math.max(0,planInfo().n-1))%EXD.length}
+else $$('.stage .ph').forEach(p=>p.textContent='3D دیکھنے کے لیے انٹرنیٹ اور WebGL والا براؤزر چاہیے (جیسے Chrome)۔ باقی سب فیچر کام کر رہے ہیں۔');
+const cro=new ResizeObserver(()=>{if(!$('#v-log').hidden){drawW();drawC()}});cro.observe($('#wChart'));
+go(cur0());
+}
+</script>
+</body>
+</html>
