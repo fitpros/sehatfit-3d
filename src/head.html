@@ -46,6 +46,16 @@ button{font:inherit;cursor:pointer}
 .dayPill b{display:block;font:800 26px/1.1 Outfit;color:var(--acc)}
 .dayPill span{font-size:12px;color:#cfe0f2}
 .heroBar{position:absolute;inset-inline:16px;bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bodyBar{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid #ffffff1a}
+.bodyBar .lab{font-size:14px;color:#cfe0f2;font-weight:700}
+.bodyBar input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+.bodyBar .n{font-size:14px;color:#cfe0f2}
+.meal .mi{font-size:20px}
+.mbar{height:4px;border-radius:4px;background:var(--card2);overflow:hidden}.mbar i{display:block;height:100%;background:var(--sky)}
+.ftiles{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.ftiles li{background:var(--card);border-radius:12px;padding:8px;display:grid;grid-template-columns:auto 1fr;grid-template-areas:'i n' 'i q' 'k k';gap:0 8px;align-items:center;font-size:14px;box-shadow:0 1px 3px #0001}
+.ftiles .fi{grid-area:i;font-size:30px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--bg)}
+.ftiles .fn{grid-area:n;font-weight:700;line-height:1.2}.ftiles .fq{grid-area:q;color:var(--acc);font-weight:700}.ftiles .fk{grid-area:k;font-size:12px;margin-top:4px}
 .exName{background:#0d1b2acc;border-radius:12px;padding:2px 12px;font-size:15px}
 .btn{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}

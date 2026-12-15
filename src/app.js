@@ -164,7 +164,7 @@ function markDiet(d){const R=RNOW(),k=kcalOn(d);(plan.log[d]=plan.log[d]||{}).d=
 function weekMin(){const from=addDays(today(),-6);let m=0,k=0;for(const c of cardio)if(c.d>=from){m+=c.min;k+=c.kcal||0}for(const s of sessions)if(s.d>=from){m+=s.min||0;k+=s.kcal||0}return {m,k}}
 function planCard(noAnim){const pi=planInfo();return `<div class="card" id="planCard" style="--i:6${noAnim?';animation:none':''}"><h2>${t('today_check')} <small>${pi.before?t('plan_not_started'):t('day_x_of',pi.day,pi.tot)}</small></h2>${checksHtml(today())}<p class="mut" style="margin-top:6px">${t('day_done_rule')}</p></div>`}
 function renderDash(){
- const kg=curKg(),R=RNOW();const pi=planInfo();
+ const kg=curKg(),R=RNOW();const pi=planInfo();renderBodyBar(R);
  $('#dSample').hidden=!isSample;
  const a=me();$('#dHello').textContent=a?t('hello',a.name.trim().split(/\s+/)[0]):t('dash_title');
  $('#dDate').textContent=new Date().toLocaleDateString(DLOC[LANG],{weekday:'long',day:'numeric',month:'long'});
@@ -189,6 +189,16 @@ function renderDash(){
  countUp($('#dashGrid'));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-water]');if(!b)return;const d=today();water[d]=Math.max(0,(water[d]||0)+ +b.dataset.water);const R=RNOW();(plan.log[d]=plan.log[d]||{}).w=water[d]>=R.waterL*1000?1:0;save();if(!$('#v-dashboard').hidden)renderDash();if(!$('#v-diet').hidden)renderDiet()});
+/* 3D body shape: current weight, goal weight, or a weight picked on the slider */
+let bodyKg=null,bodyMode='now';
+function bodyFor(kg,R){const m=R.h/100;let bmi=kg/(m*m);if(R.whtr&&bodyMode==='now')bmi+=Math.max(-2,Math.min(4,(R.whtr-.5)*20));return {bmi,sex:P.sex,age:R.a}}
+function renderBodyBar(R){const el=$('#bodyBar');if(!el)return;R=R||RNOW();if(!R.ok||!GL.ok){el.hidden=true;return}el.hidden=false;
+ const now=curKg(),goal=R.tgt||R.hi,lo=Math.floor(Math.min(now,goal)-5),hi=Math.ceil(Math.max(now,goal)+10);
+ const kg=bodyMode==='goal'?goal:bodyMode==='pick'&&bodyKg!=null?bodyKg:now;const m=R.h/100;
+ el.innerHTML=`<span class="lab">${t('body_shape')}</span><div class="seg sm"><button type="button" data-bm="now" aria-pressed="${bodyMode==='now'}">${t('body_now')} ${fmt(now,1)}</button><button type="button" data-bm="goal" aria-pressed="${bodyMode==='goal'}">${t('body_goal')} ${fmt(goal,1)}</button></div><input type="range" id="bodyKg" min="${lo}" max="${hi}" step=".5" value="${kg}" aria-label="${t('body_shape')} kg"><span class="n" id="bodyOut">${fmt(kg,1)} kg · BMI ${fmt(kg/(m*m),1)}</span>`;
+ setBody(bodyFor(kg,R))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;bodyMode=b.dataset.bm;bodyKg=null;renderBodyBar()});
+document.addEventListener('input',e=>{if(e.target.id!=='bodyKg')return;const R=RNOW();bodyMode='pick';bodyKg=+e.target.value;const m=R.h/100;$('#bodyOut').textContent=`${fmt(bodyKg,1)} kg · BMI ${fmt(bodyKg/(m*m),1)}`;$$('#bodyBar [data-bm]').forEach(x=>x.setAttribute('aria-pressed','false'));setBody(bodyFor(bodyKg,R))});
 function onDashNext(){const n=(cur+1)%EXD.length;setEx(n);dashLabel()}
 function dashLabel(){const x=exT(EXD[cur]);$('#dEx').textContent=x.n+(LANG==='en'?'':' · '+EXD[cur].en);$('#dExBtn').dataset.ex=cur}
 
@@ -280,7 +290,7 @@ function setRotBtn(){const b=$('#cRot');if(b)b.setAttribute('aria-pressed',autoR
 function setPlayBtn(){$('#cPlay').textContent=(playing?'⏸ ':'▶ ')+t(playing?'pause':'play')}
 function renderCats(){$('#exCats').innerHTML=CATS.map(k=>`<button type="button" data-cat="${k}" aria-pressed="${k===exCat}">${t('cat_'+k)}</button>`).join('')}
 function bindEx(){
- $('#exCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;exCat=b.dataset.cat;$$('#exCats button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderExList()});
+ $('#exCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;exCat=b.dataset.cat;$$('#exCats button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(exCat!=='all'&&!EXD[exSel].cat.includes(exCat)){const f=EXD.findIndex(d=>d.cat.includes(exCat));if(f>=0){selectEx(f,false);return}}renderExList()});
  $('#exQ').addEventListener('input',renderExList);
  $('#exList').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)selectEx(+b.dataset.ex,innerWidth<900)});
  $('#cPlay').addEventListener('click',()=>{playing=!playing;setPlayBtn()});
@@ -370,6 +380,7 @@ function bindPlan(){
 /* ---------- diet ---------- */
 const MEALK=['b','l','s','n'];
 const fName=f=>t('f_'+f);
+const MEALI={b:'🌅',l:'🍛',s:'🍎',n:'🌙'};const fIco=f=>FOODI[f]||'🍽️';
 function mealPlan(goal){return MEALK.map(m=>{const M=MEALS[m];const tk=goal*M.sh;const oi=(P.mo||{})[m]||0;const opt=M.opt[oi];const base=opt.reduce((a,[f,q])=>a+FOOD[f][0]*q,0);const k=Math.max(.5,Math.min(2.5,tk/base));
  const items=opt.map(([f,q])=>{const qq=Math.max(.5,r05(q*k));return {f,q:qq,kcal:Math.round(FOOD[f][0]*qq),p:Math.round(FOOD[f][1]*qq*10)/10}});
  return {m,oi,tk,items,kcal:items.reduce((a,x)=>a+x.kcal,0),p:items.reduce((a,x)=>a+x.p,0)}})}
@@ -377,14 +388,16 @@ function renderDiet(){
  const R=RNOW(),d=today();if(!R.ok){$('#dietPlan').innerHTML=`<p>${t('bad_profile')}</p>`;return}
  const mp=mealPlan(R.goal);const tot=mp.reduce((a,x)=>a+x.kcal,0),tp=mp.reduce((a,x)=>a+x.p,0);
  $('#dietHead').innerHTML=`<div class="kv"><span class="big">${fmt(R.goal)}</span><span class="unit">kcal</span><span class="chip" style="background:var(--hero)">${t('protein')} ${R.prot[0]}–${R.prot[1]} g</span></div><p class="mut">${t('diet_sum',nb(tot),nb(tp))}</p>`;
- $('#dietPlan').innerHTML=mp.map(x=>{const eaten=dayFood(d).filter(f=>f.m===x.m).reduce((a,f)=>a+f.kcal,0);return `<div class="meal"><div class="hd"><b>${t('meal_'+x.m)}</b><span class="n mut">${fmt(x.kcal)} kcal · ${fmt(x.p)} g</span></div>
+ $('#dietPlan').innerHTML=mp.map(x=>{const eaten=dayFood(d).filter(f=>f.m===x.m).reduce((a,f)=>a+f.kcal,0);const pp=Math.min(100,Math.round(x.p*4/(x.kcal||1)*100)),ep=Math.min(100,Math.round(eaten/(x.kcal||1)*100));return `<div class="meal"><div class="hd"><b><span class="mi" aria-hidden="true">${MEALI[x.m]}</span> ${t('meal_'+x.m)}</b><span class="n mut">${fmt(x.kcal)} kcal · ${fmt(x.p)} g ${t('protein')}</span></div>
+  <div class="mbar" title="${t('protein')} ${pp}%"><i style="width:${pp}%"></i></div>
   <div class="seg sm" data-meal="${x.m}">${[0,1].map(i=>`<button type="button" data-mo="${i}" aria-pressed="${i===x.oi}">${t('option')} ${i+1}</button>`).join('')}</div>
-  <ul class="fl">${x.items.map(it=>`<li><span>${fName(it.f)}</span><b class="n">× ${fmt(it.q,1)}</b><span class="n mut">${it.kcal} kcal</span></li>`).join('')}</ul>
+  <ul class="ftiles">${x.items.map(it=>`<li><span class="fi" aria-hidden="true">${fIco(it.f)}</span><span class="fn">${fName(it.f)}</span><span class="n fq">× ${fmt(it.q,1)}</span><span class="n mut fk">${it.kcal} kcal · ${fmt(it.p,1)} g</span></li>`).join('')}</ul>
+  <div class="bar" style="height:6px"><i style="width:${ep}%;background:${ep>105?'var(--warn)':'var(--ok)'}"></i></div>
   <div class="row"><span class="mut">${t('eaten')}: ${nb(eaten)} kcal</span><button type="button" class="btn sm" data-ate="${x.m}">${t('ate_this')}</button></div></div>`}).join('');
  const eat=kcalOn(d),pe=protOn(d);
  $('#dietToday').innerHTML=`<div class="row" style="flex-wrap:nowrap">${ring(eat/R.goal,eat>R.goal*1.05?'#e8a317':'#1fa968',fmt(eat))}<div><p>${t('of_goal_kcal',nb(R.goal))}</p><p class="mut">${t('left_kcal',nb(Math.max(0,R.goal-eat)))}</p><p class="mut">${t('protein')}: ${nb(pe)} / ${R.prot[0]} g</p><p class="mut">${t('water')}: ${nb((water[d]||0)/1000,2)} / ${fmt(R.waterL,1)} L</p></div></div>`;
  $('#stepsIn').value=steps[d]||'';
- const fl=dayFood(d);$('#foodList').innerHTML=fl.length?fl.map(x=>`<div class="li"><span class="grow">${t('meal_'+x.m)} · ${esc(x.f?fName(x.f):x.n)}${x.f?' × '+fmt(x.q,1):''}</span><span class="n">${x.kcal} kcal · ${fmt(x.p,1)} g</span><button type="button" data-delf="${food.indexOf(x)}" aria-label="${t('delete')}">×</button></div>`).join(''):`<p class="empty">${t('no_food')}</p>`;
+ const fl=dayFood(d);$('#foodList').innerHTML=fl.length?fl.map(x=>`<div class="li"><span class="grow">${x.f?fIco(x.f)+' ':''}${t('meal_'+x.m)} · ${esc(x.f?fName(x.f):x.n)}${x.f?' × '+fmt(x.q,1):''}</span><span class="n">${x.kcal} kcal · ${fmt(x.p,1)} g</span><button type="button" data-delf="${food.indexOf(x)}" aria-label="${t('delete')}">×</button></div>`).join(''):`<p class="empty">${t('no_food')}</p>`;
  renderRecord();
 }
 function renderRecord(){
@@ -442,7 +455,7 @@ let DLNS=null;try{if(inIframe()&&window.claude&&typeof window.claude.use==='func
 function download(name,text,type){$('#bTxt').value=text;if(inIframe()){if(DLNS){DLNS.save({filename:name,data:text}).then(()=>toast(t('dl_start'))).catch(e=>{if(!e||e.code!=='declined')toast(t('no_dl_preview'))})}else toast(t('no_dl_preview'));return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast(t('dl_start'))}catch(err){toast(t('dl_fail'))}}
 function bindLog(){
  $('#wf').addEventListener('submit',e=>{e.preventDefault();const kg=num($('#wk').value),d=$('#wd').value||today();if(kg<25||kg>350){toast(t('bad_value'));return}
-  const ex=weights.findIndex(w=>w.d===d);if(ex>=0)weights[ex].kg=kg;else weights.push({d,kg});P.kg=kg;saveProfile();save();$('#wk').value='';renderW();toast(t('saved'))});
+  const ex=weights.findIndex(w=>w.d===d);if(ex>=0)weights[ex].kg=kg;else weights.push({d,kg});P.kg=kg;saveProfile();save();$('#wk').value='';renderW();bodyMode='now';renderBodyBar();toast(t('saved'))});
  $('#mf').addEventListener('submit',e=>{e.preventDefault();const cm=num($('#mw').value),d=$('#md').value||today();if(cm<40||cm>200){toast(t('bad_value'));return}
   const ex=waistLog.findIndex(w=>w.d===d);if(ex>=0)waistLog[ex].cm=cm;else waistLog.push({d,cm});P.waist=cm;saveProfile();save();$('#mw').value='';renderM();toast(t('saved'))});
  $('#cf').addEventListener('submit',e=>{e.preventDefault();const c={d:$('#cd').value||today(),t:$('#ct').value,km:num($('#ck').value),min:num($('#cm').value)};if(c.min<=0||c.min>600){toast(t('bad_value'));return}

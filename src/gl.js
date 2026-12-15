@@ -4,7 +4,7 @@ const S=[1,-1],UA=.29,FA=.26,TH=.43,SH=.42,STAND=.965,TM=.135;
 const RD=d=>d*Math.PI/180;
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 function wave(t,a,h,d){if(t<a)return sm(t/a);t-=a;if(t<h)return 1;t-=h;if(t<d)return 1-sm(t/d);return 0}
-const B={sh:[],el:[],hd:[],hip:[],kn:[],an:[]},EQ={},HL={},DB=[];
+const B={sh:[],el:[],hd:[],hip:[],kn:[],an:[]},EQ={},HL={},DB=[];let HEART=null;
 let T,scene,camera,renderer,canvas,MAT,CAM,V,tmpV,stripes=[],crank,pedB=[],pedE=[],handles=[],links=[],fly;
 let cur=0,mode='dash',playing=true,speed=1,phase=0,reps=0,clk=0,exClock=0,yaw=.7,pitch=.12,autoRot=true,dragging=false,lastCnt='';
 
@@ -28,7 +28,7 @@ function initGL(){
  MAT={skin:m(0xb07150,{roughness:.55}),shirt:m(0x24489a,{roughness:.6}),shorts:m(0x18212e,{roughness:.75}),shoe:m(0xeef1f5,{roughness:.45}),sole:m(0x2b2f36),hair:m(0x17110d,{roughness:.85}),eye:m(0x111111),white:m(0xf2f2f2,{roughness:.3}),lip:m(0x7a3b2e),
   metal:m(0x9aa6b5,{metalness:.75,roughness:.3}),dark:m(0x26303d,{roughness:.55}),dark2:m(0x3a4656,{roughness:.5}),belt:m(0x15191f,{roughness:.9}),stripe:m(0x56606e),seat:m(0x111418,{roughness:.8}),
   pad:m(0x7a2d10,{roughness:.7}),mat:m(0x1d4f6e,{roughness:.9}),plate:m(0x20262e,{metalness:.3,roughness:.4}),acc:m(0xff6b1a,{roughness:.45}),
-  floor:m(0x16283b,{roughness:.95}),hl:m(0xff6b1a,{emissive:0xff4a00,emissiveIntensity:.5,roughness:.45})};
+  floor:m(0x16283b,{roughness:.95}),hl:m(0xffc414,{emissive:0xffa200,emissiveIntensity:.5,roughness:.45}),heart:m(0xff3355,{emissive:0xff1133,emissiveIntensity:.9,roughness:.35})};
  const fl=new T.Mesh(new T.CircleGeometry(2.7,72),MAT.floor);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
  const ring=new T.Mesh(new T.RingGeometry(2.55,2.62,72),new T.MeshBasicMaterial({color:0xff6b1a}));ring.rotation.x=-Math.PI/2;ring.position.y=.002;scene.add(ring);
  const ring2=new T.Mesh(new T.RingGeometry(1.2,1.215,72),new T.MeshBasicMaterial({color:0x3a5f86}));ring2.rotation.x=-Math.PI/2;ring2.position.y=.002;scene.add(ring2);
@@ -51,13 +51,14 @@ function setRod(o,a,b){const d=V(b.x-a.x,b.y-a.y,b.z-a.z);const L=d.length();o.p
 function ell(p,mat,sx,sy,sz,x,y,z,t){const o=mesh(p,new T.SphereGeometry(1,22,16),mat,x,y,z);o.scale.set(sx,sy,sz);if(t)tag(t,o);return o}
 function buildBody(){
  const root=J(scene,0,STAND,0);B.root=root;
- const pel=ell(root,MAT.shorts,.165,.115,.12,0,0,0,'glute');
+ const pel=ell(root,MAT.shorts,.165,.115,.12,0,0,0,'glute');B.pel=pel;
  for(const s of S)ell(root,MAT.shorts,.085,.09,.075,s*.07,-.025,-.06,'glute');
  B.spine=J(root,0,.05,0);
- const ab=mesh(B.spine,new T.CylinderGeometry(.142,.155,.25,28),MAT.shirt,0,.1,0);ab.scale.z=.72;tag('abs',ab);
+ const ab=mesh(B.spine,new T.CylinderGeometry(.142,.155,.25,28),MAT.shirt,0,.1,0);ab.scale.z=.72;tag('abs',ab);B.ab=ab;B.belly=ell(B.spine,MAT.shirt,.145,.13,.07,0,.1,.045,'abs');B.belly.visible=false;
  B.chest=J(B.spine,0,.22,0);
- const ch=mesh(B.chest,new T.CylinderGeometry(.19,.145,.31,28),MAT.shirt,0,.13,0);ch.scale.z=.66;tag('chest',ch);
- for(const s of S){ell(B.chest,MAT.shirt,.085,.06,.04,s*.072,.19,.088,'chest');ell(B.chest,MAT.shirt,.05,.12,.07,s*.15,.12,-.02,'back')}
+ const ch=mesh(B.chest,new T.CylinderGeometry(.19,.145,.31,28),MAT.shirt,0,.13,0);ch.scale.z=.66;B.torso=ch;
+ for(const s of S){ell(B.chest,MAT.shirt,.105,.058,.022,s*.072,.2,.099,'chest');ell(B.chest,MAT.shirt,.05,.12,.07,s*.15,.12,-.02,'back');ell(B.chest,MAT.shirt,.075,.14,.04,s*.095,.12,-.085,'back');ell(B.chest,MAT.shirt,.085,.05,.065,s*.075,.31,-.03,'traps')}
+ HEART=new T.Group();HEART.position.set(.06,.2,.138);B.chest.add(HEART);for(const s of S)mesh(HEART,new T.SphereGeometry(.021,14,10),MAT.heart,s*.016,.008,0);{const c=mesh(HEART,new T.ConeGeometry(.03,.042,14),MAT.heart,0,-.014,0);c.rotation.z=Math.PI}HEART.visible=false;
  ell(B.chest,MAT.shirt,.11,.11,.06,0,.15,-.07,'back');
  const top=ell(B.chest,MAT.shirt,.2,.065,.13,0,.28,0);
  for(const s of S)ell(B.chest,MAT.shirt,.075,.04,.06,s*.09,.3,-.01,'delt');
@@ -66,7 +67,7 @@ function buildBody(){
  B.head=J(B.neck,0,.17,0);
  ell(B.head,MAT.skin,.098,.115,.104,0,0,0);
  ell(B.head,MAT.skin,.08,.06,.085,0,-.055,.015);
- const hair=mesh(B.head,new T.SphereGeometry(.112,28,16,0,Math.PI*2,0,Math.PI*.5),MAT.hair,0,.016,-.012);hair.rotation.x=-.42;hair.scale.set(.95,1.06,1.02);
+ const hair=mesh(B.head,new T.SphereGeometry(.112,28,16,0,Math.PI*2,0,Math.PI*.5),MAT.hair,0,.016,-.012);hair.rotation.x=-.42;hair.scale.set(.95,1.06,1.02);B.bun=new T.Group();B.head.add(B.bun);ell(B.bun,MAT.hair,.06,.058,.06,0,.035,-.115);ell(B.bun,MAT.hair,.04,.09,.035,0,-.05,-.12);ell(B.bun,MAT.hair,.1,.085,.07,0,.01,-.05);B.bun.visible=false;
  for(const s of S){
   ell(B.head,MAT.white,.017,.011,.008,s*.036,.02,.093);
   ell(B.head,MAT.eye,.0085,.0085,.006,s*.036,.02,.099);
@@ -92,7 +93,7 @@ function buildBody(){
   const th=mesh(hd2,new T.CylinderGeometry(.008,.007,.04,8),MAT.skin,s*.032,-.05,.014);th.rotation.z=s*.6;th.rotation.x=.4;
   const db=dumbbell();db.position.set(0,-.07,.012);hd2.add(db);DB.push(db);
   const hp=B.hip[i]=J(root,s*.095,-.04,0);
-  mesh(hp,new T.CylinderGeometry(.1,.092,.22,20),MAT.shorts,0,-.09,0);
+  (B.shl=B.shl||[]).push(mesh(hp,new T.CylinderGeometry(.1,.092,.22,20),MAT.shorts,0,-.09,0));
   limb(hp,TH,.084,.058,MAT.skin,'thigh');
   ell(hp,MAT.skin,.07,.15,.06,0,-TH*.5,.022,'thigh');
   ell(hp,MAT.skin,.06,.14,.05,0,-TH*.48,-.025,'thigh');
@@ -135,15 +136,33 @@ function buildEquip(){
  // bench
  const bn=EQ.bench=new T.Group();scene.add(bn);
  box(bn,1.1,.07,.42,MAT.pad,0,.415,-.42);for(const x of [-.45,.45])for(const z of [-.25,-.6])rod(bn,V(x,0,z),V(x,.38,z),.025,MAT.metal);
+ // flat bench (lengthwise)
+ const fb=EQ.fbench=new T.Group();scene.add(fb);
+ box(fb,.34,.07,1.15,MAT.pad,0,.415,-.3);for(const x of [-.13,.13])for(const z of [.2,-.8])rod(fb,V(x,0,z),V(x,.38,z),.025,MAT.metal);
  // mat
  const mt=EQ.mat=new T.Group();scene.add(mt);box(mt,.8,.012,1.95,MAT.mat,0,.006,-.15);
 }
 
-function setHL(list){for(const k in HL)for(const o of HL[k])o.material=list.includes(k)?MAT.hl:o.userData.base}
+
+/* body shape from the user's data: o={bmi,sex,age} */
+let BODY={bmi:23,sex:'m',age:30};
+function setBody(o){
+ if(!GL.ok)return;BODY=Object.assign({},BODY,o||{});
+ const bmi=Math.max(15,Math.min(45,+BODY.bmi||23)),fz=Math.max(-.5,Math.min(1.4,(bmi-23)/10)),fem=BODY.sex==='f';B.bun.visible=fem;for(const i of [0,1])B.sh[i].position.x=S[i]*(fem?.198:.215);
+ const sc=(o,kx,kz)=>{const b=o.userData.bs||(o.userData.bs=o.scale.clone());o.scale.set(b.x*kx,b.y,b.z*(kz==null?kx:kz))};
+ sc(B.torso,(fem?.92:1)*(1+.1*fz),1+.2*fz);sc(B.ab,1+.2*fz+(fem?.03:0),1+.34*fz);sc(B.pel,1+.16*fz+(fem?.1:0),1+.2*fz);
+ for(const o of B.shl)sc(o,1+.24*Math.max(0,fz)+(fem?.05:0));
+ for(const o of HL.glute)if(o!==B.pel)sc(o,1+.18*fz+(fem?.08:0));
+ const bg=Math.max(0,(bmi-24.5)/10);B.belly.visible=bg>0;if(bg>0){const b=B.belly.userData.bs||(B.belly.userData.bs=B.belly.scale.clone());B.belly.scale.set(b.x*(.9+.25*bg),b.y*(.9+.2*bg),b.z*(.9+.5*bg));B.belly.position.z=.05+.03*bg}
+ for(const k of ['thigh','uarm','farm','calf'])for(const o of HL[k])if(o.geometry.type==='CylinderGeometry'||o.geometry.type==='SphereGeometry')sc(o,1+({thigh:.22,uarm:.18,farm:.1,calf:.12})[k]*fz);
+ const age=+BODY.age||30,g=Math.max(0,Math.min(1,(age-45)/30));MAT.hair.color.setRGB(.09+.5*g,.067+.5*g,.05+.5*g);
+}
+function bodyPosture(){const age=+BODY.age||30;if(mode!=='dash'||age<50)return;const k=Math.min(1,(age-50)/30);B.chest.rotation.x+=RD(5*k);B.neck.rotation.x+=RD(7*k)}
+function setHL(list){for(const k in HL)for(const o of HL[k])o.material=list.includes(k)?MAT.hl:o.userData.base;if(HEART)HEART.visible=list.includes('heart')}
 function resetPose(){
  B.root.position.set(0,STAND,0);B.root.rotation.set(0,0,0);
  for(const j of [B.spine,B.chest,B.neck,B.head,...B.sh,...B.el,...B.hd,...B.hip,...B.kn,...B.an])j.rotation.set(0,0,0);
- for(const i of [0,1]){B.sh[i].rotation.z=S[i]*RD(7)}
+ for(const i of [0,1]){B.sh[i].rotation.z=S[i]*RD(7);B.sh[i].position.y=.245}
 }
 function ik(up,lo,L1,L2,tw,bend){
  B.root.updateMatrixWorld(true);
@@ -155,6 +174,7 @@ function ik(up,lo,L1,L2,tw,bend){
  const k=d/raw,ty=dy*k,tz=dz*k,ey=-L1*Math.cos(pu),ez=-L1*Math.sin(pu);
  lo.rotation.x=Math.atan2(-(tz-ez),-(ty-ey))-pu;
 }
+function lie(){B.root.rotation.x=-Math.PI/2;B.root.position.set(0,.575,.05);for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.12,.075,.58),-1);flat(i)}}
 function flat(i){B.an[i].rotation.x=-(B.root.rotation.x+B.hip[i].rotation.x+B.kn[i].rotation.x)}
 function arms(f){for(const i of [0,1])f(i,S[i])}
 
@@ -170,8 +190,15 @@ const POSE={
   for(const i of [0,1]){ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.215,.5,-.22),1);B.hd[i].rotation.x=RD(60);ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.62),-1);flat(i)}}},
  pushup:{dur:2.6,eq:['mat'],hl:['chest','uarm'],cam:{yaw:1.35,pitch:.25,y:.35,z:-.15,d:3.1},pose(t){const f=wave(t,.45,.05,.4);const th=RD(72+12*f);B.root.rotation.x=th;B.root.position.set(0,.205+.89*Math.cos(th),-.85+.89*Math.sin(th));B.neck.rotation.x=-RD(18);
   for(const i of [0,1]){B.an[i].rotation.x=RD(65)-th;ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.25,.105,.47),1);B.hd[i].rotation.x=RD(-20)}}},
- row:{dur:2.6,eq:['db'],hl:['back','uarm','delt'],cam:{yaw:1.3,pitch:.15,y:.8,d:3},pose(t){const f=wave(t,.4,.12,.45);const lean=RD(52);B.root.position.set(0,.89,-.08);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(30);
+ dbpress:{dur:2.8,eq:['db','fbench'],hl:['chest','delt'],cam:{yaw:.75,pitch:.42,y:.6,z:-.25,d:2.9},pose(t){const f=wave(t,.45,.1,.45);lie();const a=-15+100*f;
+  arms((i,s)=>{B.sh[i].rotation.set(0,-s*RD(a),s*RD(90));B.el[i].rotation.x=RD(a-90);B.hd[i].rotation.y=Math.PI/2})}},
+ fly:{dur:3,eq:['db','fbench'],hl:['chest'],cam:{yaw:.75,pitch:.42,y:.6,z:-.25,d:2.9},pose(t){const f=wave(t,.45,.1,.45);lie();const a=-8+92*f;
+  arms((i,s)=>{B.sh[i].rotation.set(0,-s*RD(a),s*RD(90));B.el[i].rotation.x=-RD(22)})}},
+ row:{dur:2.6,eq:['db'],hl:['back','uarm','delt'],cam:{yaw:1.9,pitch:.15,y:.8,d:3},pose(t){const f=wave(t,.4,.12,.45);const lean=RD(52);B.root.position.set(0,.89,-.08);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(30);
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.02),-1);flat(i);B.sh[i].rotation.set(-lean+RD(72*f),0,S[i]*RD(6));B.el[i].rotation.x=-RD(6+80*f)}}},
+ rfly:{dur:2.8,eq:['db'],hl:['back','traps','delt'],cam:{yaw:2.35,pitch:.35,y:.85,d:3},pose(t){const f=wave(t,.4,.12,.45);const lean=RD(55);B.root.position.set(0,.89,-.08);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(30);
+  for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.02),-1);flat(i);B.sh[i].rotation.set(-lean,0,S[i]*RD(6+70*f));B.el[i].rotation.x=-RD(14)}}},
+ shrug:{dur:2.2,eq:['db'],hl:['traps'],cam:{yaw:2.55,pitch:.18,y:1.25,d:2.6},pose(t){const f=wave(t,.38,.18,.4);arms((i,s)=>{B.sh[i].position.y=.245+.05*f;B.sh[i].rotation.z=s*RD(4);B.el[i].rotation.x=-RD(4)});B.neck.position.y=.29+.012*f}},
  rdl:{dur:3,eq:['db'],hl:['thigh','glute','back'],cam:{yaw:1.3,pitch:.12,y:.8,d:3},pose(t){const f=wave(t,.45,.08,.42);const lean=RD(4+56*f);B.root.position.set(0,.955-.07*f,-.2*f);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(10*f);
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,0),-1);flat(i);B.sh[i].rotation.set(-lean-RD(4),0,S[i]*RD(5));B.el[i].rotation.x=0}}},
  squat:{dur:2.8,eq:[],hl:['thigh','glute'],cam:{yaw:1.05,pitch:.12,y:.75,d:3.1},pose(t){const f=wave(t,.45,.1,.4);const lean=RD(6+34*f);B.root.position.set(0,STAND-.01-.42*f,-.17*f);B.spine.rotation.x=lean;B.neck.rotation.x=-lean*.6;
@@ -186,21 +213,21 @@ const POSE={
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.11,.075,.5),-1);flat(i);B.sh[i].rotation.set(-RD(28),0,S[i]*RD(8))}}},
  plank:{dur:4,count:'s',eq:['mat'],hl:['abs','delt'],cam:{yaw:1.3,pitch:.25,y:.3,z:0,d:3.2},pose(t){const b=Math.sin(t*Math.PI*2)*.008;const th=RD(82);B.root.rotation.x=th;B.root.position.set(0,.215+.89*Math.cos(th)+b,-.85+.89*Math.sin(th));B.neck.rotation.x=-RD(20);
   for(const i of [0,1]){B.an[i].rotation.x=RD(65)-th;ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.2,.07,.8),1);B.hd[i].rotation.x=RD(-10)}}},
- climber:{dur:.9,count:'s',eq:['mat'],hl:['abs','thigh'],cam:{yaw:1.3,pitch:.22,y:.4,z:-.15,d:3},pose(t){const th=RD(72);B.root.rotation.x=th;B.root.position.set(0,0.205+.89*Math.cos(th),-.85+.89*Math.sin(th));B.neck.rotation.x=-RD(20);
+ climber:{dur:.9,count:'s',eq:['mat'],hl:['abs','thigh','heart'],cam:{yaw:1.3,pitch:.22,y:.4,z:-.15,d:3},pose(t){const th=RD(72);B.root.rotation.x=th;B.root.position.set(0,0.205+.89*Math.cos(th),-.85+.89*Math.sin(th));B.neck.rotation.x=-RD(20);
   for(const i of [0,1]){const k=Math.max(0,Math.sin(t*Math.PI*2+i*Math.PI));B.an[i].rotation.x=RD(65)-th;
    if(k>.001){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.17+.1*k,-.85+.55*k),-1);B.hip[i].rotation.z=S[i]*RD(35*k);B.an[i].rotation.x=RD(65)-th-(B.hip[i].rotation.x+B.kn[i].rotation.x)+RD(25*k)}
    ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.25,.112,.40),1);B.hd[i].rotation.x=RD(-20)}}},
- jacks:{dur:1,count:'s',eq:[],hl:['delt','thigh','calf'],cam:{yaw:.25,pitch:.1,y:1,d:3.4},pose(t){const f=.5-.5*Math.cos(t*Math.PI*2);B.root.position.y=STAND+.09*Math.abs(Math.sin(t*Math.PI*2));
+ jacks:{dur:1,count:'s',eq:[],hl:['delt','thigh','calf','heart'],cam:{yaw:.25,pitch:.1,y:1,d:3.4},pose(t){const f=.5-.5*Math.cos(t*Math.PI*2);B.root.position.y=STAND+.09*Math.abs(Math.sin(t*Math.PI*2));
   for(const i of [0,1]){const s=S[i];B.hip[i].rotation.z=s*RD(13*f);B.an[i].rotation.z=-s*RD(13*f);B.sh[i].rotation.z=s*RD(10+150*f);B.el[i].rotation.z=s*RD(10*f)}}},
- treadmill:{dur:.74,count:'s',eq:['tm'],hl:['thigh','calf'],cam:{yaw:1.25,pitch:.12,y:.95,d:3.5},pose(t){const p=t*Math.PI*2;B.root.position.set(0,TM+STAND-.05+.035*Math.abs(Math.cos(p)),0);B.spine.rotation.x=RD(8);B.neck.rotation.x=-RD(6);
+ treadmill:{dur:.74,count:'s',eq:['tm'],hl:['thigh','calf','heart'],cam:{yaw:1.25,pitch:.12,y:.95,d:3.5},pose(t){const p=t*Math.PI*2;B.root.position.set(0,TM+STAND-.05+.035*Math.abs(Math.cos(p)),0);B.spine.rotation.x=RD(8);B.neck.rotation.x=-RD(6);
   for(const i of [0,1]){const q=p+i*Math.PI;const hx=-RD(30*Math.sin(q));B.hip[i].rotation.x=hx;const k=RD(18+65*Math.pow(Math.max(0,Math.sin(q+1.15)),1.2));B.kn[i].rotation.x=k;B.an[i].rotation.x=-(hx+k)*.55;
    B.sh[i].rotation.set(RD(32*Math.sin(q)),0,S[i]*RD(8));B.el[i].rotation.x=-RD(88)}
   const off=(clk*1.6)%.17;stripes.forEach((o,k)=>{o.position.z=-.8+((k*.17+off)%1.7)})}},
- bike:{dur:1.1,count:'s',eq:['bike'],hl:['thigh','calf'],cam:{yaw:1.3,pitch:.12,y:.75,d:3.2},pose(t){const p=-t*Math.PI*2;B.root.position.set(0,.935,-.27);B.spine.rotation.x=RD(24);B.neck.rotation.x=-RD(18);
+ bike:{dur:1.1,count:'s',eq:['bike'],hl:['thigh','calf','heart'],cam:{yaw:1.3,pitch:.12,y:.75,d:3.2},pose(t){const p=-t*Math.PI*2;B.root.position.set(0,.935,-.27);B.spine.rotation.x=RD(24);B.neck.rotation.x=-RD(18);
   crank.rotation.x=Math.PI/2-p;fly.rotation.x=-t*Math.PI*6;
   for(const i of [0,1]){const q=p+i*Math.PI;const pz=.12+.17*Math.cos(q),py=.38+.17*Math.sin(q);pedB[i].position.set(S[i]*.12,py,pz);
    ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,py+.072,pz-.03),-1);flat(i);B.an[i].rotation.x+=RD(8);ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.22,1.08,.33),1);B.hd[i].rotation.x=RD(-20)}}},
- ell:{dur:1.3,count:'s',eq:['ell'],hl:['thigh','uarm'],cam:{yaw:1.15,pitch:.12,y:.95,d:3.4},pose(t){const p=-t*Math.PI*2;B.root.position.set(0,1.15+.015*Math.sin(2*p),.08);B.spine.rotation.x=RD(5);
+ ell:{dur:1.3,count:'s',eq:['ell'],hl:['thigh','uarm','heart'],cam:{yaw:1.15,pitch:.12,y:.95,d:3.4},pose(t){const p=-t*Math.PI*2;B.root.position.set(0,1.15+.015*Math.sin(2*p),.08);B.spine.rotation.x=RD(5);
   for(const i of [0,1]){const q=p+i*Math.PI;const pz=.1+.2*Math.cos(q),py=.28+.06*Math.sin(q);pedE[i].position.set(S[i]*.12,py,pz);
    setRod(links[i],V(S[i]*.12,py+.02,pz-.16),V(S[i]*.17,.3,-.48));
    ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,py+.08,pz-.04),-1);flat(i);
@@ -230,7 +257,7 @@ function loop(now){
  const id=EXD[cur].id,d=POSE[id];
  if(playing){phase+=dt*speed/d.dur;clk+=dt*speed;exClock+=dt*speed;while(phase>=1){phase-=1;reps++}}
  if(autoRot&&!dragging)yaw+=dt*(mode==='dash'?.22:.35);
- resetPose();d.pose(phase);
+ resetPose();d.pose(phase);bodyPosture();
  MAT.hl.emissiveIntensity=.35+.3*Math.sin(now/240);
  placeCam();renderer.render(scene,camera);
  if(mode==='ex'){const hold=d.count==='s';const c=hold?t('n_sec',Math.floor(exClock)):t('n_rep',reps);if(c!==lastCnt){lastCnt=c;cntEl.textContent=c}cueTick(phase,exClock,hold)}
