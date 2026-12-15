@@ -1,0 +1,14 @@
+{
+  "appId": "com.fitpros.sehatfit",
+  "appName": "SehatFit",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

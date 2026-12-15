@@ -1,0 +1,22 @@
+{
+  "name": "sehatfit-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SehatFit 3D phone app (Android + iPhone) built on the SehatFit web app. By FitPros.",
+  "scripts": {
+    "www": "node build-www.mjs",
+    "sync": "node build-www.mjs && npx cap sync",
+    "test": "node test/merge.test.mjs && node test/native.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "firebase": "10.12.2",
+    "jsdom": "^31.3.0",
+    "three": "0.128.0"
+  }
+}
