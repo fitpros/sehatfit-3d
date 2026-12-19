@@ -1,6 +1,6 @@
 <div align="center">
 
-# SehatFit 3D · صحت فِٹ 3D
+# SehatFit 3D
 
 **Your personal fitness coach in the browser, with a 3D trainer that shows every exercise step by step.**
 
