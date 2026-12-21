@@ -77,6 +77,15 @@ assert.ok(!r.calls.some(c=>c.startsWith('readDays')),'no reading without a profi
 console.log('ok - nothing read without a profile');
 r.dom.window.close();
 
+r=await boot({granted:false,data:sample,profile:false});
+r.doc.querySelector('#acct').click();await new Promise(x=>setTimeout(x,50));
+const fg=r.doc.querySelector('#aForgot');
+assert.ok(fg&&r.doc.querySelector('#aPw'),'login shows password box and a forgot-password button');
+fg.click();await new Promise(x=>setTimeout(x,50));
+assert.match(r.doc.body.textContent,/Type your email above first/,'asks for the email before sending a reset link');
+console.log('ok - forgot password button');
+r.dom.window.close();
+
 // website build must not contain the phone layer
 const site=readFileSync(new URL('../../index.html',import.meta.url),'utf8');
 assert.ok(!site.includes('SehatHealth')&&!site.includes('hcMerge'),'website index.html has no phone code');

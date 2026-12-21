@@ -21,6 +21,10 @@ Object.assign(TX,{
  ph_need_acct:["پہلے پروفائل بنائیں یا لاگ اِن کریں۔","Create a profile or log in first.","أنشئ ملفًا أو سجّل الدخول أولًا.","Créez un profil ou connectez-vous d'abord.","Önce profil oluşturun veya giriş yapın.","Сначала создайте профиль или войдите."],
  ph_added:["فون/گھڑی کا ڈیٹا شامل ہو گیا","Phone and watch data added","تمت إضافة بيانات الهاتف والساعة","Données ajoutées","Telefon ve saat verisi eklendi","Данные добавлены"],
  ph_fail:["ابھی ڈیٹا نہیں پڑھ سکے، تھوڑی دیر بعد کوشش کریں۔","Couldn't read the data just now. Try again in a little while.","تعذّرت القراءة الآن. حاول لاحقًا.","Lecture impossible pour l'instant. Réessayez plus tard.","Veri şu an okunamadı. Biraz sonra tekrar deneyin.","Не удалось прочитать данные. Попробуйте позже."],
+ pw_forgot:["پاس ورڈ بھول گئے؟","Forgot password?","نسيت كلمة المرور؟","Mot de passe oublié ?","Şifreni mi unuttun?","Забыли пароль?"],
+ pw_need_email:["پہلے اوپر اپنی ای میل لکھیں، پھر یہ بٹن دبائیں۔","Type your email above first, then tap this again.","اكتب بريدك أعلاه أولًا ثم اضغط هنا مرة أخرى.","Saisissez d'abord votre e-mail ci-dessus, puis réessayez.","Önce yukarıya e-postanızı yazın, sonra tekrar dokunun.","Сначала введите e-mail выше, затем нажмите снова."],
+ pw_sent:["اگر اس ای میل کا اکاؤنٹ ہے تو نیا پاس ورڈ بنانے کا لنک بھیج دیا ہے۔ ای میل (اور Spam) دیکھیں، نیا پاس ورڈ بنائیں، پھر یہاں لاگ اِن کریں۔","If an account uses this email, a link to set a new password is on its way. Check your email (and Spam), set a new password, then log in here.","إذا كان هناك حساب بهذا البريد فقد أُرسل رابط لتعيين كلمة مرور جديدة. افحص بريدك (والبريد المزعج) ثم سجّل الدخول.","Si un compte utilise cet e-mail, un lien pour choisir un nouveau mot de passe a été envoyé. Vérifiez vos e-mails (et les spams), puis connectez-vous.","Bu e-postayla bir hesap varsa yeni şifre bağlantısı gönderildi. E-postanızı (ve Spam'i) kontrol edin, sonra giriş yapın.","Если есть аккаунт с этим e-mail, мы отправили ссылку для нового пароля. Проверьте почту (и спам), затем войдите."],
+ pw_fail:["ابھی لنک نہیں بھیج سکے۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔","Couldn't send the link just now. Check the internet and try again.","تعذّر إرسال الرابط الآن. تحقق من الإنترنت وحاول مجددًا.","Impossible d'envoyer le lien pour l'instant. Vérifiez Internet et réessayez.","Bağlantı şu an gönderilemedi. İnterneti kontrol edip tekrar deneyin.","Не удалось отправить ссылку. Проверьте интернет и попробуйте снова."],
  ph_priv:["رازداری","Privacy","الخصوصية","Confidentialité","Gizlilik","Конфиденциальность"],
  ct_gym:["ورزش (فون/گھڑی)","Workout (phone/watch)","تمرين (الهاتف/الساعة)","Séance (téléphone/montre)","Antrenman (telefon/saat)","Тренировка (телефон/часы)"]
 });
@@ -84,4 +88,17 @@ if(PH){
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')phSync(false)});
  setInterval(()=>{if(document.visibilityState==='visible')phSync(false)},15*60*1000);
  phStatus().then(()=>{phCard();phSync(false)});
+}
+
+/* Forgot password (phone app): Firebase sends its own reset email; the app never sees the password. */
+{
+ const lp=loginPanel;
+ loginPanel=function(msg){lp.apply(this,arguments);if(!online())return;const f=$('#aLogin');if(!f||$('#aForgot'))return;
+  const b=document.createElement('button');b.type='button';b.id='aForgot';b.className='btn soft wide';b.textContent=t('pw_forgot');f.after(b)};
+ document.addEventListener('click',async e=>{if(!e.target.closest('#aForgot'))return;
+  const em=(($('#aEmail')||{}).value||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){loginPanel(t('pw_need_email'));return}
+  try{if(!await fbInit())throw new Error('net');await FB.auth.sendPasswordResetEmail(em);loginPanel(t('pw_sent'))}
+  catch(err){loginPanel(err&&err.code==='auth/too-many-requests'?t('too_many'):t('pw_fail'))}
+  const i=$('#aEmail');if(i)i.value=em});
 }
