@@ -292,7 +292,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
 <span class="tag" data-i="tagline"></span>
 <label class="lsel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" data-ia="language"></select></label>
 <button type="button" class="icb" id="theme" data-ia="theme_btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-<button type="button" class="icb" id="aboutBtn" data-go="about" data-ia="about_h"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+<button type="button" class="icb adm-only" id="aboutBtn" data-go="about" hidden data-ia="about_h"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
 <button type="button" class="icb anon" id="acct"></button>
 </header>
 
@@ -311,7 +311,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
  <div class="bodyBar" id="bodyBar" hidden></div></div>
  <div class="wrap">
   <div class="card start" id="dSample" hidden><h2 data-i="steps3"></h2><ol><li data-i="steps3_1"></li><li data-i="steps3_2"></li><li data-i="steps3_3"></li></ol><p class="mut" data-i="sample_note"></p><button class="btn" type="button" data-go="calc" data-i="enter_info"></button></div>
-  <div class="card welcome" id="welcome" hidden><h2 data-i="wel_h"></h2><ol><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><div class="row"><button class="btn" type="button" id="welOk" data-i="wel_ok"></button><button class="btn soft" type="button" data-go="about" data-i="about_more"></button></div></div>
+  <div class="card welcome" id="welcome" hidden><h2 data-i="wel_h"></h2><ol><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><div class="row"><button class="btn" type="button" id="welOk" data-i="wel_ok"></button><button class="btn soft adm-only" type="button" data-go="about" hidden data-i="about_more"></button></div></div>
   <div class="grid" id="dashGrid"></div>
  </div>
 </section>
@@ -511,13 +511,13 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
 
 <!-- ABOUT -->
 <section id="v-about" class="view wrap" hidden>
- <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v2.5</small></h1>
+ <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v2.6</small></h1>
  <div class="grid aboutGrid">
   <div class="card"><h3 data-i="about_what_h"></h3><p data-i="about_what"></p></div>
   <div class="card"><h3 data-i="about_start"></h3><ol class="aboutList"><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><button class="btn soft sm" type="button" id="welAgain" data-i="about_tour"></button></div>
   <div class="card"><h3 data-i="about_by"></h3><p class="byName">FitPros</p><a class="igBtn" href="https://www.instagram.com/fitfitpros" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>@fitfitpros</span></a></div>
   <div class="card"><h3 data-i="about_soon"></h3><ul class="aboutList"><li data-i="soon_1"></li><li data-i="soon_2"></li><li data-i="soon_3"></li></ul></div>
-  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v2.5</p></div>
+  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v2.6</p></div>
  </div>
 </section>
 
@@ -550,7 +550,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
 
 <footer>
  <p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p>
- <details style="margin-top:10px"><summary data-i="methods"></summary>
+ <details id="methodsBox" style="margin-top:10px" hidden><summary data-i="methods"></summary>
  <ul class="refs">
   <li>BMI: World Health Organization (WHO) BMI classification. Asian cut-offs 23 / 27.5: WHO Expert Consultation, The Lancet, 2004.</li>
   <li>BMR: Mifflin–St Jeor (1990). TDEE = BMR × activity factor.</li>
@@ -561,7 +561,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
   <li>Protein 1.2–1.6 g/kg; water ≈ 35 ml/kg; 1 kg fat ≈ 7,700 kcal. Energy use: Compendium of Physical Activities (MET).</li>
   <li>WHO Guidelines on Physical Activity, 2020.</li>
  </ul></details>
- <p class="mut" style="margin-top:8px">SehatFit 3D · v2.5 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · Engineer Imran · FitPros</p>
+ <p class="mut" style="margin-top:8px"><span class="adm-only" hidden>SehatFit 3D · v2.6 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · </span><span class="nadm">Created by </span>FitPros</p>
 </footer>
 
 <nav class="tabs" data-ia="sections">
@@ -1018,7 +1018,7 @@ am_gmail:["Gmail میں ڈرافٹ کھولیں","Open draft in Gmail","فتح �
 am_app:["ای میل ایپ میں کھولیں","Open in mail app","فتح في تطبيق البريد","Ouvrir dans l’app mail","Posta uygulamasında aç","Открыть в почте"],
 am_copy:["ای میلز کاپی کریں","Copy emails","نسخ العناوين","Copier les e-mails","E-postaları kopyala","Копировать адреса"],
 am_sub_def:["آج اپنا SehatFit 3D لاگ کریں 💪","Log your SehatFit 3D day today 💪","سجّل يومك في SehatFit 3D اليوم 💪","Notez votre journée SehatFit 3D aujourd’hui 💪","Bugün SehatFit 3D günlüğünü doldur 💪","Отметьте сегодня свой день в SehatFit 3D 💪"],
-am_body_def:["السلام علیکم!\n\nکچھ دن سے آپ کا SehatFit 3D لاگ نہیں آیا۔ آج کا وزن، پانی اور ورزش لکھیں، صرف 1 منٹ لگتا ہے۔\n\nکھولیں: {0}\n\nشکریہ،\nانجینئر عمران · FitPros\n\nیہ ای میلز نہیں چاہییں؟ SehatFit 3D میں اکاؤنٹ میں جا کر «ای میل یاد دہانیاں» بند کر دیں۔","Hi!\n\nWe haven’t seen your SehatFit 3D log for a few days. Add today’s weight, water and workout. It takes 1 minute.\n\nOpen: {0}\n\nThanks,\nEngineer Imran · FitPros\n\nDon’t want these emails? In SehatFit 3D, open Account and turn off email reminders.","مرحبًا!\n\nلم نرَ سجلك في SehatFit 3D منذ أيام. أضف وزن اليوم والماء والتمرين، يستغرق دقيقة واحدة.\n\nافتح: {0}\n\nشكرًا،\nالمهندس عمران · FitPros\n\nلا تريد هذه الرسائل؟ افتح الحساب في SehatFit 3D وأوقف تذكيرات البريد.","Bonjour !\n\nVotre suivi SehatFit 3D est en pause depuis quelques jours. Notez le poids, l’eau et la séance du jour : 1 minute suffit.\n\nOuvrir : {0}\n\nMerci,\nIngénieur Imran · FitPros\n\nVous ne voulez plus ces e-mails ? Dans SehatFit 3D, ouvrez Compte et désactivez les rappels.","Merhaba!\n\nBirkaç gündür SehatFit 3D kaydını görmedik. Bugünkü kilonu, suyunu ve antrenmanını ekle, 1 dakika sürer.\n\nAç: {0}\n\nTeşekkürler,\nMühendis İmran · FitPros\n\nBu e-postaları istemiyor musun? SehatFit 3D’de Hesap’ı açıp e-posta hatırlatmalarını kapat.","Здравствуйте!\n\nВы несколько дней не заходили в SehatFit 3D. Запишите сегодняшний вес, воду и тренировку — это 1 минута.\n\nОткрыть: {0}\n\nСпасибо,\nИнженер Имран · FitPros\n\nНе хотите получать письма? В SehatFit 3D откройте «Аккаунт» и отключите напоминания."],
+am_body_def:["السلام علیکم!\n\nکچھ دن سے آپ کا SehatFit 3D لاگ نہیں آیا۔ آج کا وزن، پانی اور ورزش لکھیں، صرف 1 منٹ لگتا ہے۔\n\nکھولیں: {0}\n\nشکریہ،\nFitPros\n\nیہ ای میلز نہیں چاہییں؟ SehatFit 3D میں اکاؤنٹ میں جا کر «ای میل یاد دہانیاں» بند کر دیں۔","Hi!\n\nWe haven’t seen your SehatFit 3D log for a few days. Add today’s weight, water and workout. It takes 1 minute.\n\nOpen: {0}\n\nThanks,\nFitPros\n\nDon’t want these emails? In SehatFit 3D, open Account and turn off email reminders.","مرحبًا!\n\nلم نرَ سجلك في SehatFit 3D منذ أيام. أضف وزن اليوم والماء والتمرين، يستغرق دقيقة واحدة.\n\nافتح: {0}\n\nشكرًا،\nFitPros\n\nلا تريد هذه الرسائل؟ افتح الحساب في SehatFit 3D وأوقف تذكيرات البريد.","Bonjour !\n\nVotre suivi SehatFit 3D est en pause depuis quelques jours. Notez le poids, l’eau et la séance du jour : 1 minute suffit.\n\nOuvrir : {0}\n\nMerci,\nFitPros\n\nVous ne voulez plus ces e-mails ? Dans SehatFit 3D, ouvrez Compte et désactivez les rappels.","Merhaba!\n\nBirkaç gündür SehatFit 3D kaydını görmedik. Bugünkü kilonu, suyunu ve antrenmanını ekle, 1 dakika sürer.\n\nAç: {0}\n\nTeşekkürler,\nFitPros\n\nBu e-postaları istemiyor musun? SehatFit 3D’de Hesap’ı açıp e-posta hatırlatmalarını kapat.","Здравствуйте!\n\nВы несколько дней не заходили в SehatFit 3D. Запишите сегодняшний вес, воду и тренировку — это 1 минута.\n\nОткрыть: {0}\n\nСпасибо,\nFitPros\n\nНе хотите получать письма? В SehatFit 3D откройте «Аккаунт» и отключите напоминания."],
 an_h:["ایپ میں اعلان","In-app announcement","إعلان داخل التطبيق","Annonce dans l’app","Uygulama içi duyuru","Объявление в приложении"],
 an_note:["یہ پیغام ہر صارف کو اگلی بار لاگ اِن پر اوپر دکھے گا۔","Every user sees this at the top next time they sign in.","يراه كل مستخدم أعلى الصفحة عند دخوله التالي.","Chaque utilisateur le verra en haut à sa prochaine connexion.","Her kullanıcı bir sonraki girişinde bunu üstte görür.","Каждый пользователь увидит это вверху при следующем входе."],
 an_text:["اعلان کا متن","Announcement text","نص الإعلان","Texte de l’annonce","Duyuru metni","Текст объявления"],
@@ -1835,7 +1835,7 @@ async function fbInit(){
  if(!online()||FB.ready)return FB.ready;if(FB.p)return FB.p;FB.p=(async()=>{
  const v='https://www.gstatic.com/firebasejs/10.12.2/';
  try{await loadScript(v+'firebase-app-compat.js');await loadScript(v+'firebase-auth-compat.js');await loadScript(v+'firebase-firestore-compat.js');
-  firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true;if(FB.auth.onAuthStateChanged)FB.auth.onAuthStateChanged(u=>{if(u)showAnn();else hideAnn()})}catch(e){FB.ready=false;FB.off=true}
+  firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true;if(FB.auth.onAuthStateChanged)FB.auth.onAuthStateChanged(u=>{if(u)showAnn();else hideAnn();adminOnly()})}catch(e){FB.ready=false;FB.off=true}
  return FB.ready})();return FB.p;
 }
 function dump(){const o={app:'SehatFit3D',v:2};for(const k of DATAK)o[k]=store.get(k,null);return o}
@@ -2449,8 +2449,9 @@ function bindTheme(){const th=GS.get('theme',null);if(th)document.documentElemen
 /* ---------- routing ---------- */
 const VIEWS=['dashboard','calc','exercises','plan','diet','log','admin','about'];
 const cur0=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
+function adminOnly(){const a=!isAdmin();const m=$('#methodsBox');if(m)m.hidden=a;$$('.adm-only').forEach(e=>e.hidden=a);$$('.nadm').forEach(e=>e.hidden=!a)}
 function go(v,keepScroll){
- if(v==='admin'&&!isAdmin())v='dashboard';
+ if((v==='admin'||v==='about')&&!isAdmin())v='dashboard';adminOnly();
  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
  if(v==='dashboard')renderDash();if(v==='calc')renderCalc();if(v==='exercises'){renderExList();renderExInfo()}if(v==='plan'){renderPlanner();renderPlanTop();renderCal()}if(v==='diet')renderDiet();if(v==='log'){renderW();renderM();renderC();renderS()}if(v==='admin')renderAdmin();

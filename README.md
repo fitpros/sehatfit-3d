@@ -6,7 +6,7 @@
 
 BMI · Diet plan · Daily log · Cardio test · 21 animated exercises · 6 languages
 
-Created by **Engineer Imran** · **FitPros** ([@fitpros](https://github.com/fitpros))
+Created by **FitPros** ([@fitpros](https://github.com/fitpros))
 
 [![Follow on Instagram](https://img.shields.io/badge/Instagram-%40fitfitpros-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/fitfitpros) [![GitHub](https://img.shields.io/badge/GitHub-%40fitpros-181717?logo=github&logoColor=white)](https://github.com/fitpros)
 
@@ -114,12 +114,11 @@ sh build.sh
 - Exercise calories: Compendium of Physical Activities (METs).
 
 ## Created by
-**Engineer Imran** · **FitPros**
+**FitPros**
 
-SehatFit 3D was created by Engineer Imran under the FitPros name: the idea, the features and the direction of the project are his.
+SehatFit 3D was created by FitPros: the idea, the features and the direction of the project come from FitPros.
 
-<!-- ABOUT: short introduction from Engineer Imran goes here -->
-_About Engineer Imran: coming soon._
+_About FitPros: coming soon._
 
 **Follow**
 
@@ -130,7 +129,7 @@ _About Engineer Imran: coming soon._
 
 <div align="center">
 
-Made by **Engineer Imran** · **FitPros** · © 2026 Engineer Imran
+Created by **FitPros** · © 2026 FitPros
 
 [![Instagram](https://img.shields.io/badge/Instagram-%40fitfitpros-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/fitfitpros) [![GitHub](https://img.shields.io/badge/GitHub-%40fitpros-181717?logo=github&logoColor=white)](https://github.com/fitpros)
 

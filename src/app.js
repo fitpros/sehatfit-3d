@@ -50,7 +50,7 @@ async function fbInit(){
  if(!online()||FB.ready)return FB.ready;if(FB.p)return FB.p;FB.p=(async()=>{
  const v='https://www.gstatic.com/firebasejs/10.12.2/';
  try{await loadScript(v+'firebase-app-compat.js');await loadScript(v+'firebase-auth-compat.js');await loadScript(v+'firebase-firestore-compat.js');
-  firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true;if(FB.auth.onAuthStateChanged)FB.auth.onAuthStateChanged(u=>{if(u)showAnn();else hideAnn()})}catch(e){FB.ready=false;FB.off=true}
+  firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true;if(FB.auth.onAuthStateChanged)FB.auth.onAuthStateChanged(u=>{if(u)showAnn();else hideAnn();adminOnly()})}catch(e){FB.ready=false;FB.off=true}
  return FB.ready})();return FB.p;
 }
 function dump(){const o={app:'SehatFit3D',v:2};for(const k of DATAK)o[k]=store.get(k,null);return o}
@@ -664,8 +664,9 @@ function bindTheme(){const th=GS.get('theme',null);if(th)document.documentElemen
 /* ---------- routing ---------- */
 const VIEWS=['dashboard','calc','exercises','plan','diet','log','admin','about'];
 const cur0=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
+function adminOnly(){const a=!isAdmin();const m=$('#methodsBox');if(m)m.hidden=a;$$('.adm-only').forEach(e=>e.hidden=a);$$('.nadm').forEach(e=>e.hidden=!a)}
 function go(v,keepScroll){
- if(v==='admin'&&!isAdmin())v='dashboard';
+ if((v==='admin'||v==='about')&&!isAdmin())v='dashboard';adminOnly();
  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
  if(v==='dashboard')renderDash();if(v==='calc')renderCalc();if(v==='exercises'){renderExList();renderExInfo()}if(v==='plan'){renderPlanner();renderPlanTop();renderCal()}if(v==='diet')renderDiet();if(v==='log'){renderW();renderM();renderC();renderS()}if(v==='admin')renderAdmin();
