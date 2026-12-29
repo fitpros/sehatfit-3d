@@ -670,7 +670,7 @@ bindProfile();bindFit();bindEx();bindTimer();bindPlanner();bindPlan();bindDiet()
 $('#acct').addEventListener('click',acctPanel);
 $('#welOk').addEventListener('click',()=>{GS.set('welcomed',1);$('#welcome').hidden=true});
 $('#welAgain').addEventListener('click',()=>{GS.del('welcomed');location.hash='dashboard';go('dashboard')});
-const glOk=initGL();
+const glOk=initGL();if(glOk){humOldBody(false);humWant(P.sex)}
 if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fitGL);ro.observe($('#stageDash'));ro.observe($('#stageEx'));ro.observe($('#stageCalc'));cur=(Math.max(0,planInfo().n-1))%EXD.length}
 else $$('.stage .ph').forEach(p=>{p.removeAttribute('data-i');p.textContent=t('no_webgl')});
 const cro=new ResizeObserver(()=>{if(!$('#v-log').hidden){drawW();drawM();drawC()}});cro.observe($('#wChart'));

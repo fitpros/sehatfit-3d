@@ -135,3 +135,6 @@ Made by **Engineer Imran** · **FitPros** · © 2026 Engineer Imran
 [![Instagram](https://img.shields.io/badge/Instagram-%40fitfitpros-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/fitfitpros) [![GitHub](https://img.shields.io/badge/GitHub-%40fitpros-181717?logo=github&logoColor=white)](https://github.com/fitpros)
 
 </div>
+
+## 3D characters
+The male and female characters are built from MakeHuman assets (base mesh, targets, skeleton and weights), released as CC0 by the MakeHuman team (makehumancommunity.org). tools/build_mh.py turns them into models/female.bin and models/male.bin.

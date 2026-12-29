@@ -1,6 +1,6 @@
 /* ---------- 3D engine (three.js r128) ---------- */
 const GL={ok:false};
-const S=[1,-1],UA=.29,FA=.26,TH=.43,SH=.42,STAND=.965,TM=.135;
+const S=[1,-1],TM=.135;let UA=.29,FA=.26,TH=.43,SH=.42,STAND=.965;
 const RD=d=>d*Math.PI/180;
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 function wave(t,a,h,d){if(t<a)return sm(t/a);t-=a;if(t<h)return 1;t-=h;if(t<d)return 1-sm(t/d);return 0}
@@ -148,6 +148,7 @@ function buildEquip(){
 let BODY={bmi:23,sex:'m',age:30};
 function setBody(o){
  if(!GL.ok)return;BODY=Object.assign({},BODY,o||{});
+ humWant(BODY.sex);if(HUM.cur&&HUM.cur.g===(BODY.sex==='f'?'female':'male')){humMorph();return}
  const bmi=Math.max(15,Math.min(45,+BODY.bmi||23)),fz=Math.max(-.5,Math.min(1.4,(bmi-23)/10)),fem=BODY.sex==='f';B.bun.visible=fem;for(const i of [0,1])B.sh[i].position.x=S[i]*(fem?.198:.215);
  const sc=(o,kx,kz)=>{const b=o.userData.bs||(o.userData.bs=o.scale.clone());o.scale.set(b.x*kx,b.y,b.z*(kz==null?kx:kz))};
  sc(B.torso,(fem?.92:1)*(1+.1*fz),1+.2*fz);sc(B.ab,1+.2*fz+(fem?.03:0),1+.34*fz);sc(B.pel,1+.16*fz+(fem?.1:0),1+.2*fz);
@@ -161,11 +162,11 @@ function setBody(o){
 function calcView(){for(const k in EQ)EQ[k].visible=false;for(const db of DB)db.visible=false;setHL([]);CAM={yaw:.5,pitch:.08,y:.95,d:3.05};yaw=CAM.yaw;pitch=CAM.pitch;phase=0}
 function idlePose(s){const b=Math.sin(s*1.7);B.chest.rotation.x=-RD(1.4*b);B.neck.rotation.x=RD(.8*b);arms((i,sg)=>{B.sh[i].rotation.z=sg*RD(9+1.2*b)})}
 function bodyPosture(){const age=+BODY.age||30;if(mode==='ex'||age<50)return;const k=Math.min(1,(age-50)/30);B.chest.rotation.x+=RD(5*k);B.neck.rotation.x+=RD(7*k)}
-function setHL(list){for(const k in HL)for(const o of HL[k])o.material=list.includes(k)?MAT.hl:o.userData.base;if(HEART)HEART.visible=list.includes('heart')}
+function setHL(list){HLNOW=list;if(HUM.cur){const hv=HUM.cur.U.hlOn.value;hv.fill(0);for(const k of list){const j=MUSID.indexOf(k);if(j>0)hv[j]=1}}for(const k in HL)for(const o of HL[k])o.material=list.includes(k)?MAT.hl:o.userData.base;if(HEART)HEART.visible=list.includes('heart')}
 function resetPose(){
  B.root.position.set(0,STAND,0);B.root.rotation.set(0,0,0);
  for(const j of [B.spine,B.chest,B.neck,B.head,...B.sh,...B.el,...B.hd,...B.hip,...B.kn,...B.an])j.rotation.set(0,0,0);
- for(const i of [0,1]){B.sh[i].rotation.z=S[i]*RD(7);B.sh[i].position.y=.245}
+ for(const i of [0,1]){B.sh[i].rotation.z=S[i]*RD(7);B.sh[i].position.y=RIG.shy}
 }
 function ik(up,lo,L1,L2,tw,bend){
  B.root.updateMatrixWorld(true);
@@ -201,7 +202,7 @@ const POSE={
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.02),-1);flat(i);B.sh[i].rotation.set(-lean+RD(72*f),0,S[i]*RD(6));B.el[i].rotation.x=-RD(6+80*f)}}},
  rfly:{dur:2.8,eq:['db'],hl:['back','traps','delt'],cam:{yaw:2.35,pitch:.35,y:.85,d:3},pose(t){const f=wave(t,.4,.12,.45);const lean=RD(55);B.root.position.set(0,.89,-.08);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(30);
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.02),-1);flat(i);B.sh[i].rotation.set(-lean,0,S[i]*RD(6+70*f));B.el[i].rotation.x=-RD(14)}}},
- shrug:{dur:2.2,eq:['db'],hl:['traps'],cam:{yaw:2.55,pitch:.18,y:1.25,d:2.6},pose(t){const f=wave(t,.38,.18,.4);arms((i,s)=>{B.sh[i].position.y=.245+.05*f;B.sh[i].rotation.z=s*RD(4);B.el[i].rotation.x=-RD(4)});B.neck.position.y=.29+.012*f}},
+ shrug:{dur:2.2,eq:['db'],hl:['traps'],cam:{yaw:2.55,pitch:.18,y:1.25,d:2.6},pose(t){const f=wave(t,.38,.18,.4);arms((i,s)=>{B.sh[i].position.y=RIG.shy+.05*f;B.sh[i].rotation.z=s*RD(4);B.el[i].rotation.x=-RD(4)});B.neck.position.y=.29+.012*f}},
  rdl:{dur:3,eq:['db'],hl:['thigh','glute','back'],cam:{yaw:1.3,pitch:.12,y:.8,d:3},pose(t){const f=wave(t,.45,.08,.42);const lean=RD(4+56*f);B.root.position.set(0,.955-.07*f,-.2*f);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(10*f);
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,0),-1);flat(i);B.sh[i].rotation.set(-lean-RD(4),0,S[i]*RD(5));B.el[i].rotation.x=0}}},
  squat:{dur:2.8,eq:[],hl:['thigh','glute'],cam:{yaw:1.05,pitch:.12,y:.75,d:3.1},pose(t){const f=wave(t,.45,.1,.4);const lean=RD(6+34*f);B.root.position.set(0,STAND-.01-.42*f,-.17*f);B.spine.rotation.x=lean;B.neck.rotation.x=-lean*.6;
@@ -260,8 +261,8 @@ function loop(now){
  const id=EXD[cur].id,d=POSE[id];
  if(playing){phase+=dt*speed/d.dur;clk+=dt*speed;exClock+=dt*speed;while(phase>=1){phase-=1;reps++}}
  if(autoRot&&!dragging)yaw+=dt*(mode==='ex'?.35:.22);
- resetPose();if(mode==='calc')idlePose(now/1000);else d.pose(phase);bodyPosture();
- MAT.hl.emissiveIntensity=.35+.3*Math.sin(now/240);
+ resetPose();if(mode==='calc')idlePose(now/1000);else d.pose(phase);bodyPosture();humSync();
+ MAT.hl.emissiveIntensity=.35+.3*Math.sin(now/240);if(HUM.cur)HUM.cur.U.hlAmt.value=.3+.22*Math.sin(now/240);
  placeCam();renderer.render(scene,camera);
  if(mode==='ex'){const hold=d.count==='s';const c=hold?t('n_sec',Math.floor(exClock)):t('n_rep',reps);if(c!==lastCnt){lastCnt=c;cntEl.textContent=c}cueTick(phase,exClock,hold)}
  else if(mode==='dash'&&exClock>9){onDashNext()}
