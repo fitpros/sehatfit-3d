@@ -15,9 +15,9 @@ const lin=h=>new T.Color(h).convertSRGBToLinear();
 const HUM_GLSL=`
 uniform vec3 uEyeL,uEyeR,uMouth,uHead,uNeck,uShL,uElL,uShR,uElR,uHip,uKnee,uAnk;uniform float uFem;
 float hairLine(vec3 p){float ey=uEyeL.y;float a=abs(atan(p.x,p.z-uHead.z))/3.14159;
- float fr=ey+mix(.066,.06,uFem),sd=ey+.03,bk=ey+mix(-.05,-.075,uFem);
+ float fr=ey+mix(.066,.058,uFem),sd=ey+mix(.01,-.004,uFem),bk=ey+mix(-.05,-.075,uFem);
  float y=mix(fr,sd,smoothstep(.12,.45,a));return mix(y,bk,smoothstep(.55,.85,a));}
-float isHair(vec3 p){if(p.y<uNeck.y+.03)return 0.;if(abs(p.x)>.066&&p.y<uEyeL.y+.03)return 0.;return step(hairLine(p),p.y);}
+float isHair(vec3 p){if(p.y<uNeck.y+.03)return 0.;float a=abs(atan(p.x,p.z-uHead.z))/3.14159;if(abs(p.x)>.062&&a>.5&&a<.74&&p.y<uEyeL.y+.016)return 0.;return step(hairLine(p),p.y);}
 float armT(vec3 p,vec3 sh,vec3 el,out float r){vec3 A=normalize(el-sh);float t=dot(p-sh,A);r=length((p-sh)-A*t);return t;}
 float isTop(vec3 p){
  float rl,rr;float tl=armT(p,uShL,uElL,rl),tr=armT(p,uShR,uElR,rr);
@@ -28,7 +28,6 @@ float isTop(vec3 p){
  float front=clamp((p.z-uNeck.z)/.06,0.,1.)*(1.-smoothstep(.03,.075,abs(p.x)));
  float back=clamp((uNeck.z-p.z)/.06,0.,1.)*(1.-smoothstep(.03,.08,abs(p.x)));
  float nl=uNeck.y-.012-mix(.03,.075,uFem)*front-mix(.0,.03,uFem)*back;
- if(uFem>.5&&abs(p.x)>.075&&p.y>uShL.y-.02)return 0.;
  return step(p.y,nl);}
 float isBottom(vec3 p){float top=uHip.y+.085;float bot=uFem<.5?uKnee.y+.075:uAnk.y+.16;return step(bot,p.y)*step(p.y,top);}
 float isShoe(vec3 p){return step(p.y,uAnk.y+.028);}
@@ -48,8 +47,8 @@ function humMat(kind,U,opts){
    {vec3 m=uMouth;float dx=p.x-m.x,dy=p.y-m.y;float w=mix(.0235,.022,uFem);float hh=dy>0.?.0052:.0064;float d=(dx*dx)/(w*w)+(dy*dy)/(hh*hh);
     float l=smoothstep(1.,.72,d)*step(m.z-.016,p.z);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.12,.1),vec3(.5,.12,.14),uFem),l*mix(.4,.6,uFem));}
    float hz=isHair(p)*smoothstep(.0,.012,p.y-hairLine(p));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.009,.008),hz*.85);}`;
-  if(kind==='hair')pre=`{vec3 p=vRest;if(isHair(p)<.5)discard;float a=atan(p.x,p.z-uHead.z);
-   float st=.82+.18*sin(a*140.+p.y*40.)*sin(a*57.+p.y*90.);diffuseColor.rgb*=st;}`;
+  if(kind==='hair')pre=`{vec3 p=vRest;if(isHair(p)<.5)discard;float th=atan(p.y-uEyeL.y+.02,p.x);
+   float st=.78+.12*sin(th*190.+sin(p.z*60.)*2.)+.1*sin(th*73.+p.z*25.);diffuseColor.rgb*=st;}`;
   if(kind==='top')pre=`{vec3 p=vRest;if(isTop(p)<.5)discard;
    float rl,rr;float tl=armT(p,uShL,uElL,rl),tr=armT(p,uShR,uElR,rr);
    float hemB=smoothstep(.018,.008,p.y-(uHip.y+mix(.03,.06,uFem)));float sl=uFem<.5?max(smoothstep(.1,.115,tl)*step(rl,.075),smoothstep(.1,.115,tr)*step(rr,.075)):0.;
@@ -98,7 +97,7 @@ function humBuild(buf,g){
  // JS twin of the GLSL hairline (shell thickness fades to zero at the hairline)
  const ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
  const hairLine=(x,y,z)=>{const ey=L.eyeL.y,a=Math.abs(Math.atan2(x,z-L.head.z))/Math.PI;
-  const fr=ey+(fem?.06:.066),sd=ey+.03,bk=ey+(fem?-.075:-.05);const yy=fr+(sd-fr)*ss(.12,.45,a);return yy+(bk-yy)*ss(.55,.85,a)};
+  const fr=ey+(fem?.058:.066),sd=ey+(fem?-.004:.01),bk=ey+(fem?-.075:-.05);const yy=fr+(sd-fr)*ss(.12,.45,a);return yy+(bk-yy)*ss(.55,.85,a)};
  const shells=[];
  const shell=(kind,sel,off,matOpts)=>{
   const map=new Int32Array(n).fill(-1),P=[],S=[],W=[],M=[],MP=[[],[],[]],MN=[[],[],[]],I=[];let k=0;
@@ -112,8 +111,8 @@ function humBuild(buf,g){
  const px=i=>pos[i*3],py=i=>pos[i*3+1],pz=i=>pos[i*3+2];
  // hair: thicker on top, thin at the hairline
  shell('hair',i=>(dom(i)==='head'||dom(i)==='neck')&&py(i)>hairLine(px(i),py(i),pz(i))-.02&&py(i)>L.neck.y+.02,
-  i=>{const h=py(i)-hairLine(px(i),py(i),pz(i));const ramp=Math.max(0,Math.min(1,h/.03));const top=Math.max(0,Math.min(1,(py(i)-L.eyeL.y-.05)/.05));return ramp*(fem?.009+.006*top:.0045+.011*top+(pz(i)>L.head.z+.04?.004*top:0))},
-  {color:lin(fem?0x16110e:0x120e0c),roughness:.5});
+  i=>{const h=py(i)-hairLine(px(i),py(i),pz(i));const ramp=Math.max(0,Math.min(1,h/(fem?.05:.03)));const top=Math.max(0,Math.min(1,(py(i)-L.eyeL.y-.05)/.05));return ramp*(fem?.009+.006*top:.0045+.011*top+(pz(i)>L.head.z+.04?.004*top:0))},
+  {color:lin(fem?0x16110e:0x120e0c),roughness:.72});
  shell('top',i=>['chest','spine','clav','neck','uarm','hips'].includes(dom(i)),()=>fem?.0035:.005,{color:lin(fem?0xe2405f:0x1f3a5f),roughness:.78});
  shell('bottom',i=>['hips','thigh','shin','spine'].includes(dom(i)),()=>fem?.003:.0055,{color:lin(fem?0x15161b:0x17191e),roughness:.82});
  shell('shoe',i=>['foot','shin'].includes(dom(i))&&py(i)<L.ank.y+.05,()=>.006,{color:lin(0xf1f2f4),roughness:.55});
@@ -127,13 +126,13 @@ function humBuild(buf,g){
   const pp=new T.Mesh(new T.CircleGeometry(r*.24,16),pup);pp.position.z=r*.982;gq.add(pp)}
  // female ponytail: a tapered tube that hangs from the back of the head
  if(fem){const hd=wpos[bi('head')],top=V3(Jw.head[1]).y-hd.y;
-  const pts=[[0,top*.62,-.092],[0,top*.5,-.125],[0,top*.22,-.138],[0,-top*.1,-.128],[0,-top*.45,-.112],[0,-top*.8,-.1]].map(a=>new T.Vector3(a[0],a[1],a[2]*sc));
-  const cv=new T.CatmullRomCurve3(pts),seg=24,rad=10,R0=.033,pg=[],ig=[];
+  const pts=[[0,top*.7,-.088],[0,top*.6,-.128],[0,top*.3,-.15],[0,-top*.05,-.145],[0,-top*.45,-.128],[0,-top*.9,-.112],[0,-top*1.25,-.1]].map(a=>new T.Vector3(a[0],a[1],a[2]*sc));
+  const cv=new T.CatmullRomCurve3(pts),seg=28,rad=12,R0=.042,pg=[],ig=[];
   for(let i=0;i<=seg;i++){const u=i/seg,c=cv.getPoint(u),tg=cv.getTangent(u),nx=new T.Vector3(1,0,0),ny=new T.Vector3().crossVectors(tg,nx).normalize();
    const r=R0*(u<.12?.7+2.5*u:1-.8*Math.pow((u-.12)/.88,1.3));for(let j=0;j<=rad;j++){const a=j/rad*Math.PI*2;pg.push(c.x+nx.x*Math.cos(a)*r+ny.x*Math.sin(a)*r*.75,c.y+nx.y*Math.cos(a)*r+ny.y*Math.sin(a)*r*.75,c.z+nx.z*Math.cos(a)*r+ny.z*Math.sin(a)*r*.75)}}
   for(let i=0;i<seg;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=a+rad+1;ig.push(a,b,a+1,b,b+1,a+1)}
   const tgeo=new T.BufferGeometry();tgeo.setAttribute('position',new T.Float32BufferAttribute(pg,3));tgeo.setIndex(ig);tgeo.computeVertexNormals();
-  const tail=new T.Mesh(tgeo,new T.MeshStandardMaterial({color:lin(0x16110e),roughness:.5}));tail.castShadow=true;headB.add(tail);mesh.userData.tail=tail;
+  const tail=new T.Mesh(tgeo,new T.MeshStandardMaterial({color:lin(0x16110e),roughness:.72}));tail.castShadow=true;headB.add(tail);mesh.userData.tail=tail;
   const tie=new T.Mesh(new T.TorusGeometry(.017,.0055,8,18),new T.MeshStandardMaterial({color:lin(0xe2405f),roughness:.5}));tie.position.copy(cv.getPoint(.16));tie.lookAt(cv.getPoint(.16).add(cv.getTangent(.16)));headB.add(tie)}
  const map=[];
  const link=(bk,j,childJ,mhChild,useParentA)=>map.push({i:bi(bk),j,childJ,mhChild,useParentA});
@@ -141,7 +140,16 @@ function humBuild(buf,g){
  [['L',0],['R',1]].forEach(([s,i])=>{link('clav.'+s,B.chest);link('uarm.'+s,B.sh[i],B.el[i],'farm.'+s);link('farm.'+s,B.el[i],B.hd[i],'hand.'+s);link('hand.'+s,B.hd[i],null,null,true);
   link('thigh.'+s,B.hip[i],B.kn[i],'shin.'+s);link('shin.'+s,B.kn[i],B.an[i],'foot.'+s);link('foot.'+s,B.an[i],null,null,true)});
  const parentIdx=H.parent.map(p=>p==null?-1:H.bones.indexOf(p));
- return {g,H,sc,mesh,bones,wpos,map,parentIdx,U,jp:k=>V3(jp0(k)),jt:k=>V3(Jw[k][1])};
+ // fingers: curl toward the palm; grip point and handle axis for dumbbells
+ const fingers=[],grip=[];
+ if(bi('fing.L')>=0)for(const s of ['L','R']){const hd=wpos[bi('hand.'+s)],k2=V3(jp0('k2.'+s)),k5=V3(jp0('k5.'+s)),tip=V3(jp0('tip3.'+s)),th=V3(jp0('thTip.'+s)),fp=wpos[bi('fing.'+s)];
+  const across=new T.Vector3().subVectors(k2,k5).normalize(),fdir=new T.Vector3().subVectors(tip,fp).normalize();
+  let nP=new T.Vector3().crossVectors(fdir,across).normalize();if(nP.dot(new T.Vector3().subVectors(th,fp))<0)nP.negate();
+  const ax=new T.Vector3().crossVectors(fdir,nP).normalize();
+  const tdir=new T.Vector3().subVectors(th,wpos[bi('thumb.'+s)]).normalize(),tax=new T.Vector3().crossVectors(tdir,nP).normalize();
+  fingers.push({i:bi('fing.'+s),p:bi('hand.'+s),ax,k:1.35},{i:bi('fing2.'+s),p:bi('fing.'+s),ax,k:1.55},{i:bi('thumb.'+s),p:bi('hand.'+s),ax:tax,k:.85});
+  grip.push({hand:bi('hand.'+s),pos:fp.clone().addScaledVector(nP,.027*sc).addScaledVector(fdir,.012*sc).sub(hd),q:new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),across)})}
+ return {g,H,sc,mesh,bones,wpos,map,parentIdx,U,fingers,grip,jp:k=>V3(jp0(k)),jt:k=>V3(Jw[k][1])};
 }
 /* move the rig's joints to the model's proportions (the poses and IK then fit the model) */
 const RIG={shy:.245,shx:.215,hipx:.095,hipy:-.04,shz:0};
@@ -164,8 +172,8 @@ function humOldBody(show){
 function humUse(h){
  if(HUM.cur&&HUM.cur!==h)scene.remove(HUM.cur.mesh);
  HUM.cur=h;
- if(!h){humOldBody(true);rigDims(null);if(B.bun)B.bun.visible=BODY.sex==='f';return}
- scene.add(h.mesh);humOldBody(false);rigDims(h);resetPose();B.root.updateMatrixWorld(true);
+ if(!h){humOldBody(true);rigDims(null);if(B.bun)B.bun.visible=BODY.sex==='f';DB.forEach((db,k)=>{if(db.parent!==B.hd[k]){B.hd[k].add(db);db.position.set(0,-.07,.012);db.quaternion.identity();db.scale.setScalar(1)}});return}
+ QW.length=0;scene.add(h.mesh);humOldBody(false);rigDims(h);resetPose();B.root.updateMatrixWorld(true);
  const q=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3();
  for(const m of h.map){m.j.getWorldQuaternion(q);m.inv0=q.clone().invert();m.A=new T.Quaternion();
   if(m.childJ){const a=m.j.getWorldPosition(new T.Vector3()),b=m.childJ.getWorldPosition(new T.Vector3());v2.subVectors(b,a).normalize();
@@ -177,11 +185,15 @@ function humUse(h){
   HEART.position.set(.06,hy-c.y,fz-c.z+.025);HEART.scale.setScalar(.75)}
  setHL(HLNOW);humMorph();
 }
-const QW=[];let _q=null,_qi=null;
+const QW=[];let _q=null,_qi=null,_qf=null;
 function humSync(){
  const h=HUM.cur;if(!h)return;if(!_q){_q=new T.Quaternion();_qi=new T.Quaternion()}B.root.updateMatrixWorld(true);
  for(const m of h.map){m.j.getWorldQuaternion(_q);_q.multiply(m.inv0).multiply(m.A);(QW[m.i]||(QW[m.i]=new T.Quaternion())).copy(_q)}
- for(const m of h.map){const b=h.bones[m.i],p=h.parentIdx[m.i];if(p<0){b.quaternion.copy(QW[m.i]);b.position.copy(h.hipOff).applyMatrix4(B.root.matrixWorld)}else{_qi.copy(QW[p]).invert();b.quaternion.copy(_qi.multiply(QW[m.i]))}}
+ const eq=(POSE[EXD[cur].id]||{}).eq||[],flat=['pushup','plank','climber','dips','bridge'].includes(EXD[cur].id)&&mode==='ex';
+ const g=mode==='calc'||mode==='dash'&&!eq.length?.3:eq.some(e=>['db','tm','bike','ell'].includes(e))?1:flat?.02:.3;
+ for(const f of h.fingers){if(!_qf)_qf=new T.Quaternion();_qf.setFromAxisAngle(f.ax,f.k*g+.12);(QW[f.i]||(QW[f.i]=new T.Quaternion())).copy(QW[f.p]).multiply(_qf)}
+ for(let i=0;i<h.bones.length;i++){const b=h.bones[i],p=h.parentIdx[i];if(!QW[i])continue;if(p<0){b.quaternion.copy(QW[i]);b.position.copy(h.hipOff).applyMatrix4(B.root.matrixWorld)}else{_qi.copy(QW[p]).invert();b.quaternion.copy(_qi.multiply(QW[i]))}}
+ if(h.grip.length)for(let k=0;k<2;k++){const db=DB[k];if(!db)continue;const gp=h.grip[k];if(db.parent!==h.bones[gp.hand])h.bones[gp.hand].add(db);db.position.copy(gp.pos);db.quaternion.copy(gp.q);db.scale.setScalar(.82)}
 }
 function humMorph(){
  const h=HUM.cur;if(!h)return;const bmi=Math.max(15,Math.min(45,+BODY.bmi||23));
