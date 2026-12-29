@@ -510,6 +510,7 @@ function acctPanel(){
 function loginPanel(msg){
  openOv(`<h2>${t('login')}</h2>${msg?`<p class="warnBox">${esc(msg)}</p>`:''}
  <form id="aLogin" class="f1"><label>${t('email')}<input type="email" id="aEmail" autocomplete="email" required></label>${pwField()}<button class="btn" type="submit">${t('login')}</button></form>
+ ${online()?`<button class="btn soft sm" type="button" id="aForgot" style="margin-top:6px">${t('forgot_pw')}</button>`:''}
  ${!online()&&accounts.length?`<h3>${t('profiles_here')}</h3><div class="list">${accounts.map(x=>`<button type="button" class="li pick" data-use="${x.id}"><span class="grow">${esc(x.name)}</span><span class="mut">${esc(x.email)}</span></button>`).join('')}</div>`:''}
  <button class="btn soft wide" type="button" data-newacct>${t('create_profile')}</button>`);
 }
@@ -518,6 +519,8 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='ov'){if(me())closeOv();return}
  const u=e.target.closest('[data-use]');if(u){const a=accounts.find(x=>x.id===u.dataset.use);if(a){useAccount(a);closeOv();go(cur0());toast(t('hello',a.name))}return}
  if(e.target.closest('[data-newacct]')){wizard(1,true);return}
+ if(e.target.id==='aForgot'){const em=($('#aEmail').value||'').trim();if(!/^\S+@\S+\.\S+$/.test(em)){loginPanel(t('reset_need_email'));return}
+  try{if(!await fbInit())throw new Error('net');await FB.auth.sendPasswordResetEmail(em);loginPanel(t('reset_sent',em));$('#aEmail').value=em}catch(err){if(err&&err.code==='auth/user-not-found'){loginPanel(t('reset_sent',em));$('#aEmail').value=em}else loginPanel(authMsg(err))}return}
  if(e.target.closest('[data-logout]')){await flushSync();await API.signOut();hideAnn();UID=null;GS.set('cur',null);loadState();updateAcctBtn();loginPanel();return}
  if(e.target.closest('[data-delacct]')){const a=me();if(!a||!confirm(t('confirm_del',a.name)))return;if(online()&&FB.ready&&FB.auth.currentUser){try{await FB.db.collection('users').doc(FB.auth.currentUser.uid).delete()}catch(e){}await API.signOut()}for(const k of DATAK)GS.del('u.'+a.id+'.'+k);accounts=accounts.filter(x=>x.id!==a.id);GS.set('accounts',accounts);UID=null;GS.set('cur',null);loadState();updateAcctBtn();if(accounts.length)loginPanel();else wizard(0);return}
 });
