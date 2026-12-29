@@ -158,7 +158,7 @@ function whtrBar(r){const p=v=>(Math.min(.75,Math.max(.35,v))-.35)/.4*100;const 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cut]');if(!b)return;P.cut=b.dataset.cut;saveProfile();if(!$('#v-calc').hidden)renderCalc();if(!$('#v-dashboard').hidden)renderDash()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-focus]');if(!b)return;const el=$('#'+b.dataset.focus);if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true})});
 function ring(p,col,txt){const C=2*Math.PI*42;p=Math.max(0,Math.min(1,p||0));return `<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="rg" style="--c:${C.toFixed(1)}" cx="50" cy="50" r="42" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" class="rt">${txt}</text></svg>`}
-function countUp(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;root.querySelectorAll('[data-cu]').forEach(el=>{const v=+el.dataset.cu,dec=+(el.dataset.dec||0),t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/900),e=1-Math.pow(1-k,3);el.textContent=fmt(v*e,dec);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+function countUp(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;root.querySelectorAll('[data-cu]').forEach(el=>{const v=+el.dataset.cu,dec=+(el.dataset.dec||0),t0=performance.now();const st=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900)),e=1-Math.pow(1-k,3);el.textContent=fmt(v*e,dec);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 const cu=(v,d=0)=>`<span data-cu="${v}" data-dec="${d}">${fmt(v,d)}</span>`;
 function lineChart(el,pts,opt){
  opt=opt||{};const W=Math.max(240,el.clientWidth||320),H=opt.h||170,L=34,Rr=10,Tp=12,Bt=22;
@@ -318,7 +318,7 @@ function renderCalc(){
   <div class="list"><div class="li"><span class="grow">${t('step5')}</span><b class="n">${fmt(R.w*.95,1)} kg</b></div><div class="li"><span class="grow">${t('step10')}</span><b class="n">${fmt(R.w*.9,1)} kg</b></div></div>
   <p class="tip">${t('liver_tip')}</p></div>
  <div class="card res" style="--i:8"><h2>${t('hr_zones')}</h2><p>${t('hr_max')}: ${nb(Math.round(R.hrmax))} bpm</p><div class="zones">${zs.map(z=>`<div><span>${t(z[2])}</span><div class="bar"><i style="width:${z[1]*100}%;background:${z[3]}"></i></div><b class="n">${Math.round(R.hrmax*z[0])}–${Math.round(R.hrmax*z[1])}</b></div>`).join('')}</div><p class="how">${t('hr_how')}</p></div>
- <div class="card res" style="--i:9"><h2>1RM <small>${t('one_rm')}</small></h2><div class="f"><label>${t('weight_kg')}<input type="number" inputmode="decimal" id="rmW" value="${store.get('rmW',10)}"></label><label>${t('reps')}<input type="number" inputmode="numeric" id="rmR" value="${store.get('rmR',8)}"></label></div><div id="rmOut"></div><p class="how">${t('rm_how')}</p></div>`;
+ <div class="card res" style="--i:9"><h2>1RM <small>${t('one_rm')}</small></h2><div class="f"><label>${t('weight_kg')}<input type="number" inputmode="decimal" step="any" id="rmW" value="${store.get('rmW',10)}"></label><label>${t('reps')}<input type="number" inputmode="numeric" id="rmR" value="${store.get('rmR',8)}"></label></div><div id="rmOut"></div><p class="how">${t('rm_how')}</p></div>`;
  const rm=()=>{const w=num($('#rmW').value),r=num($('#rmR').value);GS.set(pk('rmW'),w);GS.set(pk('rmR'),r);const one=w*(1+r/30);$('#rmOut').innerHTML=w>0&&r>0?`<p>1RM: <b class="mid">${fmt(one,1)}</b> kg</p><div class="list">${[[.75,10],[.8,8],[.85,6]].map(x=>`<div class="li"><span class="grow">${t('for_n_reps',x[1])}</span><b class="n">${fmt(one*x[0],1)} kg</b></div>`).join('')}</div>`:''};
  $('#rmW').addEventListener('input',rm);$('#rmR').addEventListener('input',rm);rm();
 }
@@ -425,7 +425,7 @@ function renderPlanner(){
  $('#planList').innerHTML=SPLITS[split].items.map((c,j)=>{const d=EXD[EXI[c.id]],g=suggest(c);
   return `<div class="plx" data-j="${j}"><div class="hd"><b>${esc(exT(d).n)}</b><button type="button" class="btn sm soft" data-open="${EXI[c.id]}">${t('view3d')}</button></div>
   <span class="sg">${c.u==='min'?g.reps+' min':g.sets+' × '+g.reps+(c.u==='s'?' s':'')+(c.u==='kg'?' @ '+fmt(g.kg,1)+' kg':'')}</span><span class="why">${g.why}</span>
-  <div class="in3"><label>${t('sets')}<input type="number" inputmode="numeric" data-f="sets" value="${g.sets}"></label><label>${c.u==='min'?t('u_min'):t('per_set',UL(c.u))}<input type="number" inputmode="numeric" data-f="reps" value="${g.reps}"></label>${c.u==='kg'?`<label>${t('weight_kg')}<input type="number" inputmode="decimal" data-f="kg" value="${g.kg}"></label>`:'<span></span>'}</div></div>`}).join('');
+  <div class="in3"><label>${t('sets')}<input type="number" inputmode="numeric" data-f="sets" value="${g.sets}"></label><label>${c.u==='min'?t('u_min'):t('per_set',UL(c.u))}<input type="number" inputmode="numeric" data-f="reps" value="${g.reps}"></label>${c.u==='kg'?`<label>${t('weight_kg')}<input type="number" inputmode="decimal" step="any" data-f="kg" value="${g.kg}"></label>`:'<span></span>'}</div></div>`}).join('');
 }
 function bindPlanner(){
  $('#splitSeg').addEventListener('click',e=>{const b=e.target.closest('[data-split]');if(!b)return;split=b.dataset.split;renderPlanner()});
@@ -608,9 +608,9 @@ function drawWiz(){
   <p class="privacy">${t(online()?'privacy_online':'privacy_local')} <button type="button" class="lnk" data-sec>${t('sec_btn')}</button></p><button class="btn wide" type="submit">${t('next')}</button></form><button class="btn soft wide" type="button" data-wlogin>${t("have_profile")}</button>`;
  if(s===2)h=`<h2>${t('wz_body')}</h2><form id="wF" class="f1"><div class="field">${t('sex')}<div class="seg" data-wk="sex"><button type="button" data-v="m" aria-pressed="${D.sex==='m'}">${t('male')}</button><button type="button" data-v="f" aria-pressed="${D.sex==='f'}">${t('female')}</button></div></div>
   <label>${t('age')}<input type="number" inputmode="numeric" id="wAge" min="12" max="100" value="${D.age}" required></label>
-  <label>${t('height_cm')}<input type="number" inputmode="decimal" id="wH" min="100" max="250" value="${Math.round(hCm(D))}" required></label>
+  <label>${t('height_cm')}<input type="number" inputmode="decimal" step="any" id="wH" min="100" max="250" value="${Math.round(hCm(D))}" required></label>
   <label>${t('weight_kg')}<input type="number" inputmode="decimal" id="wKg" min="25" max="350" step="0.1" value="${D.kg}" required></label>
-  <label>${t('waist_opt')}<input type="number" inputmode="decimal" id="wWa" min="40" max="200" value="${D.waist||''}"></label>
+  <label>${t('waist_opt')}<input type="number" inputmode="decimal" step="any" id="wWa" min="40" max="200" value="${D.waist||''}"></label>
   <button class="btn wide" type="submit">${t('next')}</button></form>${me()&&!WZ.isNew?`<button class="btn soft wide" type="button" data-close>${t('close')}</button>`:''}`;
  if(s===3)h=`<h2>${t('wz_goal')}</h2><form id="wF" class="f1"><label>${t('activity')}<select id="wAct">${[1.2,1.375,1.55,1.725,1.9].map(v=>`<option value="${v}" ${v==D.act?'selected':''}>${t('act_'+String(v).replace('.','_'))}</option>`).join('')}</select></label>
   <label>${t('goal')}<select id="wGoal">${[-750,-500,-250,0,300].map(v=>`<option value="${v}" ${v==D.goal?'selected':''}>${t('goal_'+String(v).replace('-','m'))}</option>`).join('')}</select></label>

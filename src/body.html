@@ -38,20 +38,20 @@
   <div class="field"><span data-i="sex"></span><div class="seg" data-k="sex"><button type="button" data-v="m" data-i="male"></button><button type="button" data-v="f" data-i="female"></button></div></div>
   <label><span data-i="age_y"></span><input type="number" inputmode="numeric" id="p-age" min="12" max="100"></label>
   <div class="field"><span data-i="h_unit"></span><div class="seg" data-k="unit"><button type="button" data-v="cm">cm</button><button type="button" data-v="ft">ft / in</button></div></div>
-  <label class="u-cm"><span data-i="height_cm"></span><input type="number" inputmode="decimal" id="p-hcm"></label>
+  <label class="u-cm"><span data-i="height_cm"></span><input type="number" inputmode="decimal" step="any" id="p-hcm"></label>
   <label class="u-ft"><span data-i="feet"></span><input type="number" inputmode="numeric" id="p-ft"></label>
-  <label class="u-ft"><span data-i="inches"></span><input type="number" inputmode="decimal" id="p-inch"></label>
-  <label><span data-i="weight_kg"></span><input type="number" inputmode="decimal" id="p-kg"></label>
-  <label><span data-i="waist_navel"></span><input type="number" inputmode="decimal" id="p-waist"></label>
-  <label><span data-i="neck_cm"></span><input type="number" inputmode="decimal" id="p-neck"></label>
-  <label class="fem"><span data-i="hip_cm"></span><input type="number" inputmode="decimal" id="p-hip"></label>
+  <label class="u-ft"><span data-i="inches"></span><input type="number" inputmode="decimal" step="any" id="p-inch"></label>
+  <label><span data-i="weight_kg"></span><input type="number" inputmode="decimal" step="any" id="p-kg"></label>
+  <label><span data-i="waist_navel"></span><input type="number" inputmode="decimal" step="any" id="p-waist"></label>
+  <label><span data-i="neck_cm"></span><input type="number" inputmode="decimal" step="any" id="p-neck"></label>
+  <label class="fem"><span data-i="hip_cm"></span><input type="number" inputmode="decimal" step="any" id="p-hip"></label>
   <label><span data-i="activity"></span><select id="p-act">
    <option value="1.2" data-i="act_1_2"></option><option value="1.375" data-i="act_1_375"></option><option value="1.55" data-i="act_1_55"></option><option value="1.725" data-i="act_1_725"></option><option value="1.9" data-i="act_1_9"></option>
   </select></label>
   <label><span data-i="goal"></span><select id="p-goal">
    <option value="-750" data-i="goal_m750"></option><option value="-500" data-i="goal_m500"></option><option value="-250" data-i="goal_m250"></option><option value="0" data-i="goal_0"></option><option value="300" data-i="goal_300"></option>
   </select></label>
-  <label><span data-i="target_kg"></span><input type="number" inputmode="decimal" id="p-target"></label>
+  <label><span data-i="target_kg"></span><input type="number" inputmode="decimal" step="any" id="p-target"></label>
   <button class="btn soft" type="button" id="reSetup" style="align-self:end" data-i="re_setup"></button>
  </form>
  <div class="card calcBody" id="calcBody"><h2 data-i="cb_h"></h2><div class="hero calcHero"><div class="stage" id="stageCalc"><div class="ph" data-i="loading_3d"></div></div><div class="bodyBar" id="calcBar" hidden></div></div><p class="mut cbNote" data-i="cb_note"></p></div>
@@ -180,7 +180,7 @@
    <h2 data-i="weight"></h2>
    <form id="wf" class="row" style="margin-top:6px">
     <input type="date" id="wd" data-ia="date" style="flex:1 1 9em">
-    <input type="number" inputmode="decimal" id="wk" placeholder="kg" data-ia="weight_kg" style="flex:1 1 6em">
+    <input type="number" inputmode="decimal" step="any" id="wk" placeholder="kg" data-ia="weight_kg" style="flex:1 1 6em">
     <button class="btn" type="submit" style="flex:0 0 auto" data-i="add"></button>
    </form>
    <div class="chart" id="wChart"></div>
@@ -191,7 +191,7 @@
    <p class="mut" data-i="waist_intro"></p>
    <form id="mf" class="row" style="margin-top:6px">
     <input type="date" id="md" data-ia="date" style="flex:1 1 9em">
-    <input type="number" inputmode="decimal" id="mw" placeholder="cm" data-ia="waist" style="flex:1 1 6em">
+    <input type="number" inputmode="decimal" step="any" id="mw" placeholder="cm" data-ia="waist" style="flex:1 1 6em">
     <button class="btn" type="submit" style="flex:0 0 auto" data-i="add"></button>
    </form>
    <div class="chart" id="mChart"></div>
@@ -203,7 +203,7 @@
     <label><span data-i="date"></span><input type="date" id="cd"></label>
     <label><span data-i="type"></span><select id="ct"><option value="walk" data-i="ct_walk"></option><option value="run" data-i="ct_run"></option><option value="bike" data-i="ct_bike"></option><option value="ell" data-i="ct_ell"></option></select></label>
     <label><span data-i="dist_km"></span><input type="number" inputmode="decimal" id="ck" step="0.01"></label>
-    <label><span data-i="time_min"></span><input type="number" inputmode="decimal" id="cm"></label>
+    <label><span data-i="time_min"></span><input type="number" inputmode="decimal" step="any" id="cm"></label>
     <button class="btn" type="submit" style="align-self:end" data-i="add"></button>
    </form>
    <p class="mut" id="cPrev"></p>
@@ -237,13 +237,13 @@
 
 <!-- ABOUT -->
 <section id="v-about" class="view wrap" hidden>
- <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v3.0</small></h1>
+ <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v3.0.2</small></h1>
  <div class="grid aboutGrid">
   <div class="card"><h3 data-i="about_what_h"></h3><p data-i="about_what"></p></div>
   <div class="card"><h3 data-i="about_start"></h3><ol class="aboutList"><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><button class="btn soft sm" type="button" id="welAgain" data-i="about_tour"></button></div>
   <div class="card"><h3 data-i="about_by"></h3><p class="byName">FitPros</p><a class="igBtn" href="https://www.instagram.com/fitfitpros" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>@fitfitpros</span></a></div>
   <div class="card"><h3 data-i="about_soon"></h3><ul class="aboutList"><li data-i="soon_1"></li><li data-i="soon_2"></li><li data-i="soon_3"></li></ul></div>
-  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v3.0</p></div>
+  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v3.0.2</p></div>
  </div>
 </section>
 
@@ -287,7 +287,7 @@
   <li>Protein 1.2–1.6 g/kg; water ≈ 35 ml/kg; 1 kg fat ≈ 7,700 kcal. Energy use: Compendium of Physical Activities (MET).</li>
   <li>WHO Guidelines on Physical Activity, 2020.</li>
  </ul></details>
- <p class="mut" style="margin-top:8px"><span class="adm-only" hidden>SehatFit 3D · v3.0 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · </span><span class="nadm">Created by </span>FitPros · <button type="button" class="lnk" data-sec data-i="sec_btn"></button></p>
+ <p class="mut" style="margin-top:8px"><span class="adm-only" hidden>SehatFit 3D · v3.0.2 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · </span><span class="nadm">Created by </span>FitPros · <button type="button" class="lnk" data-sec data-i="sec_btn"></button></p>
 <dialog id="secDlg" class="card" style="max-width:34em"><h3 id="secT"></h3><ul id="secL" style="line-height:1.55;padding-inline-start:1.2em"></ul><form method="dialog"><button class="btn wide" id="secC"></button></form></dialog>
 </footer>
 
