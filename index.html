@@ -2304,7 +2304,7 @@ function remTimes(r){const out=[];if(r.water.on){const [h0,m0]=hm(r.water.from),
 async function remApply(){const r=remGet(),T=remTimes(r);const LN=NATIVE();
  if(LN){try{const pend=await LN.getPending();const old=(pend.notifications||[]).filter(n=>n.id>=700&&n.id<800).map(n=>({id:n.id}));if(old.length)await LN.cancel({notifications:old});
    if(T.length){const p=await LN.requestPermissions();if(p.display!=='granted')return toast(t('rem_denied'));
-    await LN.schedule({notifications:T.map((x,i)=>({id:700+i,title:'SehatFit',body:t('rem_msg_'+x.k),schedule:{on:Object.assign({hour:x.h,minute:x.m},x.wd?{weekday:x.wd}:{}),allowWhileIdle:true}}))})}}catch(e){toast(t('rem_fail'))}return}
+    await LN.schedule({notifications:T.map((x,i)=>({id:700+i,title:'SehatFit',body:t('rem_msg_'+x.k),isExactNotification:false,schedule:{on:Object.assign({hour:x.h,minute:x.m},x.wd?{weekday:x.wd}:{}),allowWhileIdle:true}}))})}}catch(e){toast(t('rem_fail'))}return}
  if(T.length&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}}
 /* website: check every minute while open */
 setInterval(()=>{const r=remGet(),T=remTimes(r);if(!T.length||NATIVE())return;const n=new Date(),key=today(),done=GS.get('remDone',{});if(done.d!==key){done.d=key;done.s=[]}
