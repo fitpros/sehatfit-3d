@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08111b);--ink:light-dark(#0d1b2a,#e9eff6);--mut:light-dark(#55626f,#9fb1c4);--card:light-dark(#f5f2ec,#111f2e);--card2:light-dark(#ece7de,#182a3d);--line:light-dark(#e2ddd4,#22364d);--hero:#0d1b2a;--acc:#ff6b1a;--acc2:light-dark(#d9530b,#ff8a45);--sky:#3aa6e6;--ok:#1fa968;--warn:#e8a317;--bad:#e2463c;--r:18px}
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#08111b);--ink:light-dark(#0d1b2a,#e9eff6);--mut:light-dark(#55626f,#9fb1c4);--card:light-dark(#ffffff,#111f2e);--card2:light-dark(#eef1f5,#182a3d);--line:light-dark(#e1e6ee,#22364d);--hero:#0d1b2a;--acc:#ff6b1a;--acc2:light-dark(#d9530b,#ff8a45);--sky:#3aa6e6;--ok:#1fa968;--warn:#e8a317;--bad:#e2463c;--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
@@ -283,6 +283,22 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
 .lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 @media(max-width:560px){.top .icb{width:34px;height:34px}.top b{font-size:17px}.lsel select{padding:2px 4px}}
 @media(max-width:400px){.top .logo{display:none}}
+.okTxt{color:var(--ok);font-weight:600}.warnTxt{color:var(--warn);font-weight:600}.ftext textarea{width:100%;min-height:3.2em}
+.wJour{width:100%;height:auto;display:block;margin:6px 0;color:var(--ink)}
+.rem .remRow{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600}.rem .remSub{gap:10px;margin:4px 0 4px 26px;font-size:14px}.rem .remSub input[type=time],.rem .remSub select{padding:4px 6px}
+.wsteps{padding-inline-start:1.3em;line-height:1.7;margin:8px 0}.wsteps li{margin:4px 0}
+/* v3.0 polish */
+.card{border:1px solid var(--line);box-shadow:0 1px 2px #0d1b2a0a,0 10px 24px -16px #0d1b2a40}
+.card>h2:first-child,.card>h2:first-of-type{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card>h2:first-of-type::before{content:'';width:5px;height:1.05em;border-radius:3px;background:linear-gradient(var(--acc),var(--acc2));flex:none}
+.grid{gap:14px}
+.btn{transition:transform .12s ease,filter .15s ease,box-shadow .15s ease;box-shadow:0 6px 16px -8px #ff6b1aaa}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px) scale(.985)}
+.btn.soft,.btn.ghost,.btn.danger{box-shadow:none}
+.top{box-shadow:0 2px 14px #0006}
+.ftiles li{border:1px solid var(--line)}
+.chip{box-shadow:inset 0 -1px 0 #0002}
+input,select,textarea{border-radius:10px}
 </style>
 </head>
 <body>
@@ -430,7 +446,13 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
    <div class="card" style="--i:1">
     <h2 data-i="today_food"></h2>
     <div id="dietToday"></div>
-    <form id="ff" class="f" style="margin-top:8px">
+    <div class="ftext" style="margin-top:10px">
+     <label><span data-i="food_text"></span><textarea id="fTxt" rows="2" maxlength="600" data-ip="food_text_ph" data-ia="food_text"></textarea></label>
+     <div class="row" style="margin-top:6px"><select id="fTxtMeal" data-ia="meal" style="flex:1 1 8em"><option value="b" data-i="meal_b"></option><option value="l" data-i="meal_l"></option><option value="s" data-i="meal_s"></option><option value="n" data-i="meal_n"></option></select><button class="btn" type="button" id="fTxtGo" data-i="calc_food"></button></div>
+     <div id="fTxtOut" aria-live="polite"></div>
+    </div>
+    <p class="mut" style="margin-top:10px" data-i="or_pick"></p>
+    <form id="ff" class="f" style="margin-top:4px">
      <label><span data-i="meal"></span><select id="fMeal"><option value="b" data-i="meal_b"></option><option value="l" data-i="meal_l"></option><option value="s" data-i="meal_s"></option><option value="n" data-i="meal_n"></option></select></label>
      <label><span data-i="food"></span><select id="fFood"></select></label>
      <label id="fQtyL"><span data-i="qty"></span><input type="number" inputmode="decimal" id="fQty" value="1" min="0.5" max="10" step="0.5"></label>
@@ -500,7 +522,14 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
    <div id="sStats"></div>
    <div class="list" id="sList"></div>
   </div>
-  <div class="card" style="--i:4">
+  <div class="card watch" style="--i:4" id="watchCard">
+   <h2 data-i="watch_h"></h2>
+   <p class="mut" data-i="watch_intro"></p>
+   <label><span data-i="watch_pick"></span><select id="watchSel"><option value="samsung">Samsung Galaxy Watch</option><option value="wearos">Wear OS / Pixel Watch</option><option value="fitbit">Fitbit</option><option value="huawei">Huawei / Honor</option><option value="xiaomi">Xiaomi / Amazfit / Redmi</option><option value="garmin">Garmin</option></select></label>
+   <ol id="watchSteps" class="wsteps"></ol>
+   <p class="mut" style="font-size:12px" id="watchNote"></p>
+  </div>
+  <div class="card" style="--i:5">
    <h2 data-i="backup"></h2>
    <p class="mut" data-i="backup_intro"></p>
    <div class="row"><button class="btn soft" type="button" id="bCopy" data-i="copy"></button><button class="btn soft" type="button" id="bDown" data-i="download"></button><button class="btn soft" type="button" id="bImp" data-i="restore"></button><button class="btn soft" type="button" id="bCsv" data-i="csv_file"></button></div>
@@ -511,13 +540,13 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
 
 <!-- ABOUT -->
 <section id="v-about" class="view wrap" hidden>
- <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v2.9</small></h1>
+ <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v3.0</small></h1>
  <div class="grid aboutGrid">
   <div class="card"><h3 data-i="about_what_h"></h3><p data-i="about_what"></p></div>
   <div class="card"><h3 data-i="about_start"></h3><ol class="aboutList"><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><button class="btn soft sm" type="button" id="welAgain" data-i="about_tour"></button></div>
   <div class="card"><h3 data-i="about_by"></h3><p class="byName">FitPros</p><a class="igBtn" href="https://www.instagram.com/fitfitpros" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>@fitfitpros</span></a></div>
   <div class="card"><h3 data-i="about_soon"></h3><ul class="aboutList"><li data-i="soon_1"></li><li data-i="soon_2"></li><li data-i="soon_3"></li></ul></div>
-  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v2.9</p></div>
+  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v3.0</p></div>
  </div>
 </section>
 
@@ -561,7 +590,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
   <li>Protein 1.2–1.6 g/kg; water ≈ 35 ml/kg; 1 kg fat ≈ 7,700 kcal. Energy use: Compendium of Physical Activities (MET).</li>
   <li>WHO Guidelines on Physical Activity, 2020.</li>
  </ul></details>
- <p class="mut" style="margin-top:8px"><span class="adm-only" hidden>SehatFit 3D · v2.9 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · </span><span class="nadm">Created by </span>FitPros · <button type="button" class="lnk" data-sec data-i="sec_btn"></button></p>
+ <p class="mut" style="margin-top:8px"><span class="adm-only" hidden>SehatFit 3D · v3.0 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · </span><span class="nadm">Created by </span>FitPros · <button type="button" class="lnk" data-sec data-i="sec_btn"></button></p>
 <dialog id="secDlg" class="card" style="max-width:34em"><h3 id="secT"></h3><ul id="secL" style="line-height:1.55;padding-inline-start:1.2em"></ul><form method="dialog"><button class="btn wide" id="secC"></button></form></dialog>
 </footer>
 
@@ -1083,7 +1112,57 @@ adm_no_bmi:["ابھی وزن کا ریکارڈ کافی نہیں۔","Not enough 
  "sec_title":["آپ کا ڈیٹا کیسے محفوظ رہتا ہے", "How your data is kept safe", "كيف نحافظ على بياناتك", "Comment vos données sont protégées", "Verileriniz nasıl korunur", "Как защищены ваши данные"],
  "sec_items":["لاگ اِن Google Firebase کے ذریعے ہوتا ہے۔ آپ کا پاس ورڈ ہم نہ دیکھتے ہیں نہ رکھتے ہیں۔|سارا ڈیٹا انکرپٹڈ کنکشن (HTTPS) پر جاتا ہے۔|ڈیٹا بیس کے قواعد کے مطابق ہر اکاؤنٹ صرف اپنا ریکارڈ پڑھ اور بدل سکتا ہے۔ ایپ کا مالک (ایڈمن) ایپ چلانے کے لیے ریکارڈ دیکھ سکتا ہے، بدل نہیں سکتا۔|ہم صرف وہی رکھتے ہیں جو ایپ کو چاہیے: نام، ای میل، جو پیمائش اور لاگ آپ خود لکھیں، اور ایپ کتنے منٹ کھلی رہی۔ ہم آپ کے کانٹیکٹس، تصویریں یا لوکیشن نہیں لیتے۔|ہم آپ کا ڈیٹا نہیں بیچتے، اور ایپ میں اشتہار نہیں۔|آپ اکاؤنٹ میں جا کر کبھی بھی اپنا پروفائل اور اس کا سارا ڈیٹا مٹا سکتے ہیں۔|آف لائن (لوکل) موڈ میں ڈیٹا صرف آپ کے فون یا کمپیوٹر پر رہتا ہے۔", "Sign-in is handled by Google Firebase. We never see or store your password.|All data travels over an encrypted connection (HTTPS).|Database rules let each account read and change only its own record. The app owner (admin) can view records to run the app, but cannot change them.|We keep only what the app needs: your name, email, the measurements and logs you enter, and how many minutes the app was open. We don’t access your contacts, photos or location.|We don’t sell your data, and the app has no ads.|You can delete your profile and all of its data at any time from your account.|In offline (local) mode, your data stays only on your phone or computer.", "يتم تسجيل الدخول عبر Google Firebase، ولا نرى كلمة مرورك ولا نخزنها.|تنتقل كل البيانات عبر اتصال مشفّر (HTTPS).|تسمح قواعد قاعدة البيانات لكل حساب بقراءة وتعديل سجله فقط. يستطيع مالك التطبيق (المشرف) عرض السجلات لتشغيل التطبيق، لكنه لا يستطيع تعديلها.|نحفظ فقط ما يحتاجه التطبيق: اسمك وبريدك والقياسات والسجلات التي تدخلها، وعدد دقائق فتح التطبيق. لا نصل إلى جهات الاتصال أو الصور أو الموقع.|لا نبيع بياناتك، ولا توجد إعلانات في التطبيق.|يمكنك حذف ملفك وكل بياناته في أي وقت من حسابك.|في الوضع المحلي (دون اتصال) تبقى بياناتك على هاتفك أو حاسوبك فقط.", "La connexion passe par Google Firebase. Nous ne voyons ni ne stockons votre mot de passe.|Toutes les données circulent sur une connexion chiffrée (HTTPS).|Les règles de la base permettent à chaque compte de lire et modifier uniquement son propre dossier. Le propriétaire (admin) peut consulter les dossiers pour faire fonctionner l’app, mais ne peut pas les modifier.|Nous gardons seulement le nécessaire : nom, e-mail, mesures et journaux que vous saisissez, et le nombre de minutes d’utilisation. Nous n’accédons ni à vos contacts, ni à vos photos, ni à votre position.|Nous ne vendons pas vos données et l’app n’a pas de publicité.|Vous pouvez supprimer votre profil et toutes ses données à tout moment depuis votre compte.|En mode hors ligne (local), vos données restent uniquement sur votre téléphone ou ordinateur.", "Giriş Google Firebase ile yapılır. Şifrenizi görmeyiz ve saklamayız.|Tüm veriler şifreli bağlantı (HTTPS) üzerinden gider.|Veritabanı kuralları her hesabın yalnızca kendi kaydını okuyup değiştirmesine izin verir. Uygulama sahibi (yönetici) uygulamayı yürütmek için kayıtları görebilir ama değiştiremez.|Yalnızca gerekenleri tutarız: adınız, e-postanız, girdiğiniz ölçümler ve kayıtlar ve uygulamanın kaç dakika açık kaldığı. Kişilerinize, fotoğraflarınıza veya konumunuza erişmeyiz.|Verilerinizi satmayız ve uygulamada reklam yoktur.|Profilinizi ve tüm verilerini hesabınızdan istediğiniz zaman silebilirsiniz.|Çevrimdışı (yerel) modda verileriniz yalnızca telefonunuzda veya bilgisayarınızda kalır.", "Вход выполняется через Google Firebase. Мы не видим и не храним ваш пароль.|Все данные передаются по зашифрованному соединению (HTTPS).|Правила базы данных позволяют каждому аккаунту читать и менять только свою запись. Владелец приложения (администратор) может просматривать записи для работы приложения, но не может их менять.|Мы храним только нужное: имя, почту, измерения и записи, которые вы вводите, и сколько минут приложение было открыто. Мы не получаем доступ к контактам, фото или местоположению.|Мы не продаём ваши данные, в приложении нет рекламы.|Вы можете в любой момент удалить профиль и все его данные в своём аккаунте.|В офлайн-режиме (локально) данные остаются только на вашем телефоне или компьютере."],
  "backup_all":["سارا ڈیٹا ڈاؤن لوڈ کریں (بیک اپ)", "Download all data (backup)", "تنزيل كل البيانات (نسخة احتياطية)", "Télécharger toutes les données (sauvegarde)", "Tüm verileri indir (yedek)", "Скачать все данные (резервная копия)"],
- "backup_done":["{0} یوزرز کا بیک اپ ڈاؤن لوڈ ہو گیا", "Backup of {0} users downloaded", "تم تنزيل نسخة {0} مستخدمين", "Sauvegarde de {0} utilisateurs téléchargée", "{0} kullanıcının yedeği indirildi", "Резервная копия {0} пользователей скачана"]
+ "backup_done":["{0} یوزرز کا بیک اپ ڈاؤن لوڈ ہو گیا", "Backup of {0} users downloaded", "تم تنزيل نسخة {0} مستخدمين", "Sauvegarde de {0} utilisateurs téléchargée", "{0} kullanıcının yedeği indirildi", "Резервная копия {0} пользователей скачана"],
+ "food_text":["جو کھایا وہ اپنے الفاظ میں لکھیں", "Write what you ate", "اكتب ما أكلته", "Écrivez ce que vous avez mangé", "Ne yediğinizi yazın", "Напишите, что вы съели"],
+ "food_text_ph":["مثلاً: 2 روٹی، 1 کپ دال، چکن کڑاہی، چائے", "e.g. 2 chapati, 1 cup daal, chicken karahi, chai", "مثال: 2 خبز، كوب عدس، دجاج، شاي", "ex. 2 chapati, 1 tasse de dal, poulet karahi, thé", "örn. 2 chapati, 1 kase mercimek, tavuk karahi, çay", "напр. 2 чапати, 1 чашка дала, курица карахи, чай"],
+ "calc_food":["حساب لگائیں", "Calculate", "احسب", "Calculer", "Hesapla", "Посчитать"],
+ "or_pick":["یا فہرست سے ایک چیز چنیں:", "Or pick one item from the list:", "أو اختر عنصرًا من القائمة:", "Ou choisissez un aliment dans la liste :", "Ya da listeden bir öğe seçin:", "Или выберите продукт из списка:"],
+ "total":["کل", "Total", "المجموع", "Total", "Toplam", "Итого"],
+ "food_unknown":["یہ نہیں پہچانا گیا: {0}۔ انہیں نیچے خود شامل کریں۔", "Not recognised: {0}. You can add these below by hand.", "لم يتم التعرف على: {0}. يمكنك إضافتها يدويًا بالأسفل.", "Non reconnu : {0}. Vous pouvez les ajouter à la main ci-dessous.", "Tanınmadı: {0}. Bunları aşağıdan elle ekleyebilirsiniz.", "Не распознано: {0}. Добавьте вручную ниже."],
+ "add_all":["آج کے ریکارڈ میں شامل کریں", "Add to today’s log", "أضف إلى سجل اليوم", "Ajouter au journal du jour", "Bugünün kaydına ekle", "Добавить в журнал за сегодня"],
+ "macros_line":["کاربز {0} g · چکنائی {1} g", "Carbs {0} g · Fat {1} g", "كربوهيدرات {0} غ · دهون {1} غ", "Glucides {0} g · Lipides {1} g", "Karbonhidrat {0} g · Yağ {1} g", "Углеводы {0} г · Жиры {1} г"],
+ "deficit_line":["آپ کا جسم روز تقریباً {0} کیلوری خرچ کرتا ہے۔ آج آپ اس سے تقریباً {1} کیلوری کم پر ہیں (deficit)۔", "Your body uses about {0} kcal a day. Today you are about {1} kcal under that (deficit).", "يستهلك جسمك نحو {0} سعرة يوميًا. اليوم أنت أقل من ذلك بنحو {1} سعرة (عجز).", "Votre corps dépense environ {0} kcal par jour. Aujourd’hui vous êtes environ {1} kcal en dessous (déficit).", "Vücudunuz günde yaklaşık {0} kcal harcar. Bugün bunun yaklaşık {1} kcal altındasınız (açık).", "Ваш организм тратит около {0} ккал в день. Сегодня вы примерно на {1} ккал ниже (дефицит)."],
+ "over_line":["آپ کا جسم روز تقریباً {0} کیلوری خرچ کرتا ہے۔ آج آپ اس سے تقریباً {1} کیلوری زیادہ پر ہیں۔", "Your body uses about {0} kcal a day. Today you are about {1} kcal over that.", "يستهلك جسمك نحو {0} سعرة يوميًا. اليوم أنت أعلى من ذلك بنحو {1} سعرة.", "Votre corps dépense environ {0} kcal par jour. Aujourd’hui vous êtes environ {1} kcal au-dessus.", "Vücudunuz günde yaklaşık {0} kcal harcar. Bugün bunun yaklaşık {1} kcal üstündesiniz.", "Ваш организм тратит около {0} ккал в день. Сегодня вы примерно на {1} ккал выше."],
+ "est_note":["یہ سب اندازے ہیں، گھر کے کھانے میں فرق ہوتا ہے۔", "All numbers are estimates; home cooking varies.", "كل الأرقام تقديرية؛ الطبخ المنزلي يختلف.", "Tous les chiffres sont des estimations ; la cuisine maison varie.", "Tüm sayılar tahminidir; ev yemekleri farklılık gösterir.", "Все числа приблизительные; домашняя еда отличается."],
+ "w_journey":["وزن کا سفر", "Weight journey", "رحلة الوزن", "Parcours du poids", "Kilo yolculuğu", "Динамика веса"],
+ "w_play":["میرا سفر چلائیں", "Play my journey", "شغّل رحلتي", "Voir mon parcours", "Yolculuğumu oynat", "Показать мой путь"],
+ "w_tap":["کسی نقطے کو دبائیں، 3D جسم اسی وزن پر بدل جائے گا", "Tap a point and the 3D body changes to that weight", "اضغط على نقطة ليتغير الجسم ثلاثي الأبعاد إلى ذلك الوزن", "Touchez un point : le corps 3D prend ce poids", "Bir noktaya dokunun, 3D vücut o kiloya döner", "Нажмите на точку, и 3D-тело изменится под этот вес"],
+ "rem_h":["روزانہ یاد دہانیاں", "Daily reminders", "تذكيرات يومية", "Rappels quotidiens", "Günlük hatırlatıcılar", "Ежедневные напоминания"],
+ "rem_water":["پانی پینے کی یاد دہانی", "Drink water", "اشرب الماء", "Boire de l’eau", "Su içmeyi hatırlat", "Пить воду"],
+ "rem_work":["ورزش کا وقت", "Workout time", "وقت التمرين", "Heure de l’entraînement", "Antrenman zamanı", "Время тренировки"],
+ "rem_weight":["وزن کرنے کی یاد دہانی", "Weigh yourself", "قِس وزنك", "Se peser", "Tartılmayı hatırlat", "Взвеситься"],
+ "rem_every":["ہر", "Every", "كل", "Toutes les", "Her", "Каждые"],
+ "rem_from":["سے", "From", "من", "De", "Başlangıç", "С"],
+ "rem_to":["تک", "To", "إلى", "À", "Bitiş", "До"],
+ "rem_at":["وقت", "At", "الساعة", "À", "Saat", "В"],
+ "rem_weekly":["صرف پیر کو", "Only on Mondays", "أيام الاثنين فقط", "Seulement le lundi", "Sadece pazartesi", "Только по понедельникам"],
+ "rem_note_web":["ویب سائٹ پر یاد دہانی صرف تب آتی ہے جب SehatFit کھلی ہو۔ Android ایپ میں فون بند ایپ میں بھی یاد دلاتا ہے۔", "On the website, reminders show only while SehatFit is open. In the Android app they come even when the app is closed.", "على الموقع تظهر التذكيرات فقط أثناء فتح SehatFit. في تطبيق Android تصل حتى عند إغلاق التطبيق.", "Sur le site, les rappels s’affichent seulement quand SehatFit est ouvert. Dans l’app Android, ils arrivent même app fermée.", "Web sitesinde hatırlatıcılar yalnızca SehatFit açıkken görünür. Android uygulamasında uygulama kapalıyken de gelir.", "На сайте напоминания видны, только пока SehatFit открыт. В приложении Android они приходят, даже когда оно закрыто."],
+ "rem_note_app":["یاد دہانیاں فون کے نوٹیفکیشن سے آئیں گی، ایپ بند ہو تب بھی۔", "Reminders come as phone notifications, even when the app is closed.", "تصل التذكيرات كإشعارات على الهاتف حتى عند إغلاق التطبيق.", "Les rappels arrivent en notifications, même app fermée.", "Hatırlatıcılar, uygulama kapalıyken bile telefon bildirimi olarak gelir.", "Напоминания приходят как уведомления, даже когда приложение закрыто."],
+ "rem_denied":["نوٹیفکیشن کی اجازت نہیں ملی۔ فون کی Settings میں SehatFit کے نوٹیفکیشن آن کریں۔", "Notifications are not allowed. Turn on notifications for SehatFit in your phone settings.", "الإشعارات غير مسموحة. فعّل إشعارات SehatFit من إعدادات الهاتف.", "Notifications refusées. Activez-les pour SehatFit dans les réglages du téléphone.", "Bildirimlere izin verilmedi. Telefon ayarlarından SehatFit bildirimlerini açın.", "Уведомления запрещены. Включите их для SehatFit в настройках телефона."],
+ "rem_fail":["یاد دہانی سیٹ نہیں ہو سکی، دوبارہ کوشش کریں۔", "The reminder could not be set. Please try again.", "تعذّر ضبط التذكير. حاول مرة أخرى.", "Impossible de régler le rappel. Réessayez.", "Hatırlatıcı ayarlanamadı. Tekrar deneyin.", "Не удалось установить напоминание. Попробуйте ещё раз."],
+ "rem_msg_water":["پانی کا ایک گلاس پینے کا وقت ہے 💧", "Time for a glass of water 💧", "حان وقت كوب من الماء 💧", "C’est l’heure d’un verre d’eau 💧", "Bir bardak su zamanı 💧", "Пора выпить стакан воды 💧"],
+ "rem_msg_work":["ورزش کا وقت ہو گیا، آج کی ورزش شروع کریں 💪", "Workout time. Start today’s exercise 💪", "حان وقت التمرين. ابدأ تمرين اليوم 💪", "C’est l’heure de l’entraînement 💪", "Antrenman zamanı. Bugünün egzersizine başlayın 💪", "Время тренировки. Начните сегодняшнее занятие 💪"],
+ "rem_msg_weight":["آج اپنا وزن کر کے ریکارڈ میں لکھیں ⚖️", "Weigh yourself today and add it to the log ⚖️", "قِس وزنك اليوم وسجّله ⚖️", "Pesez-vous et notez-le dans le journal ⚖️", "Bugün tartılın ve kayda ekleyin ⚖️", "Взвесьтесь сегодня и запишите в журнал ⚖️"],
+ "watch_h":["اپنی گھڑی جوڑیں", "Connect your watch", "اربط ساعتك", "Connectez votre montre", "Saatinizi bağlayın", "Подключите часы"],
+ "watch_intro":["Android پر ہر سمارٹ واچ کا ڈیٹا (قدم، دل کی دھڑکن، ورزش، نیند) Google کی Health Connect ایپ کے ذریعے SehatFit تک آتا ہے۔ اپنی گھڑی چنیں اور یہ قدم کریں۔", "On Android, every smartwatch sends its data (steps, heart rate, workouts, sleep) to SehatFit through Google’s Health Connect. Pick your watch and follow the steps.", "على Android ترسل كل ساعة ذكية بياناتها (الخطوات، النبض، التمارين، النوم) إلى SehatFit عبر Health Connect من Google. اختر ساعتك واتبع الخطوات.", "Sur Android, chaque montre envoie ses données (pas, cœur, séances, sommeil) à SehatFit via Health Connect de Google. Choisissez votre montre et suivez les étapes.", "Android’de her akıllı saat verisini (adım, nabız, antrenman, uyku) Google Health Connect üzerinden SehatFit’e gönderir. Saatinizi seçin ve adımları izleyin.", "На Android любые часы передают данные (шаги, пульс, тренировки, сон) в SehatFit через Health Connect от Google. Выберите часы и выполните шаги."],
+ "watch_pick":["آپ کی گھڑی", "Your watch", "ساعتك", "Votre montre", "Saatiniz", "Ваши часы"],
+ "w_s1":["فون میں Samsung Health کھولیں اور گھڑی Galaxy Wearable ایپ سے جڑی ہو۔", "Open Samsung Health on your phone, with the watch paired in the Galaxy Wearable app.", "افتح Samsung Health على هاتفك مع ربط الساعة في تطبيق Galaxy Wearable.", "Ouvrez Samsung Health, la montre étant appairée dans Galaxy Wearable.", "Saat Galaxy Wearable’da eşliyken telefonda Samsung Health’i açın.", "Откройте Samsung Health, часы должны быть сопряжены в Galaxy Wearable."],
+ "w_s2":["Samsung Health میں Settings › Health Connect کھولیں۔", "In Samsung Health, open Settings › Health Connect.", "في Samsung Health افتح الإعدادات › Health Connect.", "Dans Samsung Health, ouvrez Paramètres › Health Connect.", "Samsung Health’te Ayarlar › Health Connect’i açın.", "В Samsung Health откройте Настройки › Health Connect."],
+ "w_s3":["Samsung Health کو قدم، ورزش، دل کی دھڑکن اور نیند لکھنے کی اجازت دیں۔", "Allow Samsung Health to write steps, exercise, heart rate and sleep.", "اسمح لـ Samsung Health بكتابة الخطوات والتمارين والنبض والنوم.", "Autorisez Samsung Health à écrire pas, exercice, rythme cardiaque et sommeil.", "Samsung Health’in adım, egzersiz, nabız ve uyku yazmasına izin verin.", "Разрешите Samsung Health записывать шаги, тренировки, пульс и сон."],
+ "w_w1":["گھڑی Pixel Watch یا Wear OS ایپ سے جڑی ہو، اور Fitbit یا گھڑی کی کمپنی کی ایپ انسٹال ہو۔", "Pair the watch in the Pixel Watch or Wear OS app, and install Fitbit or your watch maker’s app.", "اربط الساعة في تطبيق Pixel Watch أو Wear OS وثبّت Fitbit أو تطبيق الشركة المصنعة.", "Appairez la montre dans Pixel Watch ou Wear OS et installez Fitbit ou l’app du fabricant.", "Saati Pixel Watch veya Wear OS uygulamasında eşleyin, Fitbit ya da üretici uygulamasını yükleyin.", "Подключите часы в Pixel Watch или Wear OS и установите Fitbit или приложение производителя."],
+ "w_w2":["اس ایپ کی Settings میں Health Connect کھول کر sync آن کریں۔", "In that app’s settings, open Health Connect and turn sync on.", "في إعدادات ذلك التطبيق افتح Health Connect وفعّل المزامنة.", "Dans les réglages de cette app, ouvrez Health Connect et activez la synchro.", "O uygulamanın ayarlarında Health Connect’i açıp eşitlemeyi açın.", "В настройках этого приложения откройте Health Connect и включите синхронизацию."],
+ "w_f1":["Fitbit ایپ میں اپنی تصویر › Settings › Health Connect کھولیں۔", "In the Fitbit app, tap your picture › Settings › Health Connect.", "في تطبيق Fitbit اضغط صورتك › الإعدادات › Health Connect.", "Dans l’app Fitbit, touchez votre photo › Paramètres › Health Connect.", "Fitbit uygulamasında fotoğrafınız › Ayarlar › Health Connect.", "В Fitbit нажмите на фото › Настройки › Health Connect."],
+ "w_f2":["Health Connect سے sync آن کریں اور سب اجازتیں دیں۔", "Turn on sync with Health Connect and allow all data types.", "فعّل المزامنة مع Health Connect واسمح بكل الأنواع.", "Activez la synchro avec Health Connect et autorisez toutes les données.", "Health Connect eşitlemesini açın ve tüm veri türlerine izin verin.", "Включите синхронизацию с Health Connect и разрешите все типы данных."],
+ "w_h1":["Huawei Health ایپ خود Health Connect سے نہیں جڑتی، اس لیے Play Store سے Health Sync ایپ انسٹال کریں۔", "Huawei Health does not link to Health Connect by itself, so install the Health Sync app from the Play Store.", "لا يرتبط Huawei Health بـ Health Connect مباشرة، لذا ثبّت تطبيق Health Sync من متجر Play.", "Huawei Health ne se relie pas seul à Health Connect : installez l’app Health Sync depuis le Play Store.", "Huawei Health doğrudan Health Connect’e bağlanmaz; Play Store’dan Health Sync’i yükleyin.", "Huawei Health сам не связывается с Health Connect, поэтому установите Health Sync из Play Маркета."],
+ "w_h2":["Health Sync میں Huawei Health کو source اور Health Connect کو destination چنیں، پھر Huawei اکاؤنٹ سے اجازت دیں۔", "In Health Sync, pick Huawei Health as the source and Health Connect as the destination, then allow access with your Huawei account.", "في Health Sync اختر Huawei Health كمصدر وHealth Connect كوجهة، ثم امنح الإذن بحساب Huawei.", "Dans Health Sync, choisissez Huawei Health comme source et Health Connect comme destination, puis autorisez avec votre compte Huawei.", "Health Sync’te kaynak Huawei Health, hedef Health Connect seçin, sonra Huawei hesabınızla izin verin.", "В Health Sync выберите источник Huawei Health и получатель Health Connect, затем разрешите доступ через аккаунт Huawei."],
+ "w_h3":["Health Sync کا مفت trial ہوتا ہے، پھر یہ ایک بار کی چھوٹی ادائیگی مانگتی ہے (یہ SehatFit کی نہیں، اُس ایپ کی ہے)۔", "Health Sync has a free trial, then asks for a small one-time payment (that is the Health Sync app’s, not SehatFit’s).", "لدى Health Sync فترة تجربة مجانية ثم يطلب دفعة صغيرة لمرة واحدة (لتطبيق Health Sync وليس SehatFit).", "Health Sync a un essai gratuit, puis demande un petit paiement unique (celui de Health Sync, pas de SehatFit).", "Health Sync’in ücretsiz denemesi vardır, sonra küçük bir tek seferlik ücret ister (SehatFit’in değil, Health Sync’in).", "У Health Sync есть бесплатный период, затем небольшой разовый платёж (это приложение Health Sync, не SehatFit)."],
+ "w_x1":["Zepp یا Mi Fitness ایپ میں Profile › Health Connect (یا Add accounts) کھولیں۔", "In the Zepp or Mi Fitness app, open Profile › Health Connect (or Add accounts).", "في تطبيق Zepp أو Mi Fitness افتح الملف › Health Connect (أو إضافة حسابات).", "Dans Zepp ou Mi Fitness, ouvrez Profil › Health Connect (ou Ajouter des comptes).", "Zepp veya Mi Fitness’ta Profil › Health Connect’i (veya Hesap ekle) açın.", "В Zepp или Mi Fitness откройте Профиль › Health Connect (или Добавить аккаунты)."],
+ "w_x2":["اگر وہاں Health Connect نہ ملے تو Health Sync ایپ استعمال کریں، جیسے Huawei میں۔", "If Health Connect is not listed there, use the Health Sync app, the same as for Huawei.", "إذا لم يظهر Health Connect فاستخدم تطبيق Health Sync كما في Huawei.", "Si Health Connect n’y figure pas, utilisez Health Sync, comme pour Huawei.", "Health Connect yoksa Huawei’deki gibi Health Sync’i kullanın.", "Если Health Connect там нет, используйте Health Sync, как для Huawei."],
+ "w_g1":["Garmin Connect ایپ میں Settings › Connected Apps › Health Connect کھولیں، اگر آپ کے فون پر دستیاب ہو۔", "In Garmin Connect, open Settings › Connected Apps › Health Connect, if it is offered on your phone.", "في Garmin Connect افتح الإعدادات › التطبيقات المتصلة › Health Connect إن توفر.", "Dans Garmin Connect, ouvrez Paramètres › Applis connectées › Health Connect, si disponible.", "Garmin Connect’te Ayarlar › Bağlı Uygulamalar › Health Connect (varsa).", "В Garmin Connect откройте Настройки › Подключённые приложения › Health Connect, если доступно."],
+ "w_g2":["اگر یہ آپشن نہ ہو تو Health Sync ایپ سے Garmin کو Health Connect سے جوڑیں۔", "If that option is missing, link Garmin to Health Connect with the Health Sync app.", "إن لم يتوفر الخيار فاربط Garmin بـ Health Connect عبر Health Sync.", "Sinon, reliez Garmin à Health Connect avec Health Sync.", "Bu seçenek yoksa Garmin’i Health Sync ile Health Connect’e bağlayın.", "Если опции нет, свяжите Garmin с Health Connect через Health Sync."],
+ "w_app":["آخر میں SehatFit Android ایپ کھولیں، \"گھڑی سے sync\" دبائیں اور SehatFit کو پڑھنے کی اجازت دیں۔", "Finally, open the SehatFit Android app, tap “Sync from watch” and allow SehatFit to read the data.", "أخيرًا افتح تطبيق SehatFit على Android واضغط «مزامنة من الساعة» واسمح له بقراءة البيانات.", "Enfin, ouvrez l’app Android SehatFit, touchez « Synchro montre » et autorisez la lecture.", "Son olarak SehatFit Android uygulamasını açın, “Saatten eşitle”ye dokunun ve okumaya izin verin.", "Наконец откройте приложение SehatFit для Android, нажмите «Синхронизация с часами» и разрешите чтение."],
+ "w_note_web":["ویب سائٹ گھڑی کا ڈیٹا نہیں پڑھ سکتی؛ یہ SehatFit کی Android ایپ میں ہوتا ہے۔ iPhone ابھی شامل نہیں۔", "The website cannot read watch data; that happens in the SehatFit Android app. iPhone is not included yet.", "لا يستطيع الموقع قراءة بيانات الساعة؛ يتم ذلك في تطبيق SehatFit لـ Android. iPhone غير مدعوم حاليًا.", "Le site ne peut pas lire la montre ; cela se fait dans l’app Android SehatFit. iPhone n’est pas encore pris en charge.", "Web sitesi saat verisini okuyamaz; bu SehatFit Android uygulamasında olur. iPhone henüz yok.", "Сайт не читает данные часов; это делает приложение SehatFit для Android. iPhone пока не поддерживается."],
+ "w_note_app":["اجازت آپ کبھی بھی Health Connect کی Settings میں بند کر سکتے ہیں۔", "You can turn the permission off at any time in Health Connect settings.", "يمكنك إلغاء الإذن في أي وقت من إعدادات Health Connect.", "Vous pouvez retirer l’autorisation à tout moment dans Health Connect.", "İzni istediğiniz zaman Health Connect ayarlarından kapatabilirsiniz.", "Разрешение можно отключить в настройках Health Connect."]
 };
 function t(k,...a){const r=TX[k];let s=r?(r[LI[LANG]]||r[1]):k;return a.length?s.replace(/\{(\d)\}/g,(m,i)=>a[i]!=null?a[i]:''):s}
 function applyLang(){
@@ -1193,6 +1272,125 @@ const MEALS={b:{sh:.25,opt:[[['egg',2],['chapati',1],['tea',1]],[['oats',1],['mi
 /* VO2max cut-offs (ml/kg/min) for fair, good, excellent, superior by age band; approximate, after ACSM / Cooper Institute norms */
 const VO2T={m:[[29,[33,37,42,46]],[39,[31,35,40,44]],[49,[29,33,37,42]],[59,[26,30,34,39]],[200,[23,27,31,36]]],
  f:[[29,[28,32,37,41]],[39,[26,30,34,39]],[49,[24,28,32,36]],[59,[22,26,30,34]],[200,[20,23,27,31]]]};
+/* Free-text food log: a small food table with typical servings (estimates) and a parser that reads
+   lines such as "2 chapati, 1 cup rice, chicken karahi 1 plate, chai" in English, Roman Urdu or Urdu script.
+   Values per serving: [kcal, protein g, carbs g, fat g]. Sources: USDA FoodData Central and common
+   South Asian serving sizes; home cooking varies, so every number is an estimate. */
+const FDB=[
+ // breads and grains
+ {k:'chapati',v:[120,3.5,22,2.5],u:'piece',g:40,a:['chapati','chapatti','roti','phulka','چپاتی','روٹی','پھلکا']},
+ {k:'paratha',v:[300,5,36,15],u:'piece',g:80,a:['paratha','paratha','prata','پراٹھا','پراٹھے']},
+ {k:'aloo_paratha',v:[330,6,42,15],u:'piece',g:110,a:['aloo paratha','alu paratha','آلو پراٹھا']},
+ {k:'naan',v:[290,9,50,6],u:'piece',g:90,a:['naan','nan','نان']},
+ {k:'puri',v:[140,2,15,8],u:'piece',g:30,a:['puri','poori','پوری']},
+ {k:'bread',v:[80,3,14,1],u:'slice',g:30,a:['bread','slice bread','double roti','toast','ڈبل روٹی','بریڈ']},
+ {k:'rice',v:[205,4.3,45,0.4],u:'cup',g:160,a:['rice','chawal','boiled rice','plain rice','چاول']},
+ {k:'biryani',v:[450,18,55,17],u:'plate',g:300,a:['biryani','biriyani','بریانی']},
+ {k:'pulao',v:[360,12,50,12],u:'plate',g:250,a:['pulao','pilau','yakhni pulao','پلاؤ']},
+ {k:'khichdi',v:[260,10,40,6],u:'cup',g:220,a:['khichdi','khichri','کھچڑی']},
+ {k:'oats',v:[150,5,27,3],u:'cup',g:40,a:['oats','oatmeal','daliya','دلیہ','اوٹس']},
+ {k:'cornflakes',v:[110,2,24,0.2],u:'cup',g:30,a:['cornflakes','cereal','کارن فلیکس']},
+ // eggs and dairy
+ {k:'egg',v:[78,6.3,0.6,5.3],u:'piece',g:50,a:['boiled egg','egg','anda','ande','انڈا','انڈے','ابلا انڈا']},
+ {k:'omelette',v:[120,7,1,9],u:'piece',g:65,a:['omelette','omelet','amlet','آملیٹ']},
+ {k:'fried_egg',v:[95,6.3,0.4,7],u:'piece',g:50,a:['fried egg','fry egg','فرائی انڈا']},
+ {k:'milk',v:[150,8,12,8],u:'glass',g:250,a:['milk','doodh','دودھ']},
+ {k:'tea',v:[60,2,8,2],u:'cup',g:150,a:['tea','chai','doodh patti','chaye','چائے','دودھ پتی']},
+ {k:'green_tea',v:[2,0,0,0],u:'cup',g:200,a:['green tea','qehwa','kahwa','قہوہ','گرین ٹی']},
+ {k:'coffee',v:[60,2,7,2.5],u:'cup',g:200,a:['coffee','کافی']},
+ {k:'yogurt',v:[100,6,8,5],u:'cup',g:150,a:['yogurt','yoghurt','dahi','curd','دہی']},
+ {k:'raita',v:[80,4,7,4],u:'cup',g:150,a:['raita','رائتہ']},
+ {k:'lassi',v:[220,8,32,6],u:'glass',g:300,a:['sweet lassi','lassi','لسی']},
+ {k:'salt_lassi',v:[110,7,10,5],u:'glass',g:300,a:['salted lassi','namkeen lassi','نمکین لسی']},
+ {k:'paneer',v:[265,18,4,20],u:'100 g',g:100,a:['paneer','پنیر']},
+ {k:'cheese',v:[80,5,0.5,6.5],u:'slice',g:20,a:['cheese','چیز']},
+ {k:'butter',v:[100,0,0,11],u:'tbsp',g:14,a:['butter','makhan','مکھن']},
+ {k:'ghee',v:[120,0,0,14],u:'tbsp',g:14,a:['ghee','desi ghee','oil','tel','گھی','تیل']},
+ // meat, fish, curries
+ {k:'chicken_breast',v:[165,31,0,3.6],u:'100 g',g:100,a:['grilled chicken','chicken breast','boiled chicken','گرل چکن']},
+ {k:'chicken_curry',v:[300,25,8,18],u:'plate',g:250,a:['chicken curry','chicken salan','murgh salan','chicken shorba','چکن سالن','مرغی کا سالن']},
+ {k:'karahi',v:[380,28,8,26],u:'plate',g:250,a:['chicken karahi','karahi','kadai','کڑاہی']},
+ {k:'chicken_tikka',v:[220,30,4,9],u:'piece',g:150,a:['chicken tikka','tikka','تکہ']},
+ {k:'bbq_boti',v:[60,7,1,3],u:'piece',g:30,a:['boti','bbq','barbecue','بوٹی','باربی کیو']},
+ {k:'seekh_kebab',v:[150,10,3,11],u:'piece',g:60,a:['seekh kebab','seekh kabab','sikh kebab','سیخ کباب']},
+ {k:'shami_kebab',v:[120,7,7,7],u:'piece',g:50,a:['shami kebab','shami kabab','شامی کباب']},
+ {k:'qeema',v:[320,22,8,22],u:'cup',g:200,a:['keema','qeema','qima','mince','قیمہ']},
+ {k:'aloo_gosht',v:[350,20,15,23],u:'plate',g:250,a:['aloo gosht','alu gosht','آلو گوشت']},
+ {k:'nihari',v:[450,30,10,32],u:'plate',g:250,a:['nihari','نہاری']},
+ {k:'haleem',v:[350,20,35,14],u:'plate',g:250,a:['haleem','حلیم']},
+ {k:'beef_curry',v:[360,26,8,25],u:'plate',g:250,a:['beef curry','beef salan','gosht','mutton','qorma','korma','گوشت','قورمہ','مٹن']},
+ {k:'fish_fried',v:[250,22,10,14],u:'piece',g:120,a:['fried fish','fish fry','تلی ہوئی مچھلی','فرائی مچھلی']},
+ {k:'fish',v:[150,24,0,5],u:'piece',g:120,a:['fish','grilled fish','fish curry','machli','مچھلی']},
+ {k:'shawarma',v:[450,25,40,20],u:'piece',g:250,a:['shawarma','شوارما']},
+ {k:'burger',v:[500,25,40,26],u:'piece',g:220,a:['burger','zinger','برگر']},
+ {k:'pizza',v:[280,12,33,10],u:'slice',g:110,a:['pizza','پیزا']},
+ {k:'fries',v:[365,4,48,17],u:'plate',g:115,a:['fries','french fries','chips fries','فرائز']},
+ // daal, beans, vegetables
+ {k:'daal',v:[230,13,30,6],u:'cup',g:200,a:['daal','dal','lentils','masoor','moong','mash','دال']},
+ {k:'chana',v:[270,13,40,7],u:'cup',g:200,a:['chana','cholay','chole','chickpeas','white chana','چنے','چھولے']},
+ {k:'sabzi',v:[150,4,15,8],u:'cup',g:200,a:['sabzi','vegetable','vegetables','mix sabzi','سبزی']},
+ {k:'aloo',v:[200,4,30,8],u:'cup',g:200,a:['aloo','alu','potato','aloo bhujia','آلو']},
+ {k:'palak',v:[140,6,10,9],u:'cup',g:200,a:['palak','saag','spinach','ساگ','پالک']},
+ {k:'bhindi',v:[160,4,15,10],u:'cup',g:200,a:['bhindi','okra','بھنڈی']},
+ {k:'salad',v:[40,2,8,0.3],u:'plate',g:150,a:['salad','kachumber','سلاد']},
+ // snacks and sweets
+ {k:'samosa',v:[260,4,28,15],u:'piece',g:90,a:['samosa','سموسہ','سموسے']},
+ {k:'pakora',v:[75,2,7,4.5],u:'piece',g:25,a:['pakora','pakoray','pakoda','پکوڑا','پکوڑے']},
+ {k:'biscuit',v:[45,0.6,6.5,2],u:'piece',g:10,a:['biscuit','biscuits','cookie','بسکٹ']},
+ {k:'cake',v:[200,3,30,8],u:'slice',g:60,a:['cake','fruit cake','کیک']},
+ {k:'chips',v:[160,2,15,10],u:'packet',g:30,a:['chips','crisps','lays','چپس']},
+ {k:'chocolate',v:[230,3,25,13],u:'bar',g:45,a:['chocolate','چاکلیٹ']},
+ {k:'gulab_jamun',v:[150,2,25,5],u:'piece',g:40,a:['gulab jamun','گلاب جامن']},
+ {k:'jalebi',v:[150,1,25,6],u:'piece',g:35,a:['jalebi','جلیبی']},
+ {k:'kheer',v:[250,6,40,7],u:'cup',g:180,a:['kheer','rice pudding','کھیر']},
+ {k:'halwa',v:[300,4,40,15],u:'cup',g:100,a:['halwa','sooji halwa','حلوہ']},
+ {k:'ice_cream',v:[210,4,24,11],u:'cup',g:100,a:['ice cream','آئس کریم']},
+ {k:'sugar',v:[16,0,4,0],u:'tsp',g:4,a:['sugar','cheeni','چینی']},
+ {k:'honey',v:[21,0,6,0],u:'tsp',g:7,a:['honey','shehad','شہد']},
+ {k:'peanut_butter',v:[95,4,3,8],u:'tbsp',g:16,a:['peanut butter','پینٹ بٹر']},
+ {k:'almonds',v:[70,2.5,2.5,6],u:'10 pieces',g:12,a:['almonds','badam','بادام']},
+ {k:'nuts',v:[170,5,6,15],u:'handful',g:30,a:['nuts','dry fruit','mixed nuts','میوہ','ڈرائی فروٹ']},
+ // fruit and drinks
+ {k:'banana',v:[105,1.3,27,0.4],u:'piece',g:120,a:['banana','kela','کیلا']},
+ {k:'apple',v:[95,0.5,25,0.3],u:'piece',g:180,a:['apple','saib','seb','سیب']},
+ {k:'orange',v:[62,1.2,15,0.2],u:'piece',g:130,a:['orange','kinnow','malta','کینو','مالٹا']},
+ {k:'mango',v:[200,2.8,50,1.3],u:'piece',g:330,a:['mango','aam','آم']},
+ {k:'dates',v:[23,0.2,6,0],u:'piece',g:8,a:['dates','khajoor','khajur','کھجور']},
+ {k:'grapes',v:[104,1,27,0.2],u:'cup',g:150,a:['grapes','angoor','انگور']},
+ {k:'watermelon',v:[46,1,12,0.2],u:'cup',g:150,a:['watermelon','tarbooz','تربوز']},
+ {k:'juice',v:[110,1,26,0.3],u:'glass',g:250,a:['juice','fresh juice','جوس']},
+ {k:'cola',v:[140,0,39,0],u:'can',g:330,a:['cola','coke','pepsi','soft drink','soda','کولڈ ڈرنک']},
+ {k:'water',v:[0,0,0,0],u:'glass',g:250,water:250,a:['water','pani','paani','پانی']},
+];
+/* words for numbers and units; the unit only changes the amount when it is a weight or a different size */
+const FNUM={half:.5,aadha:.5,adha:.5,'آدھا':.5,'آدھی':.5,quarter:.25,one:1,a:1,an:1,ek:1,'ایک':1,two:2,do:2,'دو':2,three:3,teen:3,'تین':3,four:4,char:4,chaar:4,'چار':4,five:5,panch:5,paanch:5,'پانچ':5,six:6,chay:6,'چھ':6,seven:7,saat:7,'سات':7,eight:8,aath:8,'آٹھ':8,ten:10,das:10,'دس':10,dozen:12};
+const FUNITS=[['kg',1000,'g'],['gram',1,'g'],['grams',1,'g'],['gm',1,'g'],['g',1,'g'],['گرام',1,'g'],['ml',1,'ml'],['litre',1000,'ml'],['liter',1000,'ml'],
+ ['plate',1,'s'],['plates',1,'s'],['پلیٹ',1,'s'],['cup',1,'s'],['cups',1,'s'],['katori',1,'s'],['bowl',1,'s'],['کپ',1,'s'],['کٹوری',1,'s'],['piyali',1,'s'],['پیالی',1,'s'],
+ ['glass',1,'s'],['glasses',1,'s'],['گلاس',1,'s'],['piece',1,'s'],['pieces',1,'s'],['pcs',1,'s'],['pc',1,'s'],['slice',1,'s'],['slices',1,'s'],['عدد',1,'s'],['ٹکڑا',1,'s'],['ٹکڑے',1,'s'],
+ ['tbsp',1,'tbsp'],['tablespoon',1,'tbsp'],['chamach',1,'tbsp'],['چمچ',1,'tbsp'],['tsp',1,'tsp'],['teaspoon',1,'tsp']];
+const fnorm=s=>String(s).toLowerCase().replace(/[٠-٩۰-۹]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)>=0?'٠١٢٣٤٥٦٧٨٩'.indexOf(d):'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/½/g,' 0.5 ').replace(/¼/g,' 0.25 ').replace(/(\d)\s*\/\s*(\d)/g,(m,a,b)=>' '+(a/b)+' ').replace(/[.,;:!?()\-]+(?!\d)/g,' ').replace(/\s+/g,' ').trim();
+const FALIAS=(()=>{const out=[];for(const f of FDB)for(const a of f.a)out.push([fnorm(a),f]);return out.sort((x,y)=>y[0].length-x[0].length)})();
+/* one piece of text -> {food, qty (servings), label, v:[kcal,p,c,f]} or {unknown:text} */
+function foodParseChunk(raw){
+ let s=' '+fnorm(raw)+' ';if(!s.trim())return null;
+ let food=null;for(const [a,f] of FALIAS){let hit=-1,len=0;for(const suf of ['','s','es']){const i=s.indexOf(' '+a+suf+' ');if(i>=0){hit=i;len=a.length+suf.length;break}}if(hit>=0){food=f;s=s.slice(0,hit)+' '+s.slice(hit+len+1);break}}
+ if(!food){const t=s.trim();if(!t||/^[\d\s.]+$/.test(t))return null;return {unknown:raw.trim()}}
+ let n=null;const m=s.match(/(\d+(?:\.\d+)?)/);if(m)n=+m[1];else for(const w of s.trim().split(' '))if(FNUM[w]!=null){n=(n||1)*FNUM[w]}
+ let unit=null;for(const [w,mul,kind] of FUNITS){if(s.includes(' '+w+' ')||(kind==='g'&&new RegExp('\\d'+w+' ').test(s))){unit=[w,mul,kind];break}}
+ let q=n==null?1:n;
+ if(unit&&unit[2]==='g')q=(n||100)*unit[1]/food.g;
+ else if(unit&&unit[2]==='ml')q=(n||250)*unit[1]/food.g;
+ else if(unit&&unit[2]==='tbsp'&&food.u!=='tbsp')q=(n||1)*15/food.g;
+ else if(unit&&unit[2]==='tsp'&&food.u!=='tsp')q=(n||1)*5/food.g;
+ q=Math.max(.1,Math.min(20,Math.round(q*100)/100));
+ return {food,qty:q,v:food.v.map(x=>Math.round(x*q*10)/10),water:food.water?food.water*q:0};
+}
+function foodParse(text){
+ const parts=String(text||'').split(/\n|,|،|;|\+|\band\b|\baur\b|\bor\b|\bwith\b|\bsath\b| اور | کے ساتھ /i);
+ const items=[],unknown=[];for(const p of parts){const r=foodParseChunk(p);if(!r)continue;if(r.unknown)unknown.push(r.unknown);else items.push(r)}
+ const tot=[0,0,0,0];let water=0;for(const it of items){for(let i=0;i<4;i++)tot[i]+=it.v[i];water+=it.water}
+ return {items,unknown,tot:tot.map(x=>Math.round(x)),water};
+}
 /* ---------- exercise text in other languages: name|muscles|sets|steps~...|mistakes~...|tip ---------- */
 const XL={
 en:{
@@ -2035,6 +2233,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(
 /* ---------- daily totals ---------- */
 const dayFood=d=>food.filter(x=>x.d===d);
 const kcalOn=d=>dayFood(d).reduce((a,x)=>a+x.kcal,0),protOn=d=>dayFood(d).reduce((a,x)=>a+x.p,0);
+const carbOn=d=>dayFood(d).reduce((a,x)=>a+(x.c||0),0),fatOn=d=>dayFood(d).reduce((a,x)=>a+(x.fa||0),0);
+const fdName=f=>{const ur=f.a.find(x=>/[\u0600-\u06ff]/.test(x));const en=f.a[0];return LANG==='ur'&&ur?ur:en.charAt(0).toUpperCase()+en.slice(1)};
 const workMin=d=>cardio.filter(c=>c.d===d).reduce((a,c)=>a+c.min,0)+sessions.filter(s=>s.d===d).reduce((a,s)=>a+(s.min||0),0);
 const weightOn=d=>{const w=weights.find(x=>x.d===d);return w?w.kg:null};
 function lastDays(n){const out=[];for(let k=n-1;k>=0;k--)out.push(addDays(today(),-k));return out}
@@ -2053,7 +2253,8 @@ function renderDash(){
  const td=today(),wt=water[td]||0,wg=R.waterL*1000,eat=kcalOn(td),pe=protOn(td),st=steps[td]||0;
  const sw=weights.slice().sort((a,b)=>a.d<b.d?-1:1);const ch=sw.length>1?sw[sw.length-1].kg-sw[0].kg:0;
  const wm=weekMin(),ns=nextSplit(),c=CATC[R.cat],bdD=bmiBand(R.bmi);
- const spark=sw.length>1?(()=>{const ys=sw.map(x=>x.kg),mn=Math.min(...ys),mx=Math.max(...ys);return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width:100%;height:40px;display:block"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${ys.map((y,i)=>(i*100/(ys.length-1)).toFixed(1)+','+(28-(y-mn)/((mx-mn)||1)*26).toFixed(1)).join(' ')}"/></svg>`})():`<p class="mut">${t('spark_empty')}</p>`;
+ const spark=sw.length>1?(()=>{const L=sw.slice(-60),ys=L.map(x=>x.kg).concat(R.tgt?[R.tgt]:[]),mn=Math.floor(Math.min(...ys)-1),mx=Math.ceil(Math.max(...ys)+1),X=i=>(30+i*250/(L.length-1)).toFixed(1),Y=v=>(8+(mx-v)/((mx-mn)||1)*84).toFixed(1);
+  return `<svg class="wJour" viewBox="0 0 290 112" role="img" aria-label="${t('w_journey')}"><text x="2" y="12" font-size="9" fill="currentColor" opacity=".6">${mx}</text><text x="2" y="92" font-size="9" fill="currentColor" opacity=".6">${mn}</text>${R.tgt?`<line x1="30" x2="280" y1="${Y(R.tgt)}" y2="${Y(R.tgt)}" stroke="var(--ok)" stroke-dasharray="4 3" stroke-width="1.5"/><text x="280" y="${Y(R.tgt)-3}" text-anchor="end" font-size="9" fill="var(--ok)">${t('target')} ${fmt(R.tgt,1)}</text>`:''}<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${L.map((x,i)=>X(i)+','+Y(x.kg)).join(' ')}"/>${L.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="${L.length>30?3:4.5}" fill="var(--acc)" data-wpt="${x.kg}" style="cursor:pointer"><title>${dLabel(x.d)}: ${fmt(x.kg,1)} kg</title></circle>`).join('')}<text x="30" y="108" font-size="9" fill="currentColor" opacity=".6">${dLabel(L[0].d)}</text><text x="280" y="108" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">${dLabel(L[L.length-1].d)}</text></svg>${GL.ok?`<div class="row"><button class="btn sm" type="button" data-wplay>${t('w_play')}</button><span class="mut" style="font-size:12px">${t('w_tap')}</span></div>`:''}`})():`<p class="mut">${t('spark_empty')}</p>`;
  const vt=tests.filter(x=>x.vo2).slice(-1)[0];
  $('#dashGrid').innerHTML=!R.ok?`<div class="card"><p>${t('bad_profile')} <a href="#calc">${t('nav_calc')}</a></p></div>`:`
  <div class="card" style="--i:0"><h2>BMI <small class="sub">Body mass index</small></h2>${gauge(R.bmi)}<div class="kv" style="justify-content:center"><span class="big">${cu(R.bmi,1)}</span><span class="chip" style="background:${bdD.col}">${bdD.name}</span></div><p class="mut" style="text-align:center">${t('healthy_w')}: <span class="n">${fmt(R.lo,0)}–${fmt(bdD.top*R.h*R.h/1e4,0)}</span> kg · ${t('cut_'+bdD.sd)}</p></div>
@@ -2067,6 +2268,7 @@ function renderDash(){
  ${planCard()}
  <div class="card" style="--i:7"><h2>${t('cardio_fit')} <small class="sub">VO₂max</small></h2>${vt?`<div class="kv"><span class="big">${cu(vt.vo2,1)}</span><span class="unit">ml/kg/min</span><span class="chip" style="background:${VCOL[vt.cat]}">${t('vc'+vt.cat)}</span></div><p class="mut">${t('test_on',dLabel(vt.d))}</p>`:`<p class="mut">${t('no_test')}</p>`}<button class="btn sm soft" type="button" data-go="calc" data-anchor="fitTest">${t('take_test')}</button></div>
  <div class="card" style="--i:8"><h2>${t('whtr')} <small>${t('belly_fat_sign')}</small></h2>${R.whtr?`<div class="kv"><span class="big">${cu(R.whtr,2)}</span><span class="chip" style="background:${whtrCat(R.whtr)[1]}">${whtrCat(R.whtr)[0]}</span></div><p class="mut">${t('whtr_keep',nb(R.h/2))}</p>`:`<p class="mut">${t('enter_waist')}</p>`}</div>`;
+ $('#dashGrid').insertAdjacentHTML('beforeend',remCard());
  countUp($('#dashGrid'));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-water]');if(!b)return;const d=today();water[d]=Math.max(0,(water[d]||0)+ +b.dataset.water);const R=RNOW();(plan.log[d]=plan.log[d]||{}).w=water[d]>=R.waterL*1000?1:0;save();if(!$('#v-dashboard').hidden)renderDash();if(!$('#v-diet').hidden)renderDiet()});
@@ -2081,6 +2283,47 @@ function renderBodyBar(R,w){w=w||'dash';const C=w==='calc',st=BM[w],el=$(C?'#cal
 const barOf=el=>el.closest('#calcBar')?'calc':'dash';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;const w=barOf(b);BM[w].m=b.dataset.bm;BM[w].kg=null;renderBodyBar(null,w)});
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('bodyKg'))return;const w=barOf(e.target),st=BM[w],R=w==='calc'?calc(P):RNOW();st.m='pick';st.kg=+e.target.value;const m=R.h/100,bar=e.target.closest('.bodyBar');bar.querySelector('.bodyOut').textContent=`${fmt(st.kg,1)} kg · BMI ${fmt(st.kg/(m*m),1)}`;bar.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed','false'));setBody(bodyFor(st.kg,R,st))});
+/* weight journey: tap a point, or play from the first weight to now, and the 3D body changes with it */
+let wPlayT=null;
+const wShow=kg=>{BM.dash.m='pick';BM.dash.kg=Math.round(kg*2)/2;renderBodyBar(null,'dash')};
+document.addEventListener('click',e=>{const pt=e.target.closest('[data-wpt]');if(pt){wShow(+pt.dataset.wpt);$('#stageDash')&&$('#stageDash').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(!e.target.closest('[data-wplay]'))return;const sw=weights.slice().sort((a,b)=>a.d<b.d?-1:1);if(sw.length<2)return;clearInterval(wPlayT);
+ $('#stageDash')&&$('#stageDash').scrollIntoView({behavior:'smooth',block:'center'});const a=sw[0].kg,b=sw[sw.length-1].kg,t0=performance.now(),dur=3500;
+ wPlayT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/dur);wShow(a+(b-a)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2));if(k>=1){clearInterval(wPlayT);BM.dash.m='now';BM.dash.kg=null;setTimeout(()=>renderBodyBar(null,'dash'),1200)}},60)});
+/* daily reminders: water, workout, weight. In the Android app they are scheduled with the phone's own
+   notifications (they come even when the app is closed). On the website they can only show while a tab is open. */
+const REM_DEF={water:{on:false,every:2,from:'09:00',to:'21:00'},work:{on:false,at:'17:00'},weight:{on:false,at:'08:00',weekly:true}};
+const remGet=()=>{const r=GS.get('rem',null)||{};return {water:Object.assign({},REM_DEF.water,r.water),work:Object.assign({},REM_DEF.work,r.work),weight:Object.assign({},REM_DEF.weight,r.weight)}};
+const NATIVE=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+const hm=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return [h||0,m||0]};
+function remTimes(r){const out=[];if(r.water.on){const [h0,m0]=hm(r.water.from),[h1,m1]=hm(r.water.to);for(let t=h0*60+m0;t<=h1*60+m1;t+=Math.max(1,r.water.every)*60)out.push({k:'water',h:Math.floor(t/60),m:t%60})}
+ if(r.work.on){const [h,m]=hm(r.work.at);out.push({k:'work',h,m})}if(r.weight.on){const [h,m]=hm(r.weight.at);out.push({k:'weight',h,m,wd:r.weight.weekly?2:0})}return out}
+async function remApply(){const r=remGet(),T=remTimes(r);const LN=NATIVE();
+ if(LN){try{const pend=await LN.getPending();const old=(pend.notifications||[]).filter(n=>n.id>=700&&n.id<800).map(n=>({id:n.id}));if(old.length)await LN.cancel({notifications:old});
+   if(T.length){const p=await LN.requestPermissions();if(p.display!=='granted')return toast(t('rem_denied'));
+    await LN.schedule({notifications:T.map((x,i)=>({id:700+i,title:'SehatFit',body:t('rem_msg_'+x.k),schedule:{on:Object.assign({hour:x.h,minute:x.m},x.wd?{weekday:x.wd}:{}),allowWhileIdle:true}}))})}}catch(e){toast(t('rem_fail'))}return}
+ if(T.length&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}}
+/* website: check every minute while open */
+setInterval(()=>{const r=remGet(),T=remTimes(r);if(!T.length||NATIVE())return;const n=new Date(),key=today(),done=GS.get('remDone',{});if(done.d!==key){done.d=key;done.s=[]}
+ for(const x of T){if(x.wd&&n.getDay()!==1)continue;const id=x.k+x.h+':'+x.m;if(done.s.includes(id))continue;if(n.getHours()*60+n.getMinutes()<x.h*60+x.m)continue;
+  if(n.getHours()*60+n.getMinutes()-(x.h*60+x.m)>30){done.s.push(id);continue}done.s.push(id);const msg=t('rem_msg_'+x.k);
+  if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(g=>g.showNotification('SehatFit',{body:msg,icon:'icon.svg'})).catch(()=>toast(msg));else toast(msg)}
+ GS.set('remDone',done)},60000);
+function remCard(){const r=remGet(),nat=!!NATIVE();
+ const tog=(k,lab)=>`<label class="remRow"><input type="checkbox" data-rem="${k}.on" ${r[k].on?'checked':''}> <span>${lab}</span></label>`;
+ return `<div class="card rem" style="--i:9"><h2>${t('rem_h')}</h2>
+  ${tog('water',t('rem_water'))}<div class="row remSub"><label>${t('rem_every')} <select data-rem="water.every">${[1,2,3].map(h=>`<option value="${h}" ${r.water.every==h?'selected':''}>${h} h</option>`).join('')}</select></label><label>${t('rem_from')} <input type="time" data-rem="water.from" value="${r.water.from}"></label><label>${t('rem_to')} <input type="time" data-rem="water.to" value="${r.water.to}"></label></div>
+  ${tog('work',t('rem_work'))}<div class="row remSub"><label>${t('rem_at')} <input type="time" data-rem="work.at" value="${r.work.at}"></label></div>
+  ${tog('weight',t('rem_weight'))}<div class="row remSub"><label>${t('rem_at')} <input type="time" data-rem="weight.at" value="${r.weight.at}"></label><label class="remRow"><input type="checkbox" data-rem="weight.weekly" ${r.weight.weekly?'checked':''}> ${t('rem_weekly')}</label></div>
+  <p class="mut" style="font-size:12px">${t(nat?'rem_note_app':'rem_note_web')}</p></div>`}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-rem]');if(!el)return;const [k,f]=el.dataset.rem.split('.');const r=remGet();
+ r[k][f]=el.type==='checkbox'?el.checked:f==='every'?+el.value:el.value;GS.set('rem',r);remApply();toast(t('saved'))});
+setTimeout(()=>{try{remApply()}catch(e){}},1500);
+/* watch guide: every watch reaches the app through Android Health Connect; this lists the steps per brand */
+const WATCH_STEPS={samsung:['w_s1','w_s2','w_s3','w_app'],wearos:['w_w1','w_w2','w_app'],fitbit:['w_f1','w_f2','w_app'],huawei:['w_h1','w_h2','w_h3','w_app'],xiaomi:['w_x1','w_x2','w_app'],garmin:['w_g1','w_g2','w_app']};
+function renderWatch(){const sel=$('#watchSel');if(!sel)return;const k=sel.value||'samsung';$('#watchSteps').innerHTML=WATCH_STEPS[k].map(x=>`<li>${esc(t(x))}</li>`).join('');$('#watchNote').textContent=t(NATIVE()?'w_note_app':'w_note_web')}
+document.addEventListener('change',e=>{if(e.target.id==='watchSel'){GS.set('watch',e.target.value);renderWatch()}});
+setTimeout(()=>{const s=$('#watchSel');if(s){s.value=GS.get('watch','samsung');renderWatch()}},300);
 function onDashNext(){const n=(cur+1)%EXD.length;setEx(n);dashLabel()}
 function dashLabel(){const x=exT(EXD[cur]);$('#dEx').innerHTML=esc(x.n)+(LANG==='en'?'':`<small class="exEn"> · ${esc(EXD[cur].en)}</small>`);$('#dEx').title=x.n;$('#dExBtn').dataset.ex=cur}
 
@@ -2276,9 +2519,10 @@ function renderDiet(){
   <div class="bar" style="height:6px"><i style="width:${ep}%;background:${ep>105?'var(--warn)':'var(--ok)'}"></i></div>
   <div class="row"><span class="mut">${t('eaten')}: ${nb(eaten)} kcal</span><button type="button" class="btn sm" data-ate="${x.m}">${t('ate_this')}</button></div></div>`}).join('');
  const eat=kcalOn(d),pe=protOn(d);
- $('#dietToday').innerHTML=`<div class="row" style="flex-wrap:nowrap">${ring(eat/R.goal,eat>R.goal*1.05?'#e8a317':'#1fa968',fmt(eat))}<div><p>${t('of_goal_kcal',nb(R.goal))}</p><p class="mut">${t('left_kcal',nb(Math.max(0,R.goal-eat)))}</p><p class="mut">${t('protein')}: ${nb(pe)} / ${R.prot[0]} g</p><p class="mut">${t('water')}: ${nb((water[d]||0)/1000,2)} / ${fmt(R.waterL,1)} L</p></div></div>`;
+ $('#dietToday').innerHTML=`<div class="row" style="flex-wrap:nowrap">${ring(eat/R.goal,eat>R.goal*1.05?'#e8a317':'#1fa968',fmt(eat))}<div><p>${t('of_goal_kcal',nb(R.goal))}</p><p class="mut">${t('left_kcal',nb(Math.max(0,R.goal-eat)))}</p><p class="mut">${t('protein')}: ${nb(pe)} / ${R.prot[0]} g</p><p class="mut">${t('water')}: ${nb((water[d]||0)/1000,2)} / ${fmt(R.waterL,1)} L</p></div></div>
+  <p class="mut">${t('macros_line',nb(carbOn(d)),nb(fatOn(d)))}</p>${eat&&R.tdee?`<p class="${R.tdee-eat>=0?'okTxt':'warnTxt'}">${t(R.tdee-eat>=0?'deficit_line':'over_line',nb(R.tdee),nb(Math.abs(Math.round(R.tdee-eat))))}</p>`:''}<p class="mut" style="font-size:12px">${t('est_note')}</p>`;
  $('#stepsIn').value=steps[d]||'';
- const fl=dayFood(d);$('#foodList').innerHTML=fl.length?fl.map(x=>`<div class="li"><span class="grow">${x.f?fIco(x.f)+' ':''}${t('meal_'+x.m)} · ${esc(x.f?fName(x.f):x.n)}${x.f?' × '+fmt(x.q,1):''}</span><span class="n">${x.kcal} kcal · ${fmt(x.p,1)} g</span><button type="button" data-delf="${food.indexOf(x)}" aria-label="${t('delete')}">×</button></div>`).join(''):`<p class="empty">${t('no_food')}</p>`;
+ const fl=dayFood(d);$('#foodList').innerHTML=fl.length?fl.map(x=>`<div class="li"><span class="grow">${x.f?fIco(x.f)+' ':''}${t('meal_'+x.m)} · ${esc(x.f?fName(x.f):x.n)}${x.f?' × '+fmt(x.q,1):''}</span><span class="n">${x.kcal} kcal · ${fmt(x.p,1)} g P${x.c!=null?' · '+fmt(x.c)+' g C · '+fmt(x.fa||0)+' g F':''}</span><button type="button" data-delf="${food.indexOf(x)}" aria-label="${t('delete')}">×</button></div>`).join(''):`<p class="empty">${t('no_food')}</p>`;
  renderRecord();
 }
 function renderRecord(){
@@ -2292,6 +2536,15 @@ function bindDiet(){
  $('#fFood').innerHTML=Object.keys(FOOD).map(f=>`<option value="${f}"></option>`).join('')+'<option value=""></option>';
  const sync=()=>{const f=$('#fFood').value;$$('.fCustom').forEach(x=>x.hidden=!!f);$('#fQtyL').hidden=!f;if(f){const q=num($('#fQty').value)||1;$('#fKcal').value=Math.round(FOOD[f][0]*q);$('#fProt').value=Math.round(FOOD[f][1]*q*10)/10}};
  $('#fFood').addEventListener('change',sync);$('#fQty').addEventListener('input',sync);sync();
+ let FT=null;
+ const ftShow=()=>{const o=$('#fTxtOut');if(!FT){o.innerHTML='';return}
+  o.innerHTML=(FT.items.length?`<div class="tbl"><table><thead><tr><th>${t('food')}</th><th>kcal</th><th>P</th><th>C</th><th>F</th></tr></thead><tbody>${FT.items.map(it=>`<tr><td>${esc(fdName(it.food))} × ${fmt(it.qty,1)}</td><td class="n">${fmt(it.v[0])}</td><td class="n">${fmt(it.v[1])}</td><td class="n">${fmt(it.v[2])}</td><td class="n">${fmt(it.v[3])}</td></tr>`).join('')}<tr><th>${t('total')}</th><th class="n">${fmt(FT.tot[0])}</th><th class="n">${fmt(FT.tot[1])}</th><th class="n">${fmt(FT.tot[2])}</th><th class="n">${fmt(FT.tot[3])}</th></tr></tbody></table></div>`:'')
+   +(FT.unknown.length?`<p class="warnTxt">${t('food_unknown',esc(FT.unknown.join(', ')))}</p>`:'')
+   +(FT.items.length?`<div class="row" style="margin-top:6px"><button class="btn" type="button" id="fTxtAdd">${t('add_all')}</button></div>`:'')};
+ $('#fTxtGo').addEventListener('click',()=>{FT=foodParse($('#fTxt').value);if(!FT.items.length&&!FT.unknown.length){FT=null;toast(t('food_text_ph'))}ftShow()});
+ $('#fTxtOut').addEventListener('click',e=>{if(!e.target.closest('#fTxtAdd')||!FT)return;const d=today(),m=$('#fTxtMeal').value;
+  for(const it of FT.items){if(it.food.water){water[d]=(water[d]||0)+Math.round(it.water);continue}food.push({d,m,f:'',n:fdName(it.food)+' × '+fmt(it.qty,1),q:0,kcal:Math.round(it.v[0]),p:Math.round(it.v[1]*10)/10,c:Math.round(it.v[2]),fa:Math.round(it.v[3])})}
+  markDiet(d);save();FT=null;$('#fTxt').value='';ftShow();renderDiet();toast(t('saved'))});
  $('#ff').addEventListener('submit',e=>{e.preventDefault();const f=$('#fFood').value,kc=num($('#fKcal').value);if(kc<=0||kc>5000)return toast(t('bad_value'));const d=today();
   food.push({d,m:$('#fMeal').value,f,n:f?'':($('#fName').value.trim().slice(0,60)||t('food')),q:f?num($('#fQty').value)||1:0,kcal:Math.round(kc),p:Math.round(num($('#fProt').value)*10)/10});markDiet(d);save();$('#fName').value='';renderDiet();toast(t('saved'))});
  $('#dietPlan').addEventListener('click',e=>{const mo=e.target.closest('[data-mo]');if(mo){const m=mo.parentElement.dataset.meal;P.mo=Object.assign({},P.mo,{[m]:+mo.dataset.mo});saveProfile();renderDiet();return}
@@ -2558,7 +2811,7 @@ if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fit
 else $$('.stage .ph').forEach(p=>{p.removeAttribute('data-i');p.textContent=t('no_webgl')});
 const cro=new ResizeObserver(()=>{if(!$('#v-log').hidden){drawW();drawM();drawC()}});cro.observe($('#wChart'));
 go(cur0());
-if(!me()){if(accounts.length)loginPanel();else wizard(0)}
+if(!me()&&!/[?&]look=1/.test(location.search)){if(accounts.length)loginPanel();else wizard(0)}
 if(online())fbInit();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!inIframe())navigator.serviceWorker.register('sw.js').catch(()=>{});
 

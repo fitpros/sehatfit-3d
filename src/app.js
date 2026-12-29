@@ -190,6 +190,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(
 /* ---------- daily totals ---------- */
 const dayFood=d=>food.filter(x=>x.d===d);
 const kcalOn=d=>dayFood(d).reduce((a,x)=>a+x.kcal,0),protOn=d=>dayFood(d).reduce((a,x)=>a+x.p,0);
+const carbOn=d=>dayFood(d).reduce((a,x)=>a+(x.c||0),0),fatOn=d=>dayFood(d).reduce((a,x)=>a+(x.fa||0),0);
+const fdName=f=>{const ur=f.a.find(x=>/[\u0600-\u06ff]/.test(x));const en=f.a[0];return LANG==='ur'&&ur?ur:en.charAt(0).toUpperCase()+en.slice(1)};
 const workMin=d=>cardio.filter(c=>c.d===d).reduce((a,c)=>a+c.min,0)+sessions.filter(s=>s.d===d).reduce((a,s)=>a+(s.min||0),0);
 const weightOn=d=>{const w=weights.find(x=>x.d===d);return w?w.kg:null};
 function lastDays(n){const out=[];for(let k=n-1;k>=0;k--)out.push(addDays(today(),-k));return out}
@@ -208,7 +210,8 @@ function renderDash(){
  const td=today(),wt=water[td]||0,wg=R.waterL*1000,eat=kcalOn(td),pe=protOn(td),st=steps[td]||0;
  const sw=weights.slice().sort((a,b)=>a.d<b.d?-1:1);const ch=sw.length>1?sw[sw.length-1].kg-sw[0].kg:0;
  const wm=weekMin(),ns=nextSplit(),c=CATC[R.cat],bdD=bmiBand(R.bmi);
- const spark=sw.length>1?(()=>{const ys=sw.map(x=>x.kg),mn=Math.min(...ys),mx=Math.max(...ys);return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width:100%;height:40px;display:block"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${ys.map((y,i)=>(i*100/(ys.length-1)).toFixed(1)+','+(28-(y-mn)/((mx-mn)||1)*26).toFixed(1)).join(' ')}"/></svg>`})():`<p class="mut">${t('spark_empty')}</p>`;
+ const spark=sw.length>1?(()=>{const L=sw.slice(-60),ys=L.map(x=>x.kg).concat(R.tgt?[R.tgt]:[]),mn=Math.floor(Math.min(...ys)-1),mx=Math.ceil(Math.max(...ys)+1),X=i=>(30+i*250/(L.length-1)).toFixed(1),Y=v=>(8+(mx-v)/((mx-mn)||1)*84).toFixed(1);
+  return `<svg class="wJour" viewBox="0 0 290 112" role="img" aria-label="${t('w_journey')}"><text x="2" y="12" font-size="9" fill="currentColor" opacity=".6">${mx}</text><text x="2" y="92" font-size="9" fill="currentColor" opacity=".6">${mn}</text>${R.tgt?`<line x1="30" x2="280" y1="${Y(R.tgt)}" y2="${Y(R.tgt)}" stroke="var(--ok)" stroke-dasharray="4 3" stroke-width="1.5"/><text x="280" y="${Y(R.tgt)-3}" text-anchor="end" font-size="9" fill="var(--ok)">${t('target')} ${fmt(R.tgt,1)}</text>`:''}<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${L.map((x,i)=>X(i)+','+Y(x.kg)).join(' ')}"/>${L.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="${L.length>30?3:4.5}" fill="var(--acc)" data-wpt="${x.kg}" style="cursor:pointer"><title>${dLabel(x.d)}: ${fmt(x.kg,1)} kg</title></circle>`).join('')}<text x="30" y="108" font-size="9" fill="currentColor" opacity=".6">${dLabel(L[0].d)}</text><text x="280" y="108" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">${dLabel(L[L.length-1].d)}</text></svg>${GL.ok?`<div class="row"><button class="btn sm" type="button" data-wplay>${t('w_play')}</button><span class="mut" style="font-size:12px">${t('w_tap')}</span></div>`:''}`})():`<p class="mut">${t('spark_empty')}</p>`;
  const vt=tests.filter(x=>x.vo2).slice(-1)[0];
  $('#dashGrid').innerHTML=!R.ok?`<div class="card"><p>${t('bad_profile')} <a href="#calc">${t('nav_calc')}</a></p></div>`:`
  <div class="card" style="--i:0"><h2>BMI <small class="sub">Body mass index</small></h2>${gauge(R.bmi)}<div class="kv" style="justify-content:center"><span class="big">${cu(R.bmi,1)}</span><span class="chip" style="background:${bdD.col}">${bdD.name}</span></div><p class="mut" style="text-align:center">${t('healthy_w')}: <span class="n">${fmt(R.lo,0)}–${fmt(bdD.top*R.h*R.h/1e4,0)}</span> kg · ${t('cut_'+bdD.sd)}</p></div>
@@ -222,6 +225,7 @@ function renderDash(){
  ${planCard()}
  <div class="card" style="--i:7"><h2>${t('cardio_fit')} <small class="sub">VO₂max</small></h2>${vt?`<div class="kv"><span class="big">${cu(vt.vo2,1)}</span><span class="unit">ml/kg/min</span><span class="chip" style="background:${VCOL[vt.cat]}">${t('vc'+vt.cat)}</span></div><p class="mut">${t('test_on',dLabel(vt.d))}</p>`:`<p class="mut">${t('no_test')}</p>`}<button class="btn sm soft" type="button" data-go="calc" data-anchor="fitTest">${t('take_test')}</button></div>
  <div class="card" style="--i:8"><h2>${t('whtr')} <small>${t('belly_fat_sign')}</small></h2>${R.whtr?`<div class="kv"><span class="big">${cu(R.whtr,2)}</span><span class="chip" style="background:${whtrCat(R.whtr)[1]}">${whtrCat(R.whtr)[0]}</span></div><p class="mut">${t('whtr_keep',nb(R.h/2))}</p>`:`<p class="mut">${t('enter_waist')}</p>`}</div>`;
+ $('#dashGrid').insertAdjacentHTML('beforeend',remCard());
  countUp($('#dashGrid'));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-water]');if(!b)return;const d=today();water[d]=Math.max(0,(water[d]||0)+ +b.dataset.water);const R=RNOW();(plan.log[d]=plan.log[d]||{}).w=water[d]>=R.waterL*1000?1:0;save();if(!$('#v-dashboard').hidden)renderDash();if(!$('#v-diet').hidden)renderDiet()});
@@ -236,6 +240,47 @@ function renderBodyBar(R,w){w=w||'dash';const C=w==='calc',st=BM[w],el=$(C?'#cal
 const barOf=el=>el.closest('#calcBar')?'calc':'dash';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!b)return;const w=barOf(b);BM[w].m=b.dataset.bm;BM[w].kg=null;renderBodyBar(null,w)});
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('bodyKg'))return;const w=barOf(e.target),st=BM[w],R=w==='calc'?calc(P):RNOW();st.m='pick';st.kg=+e.target.value;const m=R.h/100,bar=e.target.closest('.bodyBar');bar.querySelector('.bodyOut').textContent=`${fmt(st.kg,1)} kg · BMI ${fmt(st.kg/(m*m),1)}`;bar.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed','false'));setBody(bodyFor(st.kg,R,st))});
+/* weight journey: tap a point, or play from the first weight to now, and the 3D body changes with it */
+let wPlayT=null;
+const wShow=kg=>{BM.dash.m='pick';BM.dash.kg=Math.round(kg*2)/2;renderBodyBar(null,'dash')};
+document.addEventListener('click',e=>{const pt=e.target.closest('[data-wpt]');if(pt){wShow(+pt.dataset.wpt);$('#stageDash')&&$('#stageDash').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(!e.target.closest('[data-wplay]'))return;const sw=weights.slice().sort((a,b)=>a.d<b.d?-1:1);if(sw.length<2)return;clearInterval(wPlayT);
+ $('#stageDash')&&$('#stageDash').scrollIntoView({behavior:'smooth',block:'center'});const a=sw[0].kg,b=sw[sw.length-1].kg,t0=performance.now(),dur=3500;
+ wPlayT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/dur);wShow(a+(b-a)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2));if(k>=1){clearInterval(wPlayT);BM.dash.m='now';BM.dash.kg=null;setTimeout(()=>renderBodyBar(null,'dash'),1200)}},60)});
+/* daily reminders: water, workout, weight. In the Android app they are scheduled with the phone's own
+   notifications (they come even when the app is closed). On the website they can only show while a tab is open. */
+const REM_DEF={water:{on:false,every:2,from:'09:00',to:'21:00'},work:{on:false,at:'17:00'},weight:{on:false,at:'08:00',weekly:true}};
+const remGet=()=>{const r=GS.get('rem',null)||{};return {water:Object.assign({},REM_DEF.water,r.water),work:Object.assign({},REM_DEF.work,r.work),weight:Object.assign({},REM_DEF.weight,r.weight)}};
+const NATIVE=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+const hm=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return [h||0,m||0]};
+function remTimes(r){const out=[];if(r.water.on){const [h0,m0]=hm(r.water.from),[h1,m1]=hm(r.water.to);for(let t=h0*60+m0;t<=h1*60+m1;t+=Math.max(1,r.water.every)*60)out.push({k:'water',h:Math.floor(t/60),m:t%60})}
+ if(r.work.on){const [h,m]=hm(r.work.at);out.push({k:'work',h,m})}if(r.weight.on){const [h,m]=hm(r.weight.at);out.push({k:'weight',h,m,wd:r.weight.weekly?2:0})}return out}
+async function remApply(){const r=remGet(),T=remTimes(r);const LN=NATIVE();
+ if(LN){try{const pend=await LN.getPending();const old=(pend.notifications||[]).filter(n=>n.id>=700&&n.id<800).map(n=>({id:n.id}));if(old.length)await LN.cancel({notifications:old});
+   if(T.length){const p=await LN.requestPermissions();if(p.display!=='granted')return toast(t('rem_denied'));
+    await LN.schedule({notifications:T.map((x,i)=>({id:700+i,title:'SehatFit',body:t('rem_msg_'+x.k),schedule:{on:Object.assign({hour:x.h,minute:x.m},x.wd?{weekday:x.wd}:{}),allowWhileIdle:true}}))})}}catch(e){toast(t('rem_fail'))}return}
+ if(T.length&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}}
+/* website: check every minute while open */
+setInterval(()=>{const r=remGet(),T=remTimes(r);if(!T.length||NATIVE())return;const n=new Date(),key=today(),done=GS.get('remDone',{});if(done.d!==key){done.d=key;done.s=[]}
+ for(const x of T){if(x.wd&&n.getDay()!==1)continue;const id=x.k+x.h+':'+x.m;if(done.s.includes(id))continue;if(n.getHours()*60+n.getMinutes()<x.h*60+x.m)continue;
+  if(n.getHours()*60+n.getMinutes()-(x.h*60+x.m)>30){done.s.push(id);continue}done.s.push(id);const msg=t('rem_msg_'+x.k);
+  if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(g=>g.showNotification('SehatFit',{body:msg,icon:'icon.svg'})).catch(()=>toast(msg));else toast(msg)}
+ GS.set('remDone',done)},60000);
+function remCard(){const r=remGet(),nat=!!NATIVE();
+ const tog=(k,lab)=>`<label class="remRow"><input type="checkbox" data-rem="${k}.on" ${r[k].on?'checked':''}> <span>${lab}</span></label>`;
+ return `<div class="card rem" style="--i:9"><h2>${t('rem_h')}</h2>
+  ${tog('water',t('rem_water'))}<div class="row remSub"><label>${t('rem_every')} <select data-rem="water.every">${[1,2,3].map(h=>`<option value="${h}" ${r.water.every==h?'selected':''}>${h} h</option>`).join('')}</select></label><label>${t('rem_from')} <input type="time" data-rem="water.from" value="${r.water.from}"></label><label>${t('rem_to')} <input type="time" data-rem="water.to" value="${r.water.to}"></label></div>
+  ${tog('work',t('rem_work'))}<div class="row remSub"><label>${t('rem_at')} <input type="time" data-rem="work.at" value="${r.work.at}"></label></div>
+  ${tog('weight',t('rem_weight'))}<div class="row remSub"><label>${t('rem_at')} <input type="time" data-rem="weight.at" value="${r.weight.at}"></label><label class="remRow"><input type="checkbox" data-rem="weight.weekly" ${r.weight.weekly?'checked':''}> ${t('rem_weekly')}</label></div>
+  <p class="mut" style="font-size:12px">${t(nat?'rem_note_app':'rem_note_web')}</p></div>`}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-rem]');if(!el)return;const [k,f]=el.dataset.rem.split('.');const r=remGet();
+ r[k][f]=el.type==='checkbox'?el.checked:f==='every'?+el.value:el.value;GS.set('rem',r);remApply();toast(t('saved'))});
+setTimeout(()=>{try{remApply()}catch(e){}},1500);
+/* watch guide: every watch reaches the app through Android Health Connect; this lists the steps per brand */
+const WATCH_STEPS={samsung:['w_s1','w_s2','w_s3','w_app'],wearos:['w_w1','w_w2','w_app'],fitbit:['w_f1','w_f2','w_app'],huawei:['w_h1','w_h2','w_h3','w_app'],xiaomi:['w_x1','w_x2','w_app'],garmin:['w_g1','w_g2','w_app']};
+function renderWatch(){const sel=$('#watchSel');if(!sel)return;const k=sel.value||'samsung';$('#watchSteps').innerHTML=WATCH_STEPS[k].map(x=>`<li>${esc(t(x))}</li>`).join('');$('#watchNote').textContent=t(NATIVE()?'w_note_app':'w_note_web')}
+document.addEventListener('change',e=>{if(e.target.id==='watchSel'){GS.set('watch',e.target.value);renderWatch()}});
+setTimeout(()=>{const s=$('#watchSel');if(s){s.value=GS.get('watch','samsung');renderWatch()}},300);
 function onDashNext(){const n=(cur+1)%EXD.length;setEx(n);dashLabel()}
 function dashLabel(){const x=exT(EXD[cur]);$('#dEx').innerHTML=esc(x.n)+(LANG==='en'?'':`<small class="exEn"> · ${esc(EXD[cur].en)}</small>`);$('#dEx').title=x.n;$('#dExBtn').dataset.ex=cur}
 
@@ -431,9 +476,10 @@ function renderDiet(){
   <div class="bar" style="height:6px"><i style="width:${ep}%;background:${ep>105?'var(--warn)':'var(--ok)'}"></i></div>
   <div class="row"><span class="mut">${t('eaten')}: ${nb(eaten)} kcal</span><button type="button" class="btn sm" data-ate="${x.m}">${t('ate_this')}</button></div></div>`}).join('');
  const eat=kcalOn(d),pe=protOn(d);
- $('#dietToday').innerHTML=`<div class="row" style="flex-wrap:nowrap">${ring(eat/R.goal,eat>R.goal*1.05?'#e8a317':'#1fa968',fmt(eat))}<div><p>${t('of_goal_kcal',nb(R.goal))}</p><p class="mut">${t('left_kcal',nb(Math.max(0,R.goal-eat)))}</p><p class="mut">${t('protein')}: ${nb(pe)} / ${R.prot[0]} g</p><p class="mut">${t('water')}: ${nb((water[d]||0)/1000,2)} / ${fmt(R.waterL,1)} L</p></div></div>`;
+ $('#dietToday').innerHTML=`<div class="row" style="flex-wrap:nowrap">${ring(eat/R.goal,eat>R.goal*1.05?'#e8a317':'#1fa968',fmt(eat))}<div><p>${t('of_goal_kcal',nb(R.goal))}</p><p class="mut">${t('left_kcal',nb(Math.max(0,R.goal-eat)))}</p><p class="mut">${t('protein')}: ${nb(pe)} / ${R.prot[0]} g</p><p class="mut">${t('water')}: ${nb((water[d]||0)/1000,2)} / ${fmt(R.waterL,1)} L</p></div></div>
+  <p class="mut">${t('macros_line',nb(carbOn(d)),nb(fatOn(d)))}</p>${eat&&R.tdee?`<p class="${R.tdee-eat>=0?'okTxt':'warnTxt'}">${t(R.tdee-eat>=0?'deficit_line':'over_line',nb(R.tdee),nb(Math.abs(Math.round(R.tdee-eat))))}</p>`:''}<p class="mut" style="font-size:12px">${t('est_note')}</p>`;
  $('#stepsIn').value=steps[d]||'';
- const fl=dayFood(d);$('#foodList').innerHTML=fl.length?fl.map(x=>`<div class="li"><span class="grow">${x.f?fIco(x.f)+' ':''}${t('meal_'+x.m)} · ${esc(x.f?fName(x.f):x.n)}${x.f?' × '+fmt(x.q,1):''}</span><span class="n">${x.kcal} kcal · ${fmt(x.p,1)} g</span><button type="button" data-delf="${food.indexOf(x)}" aria-label="${t('delete')}">×</button></div>`).join(''):`<p class="empty">${t('no_food')}</p>`;
+ const fl=dayFood(d);$('#foodList').innerHTML=fl.length?fl.map(x=>`<div class="li"><span class="grow">${x.f?fIco(x.f)+' ':''}${t('meal_'+x.m)} · ${esc(x.f?fName(x.f):x.n)}${x.f?' × '+fmt(x.q,1):''}</span><span class="n">${x.kcal} kcal · ${fmt(x.p,1)} g P${x.c!=null?' · '+fmt(x.c)+' g C · '+fmt(x.fa||0)+' g F':''}</span><button type="button" data-delf="${food.indexOf(x)}" aria-label="${t('delete')}">×</button></div>`).join(''):`<p class="empty">${t('no_food')}</p>`;
  renderRecord();
 }
 function renderRecord(){
@@ -447,6 +493,15 @@ function bindDiet(){
  $('#fFood').innerHTML=Object.keys(FOOD).map(f=>`<option value="${f}"></option>`).join('')+'<option value=""></option>';
  const sync=()=>{const f=$('#fFood').value;$$('.fCustom').forEach(x=>x.hidden=!!f);$('#fQtyL').hidden=!f;if(f){const q=num($('#fQty').value)||1;$('#fKcal').value=Math.round(FOOD[f][0]*q);$('#fProt').value=Math.round(FOOD[f][1]*q*10)/10}};
  $('#fFood').addEventListener('change',sync);$('#fQty').addEventListener('input',sync);sync();
+ let FT=null;
+ const ftShow=()=>{const o=$('#fTxtOut');if(!FT){o.innerHTML='';return}
+  o.innerHTML=(FT.items.length?`<div class="tbl"><table><thead><tr><th>${t('food')}</th><th>kcal</th><th>P</th><th>C</th><th>F</th></tr></thead><tbody>${FT.items.map(it=>`<tr><td>${esc(fdName(it.food))} × ${fmt(it.qty,1)}</td><td class="n">${fmt(it.v[0])}</td><td class="n">${fmt(it.v[1])}</td><td class="n">${fmt(it.v[2])}</td><td class="n">${fmt(it.v[3])}</td></tr>`).join('')}<tr><th>${t('total')}</th><th class="n">${fmt(FT.tot[0])}</th><th class="n">${fmt(FT.tot[1])}</th><th class="n">${fmt(FT.tot[2])}</th><th class="n">${fmt(FT.tot[3])}</th></tr></tbody></table></div>`:'')
+   +(FT.unknown.length?`<p class="warnTxt">${t('food_unknown',esc(FT.unknown.join(', ')))}</p>`:'')
+   +(FT.items.length?`<div class="row" style="margin-top:6px"><button class="btn" type="button" id="fTxtAdd">${t('add_all')}</button></div>`:'')};
+ $('#fTxtGo').addEventListener('click',()=>{FT=foodParse($('#fTxt').value);if(!FT.items.length&&!FT.unknown.length){FT=null;toast(t('food_text_ph'))}ftShow()});
+ $('#fTxtOut').addEventListener('click',e=>{if(!e.target.closest('#fTxtAdd')||!FT)return;const d=today(),m=$('#fTxtMeal').value;
+  for(const it of FT.items){if(it.food.water){water[d]=(water[d]||0)+Math.round(it.water);continue}food.push({d,m,f:'',n:fdName(it.food)+' × '+fmt(it.qty,1),q:0,kcal:Math.round(it.v[0]),p:Math.round(it.v[1]*10)/10,c:Math.round(it.v[2]),fa:Math.round(it.v[3])})}
+  markDiet(d);save();FT=null;$('#fTxt').value='';ftShow();renderDiet();toast(t('saved'))});
  $('#ff').addEventListener('submit',e=>{e.preventDefault();const f=$('#fFood').value,kc=num($('#fKcal').value);if(kc<=0||kc>5000)return toast(t('bad_value'));const d=today();
   food.push({d,m:$('#fMeal').value,f,n:f?'':($('#fName').value.trim().slice(0,60)||t('food')),q:f?num($('#fQty').value)||1:0,kcal:Math.round(kc),p:Math.round(num($('#fProt').value)*10)/10});markDiet(d);save();$('#fName').value='';renderDiet();toast(t('saved'))});
  $('#dietPlan').addEventListener('click',e=>{const mo=e.target.closest('[data-mo]');if(mo){const m=mo.parentElement.dataset.meal;P.mo=Object.assign({},P.mo,{[m]:+mo.dataset.mo});saveProfile();renderDiet();return}
@@ -713,6 +768,6 @@ if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fit
 else $$('.stage .ph').forEach(p=>{p.removeAttribute('data-i');p.textContent=t('no_webgl')});
 const cro=new ResizeObserver(()=>{if(!$('#v-log').hidden){drawW();drawM();drawC()}});cro.observe($('#wChart'));
 go(cur0());
-if(!me()){if(accounts.length)loginPanel();else wizard(0)}
+if(!me()&&!/[?&]look=1/.test(location.search)){if(accounts.length)loginPanel();else wizard(0)}
 if(online())fbInit();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!inIframe())navigator.serviceWorker.register('sw.js').catch(()=>{});

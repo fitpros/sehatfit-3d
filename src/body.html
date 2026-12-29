@@ -143,7 +143,13 @@
    <div class="card" style="--i:1">
     <h2 data-i="today_food"></h2>
     <div id="dietToday"></div>
-    <form id="ff" class="f" style="margin-top:8px">
+    <div class="ftext" style="margin-top:10px">
+     <label><span data-i="food_text"></span><textarea id="fTxt" rows="2" maxlength="600" data-ip="food_text_ph" data-ia="food_text"></textarea></label>
+     <div class="row" style="margin-top:6px"><select id="fTxtMeal" data-ia="meal" style="flex:1 1 8em"><option value="b" data-i="meal_b"></option><option value="l" data-i="meal_l"></option><option value="s" data-i="meal_s"></option><option value="n" data-i="meal_n"></option></select><button class="btn" type="button" id="fTxtGo" data-i="calc_food"></button></div>
+     <div id="fTxtOut" aria-live="polite"></div>
+    </div>
+    <p class="mut" style="margin-top:10px" data-i="or_pick"></p>
+    <form id="ff" class="f" style="margin-top:4px">
      <label><span data-i="meal"></span><select id="fMeal"><option value="b" data-i="meal_b"></option><option value="l" data-i="meal_l"></option><option value="s" data-i="meal_s"></option><option value="n" data-i="meal_n"></option></select></label>
      <label><span data-i="food"></span><select id="fFood"></select></label>
      <label id="fQtyL"><span data-i="qty"></span><input type="number" inputmode="decimal" id="fQty" value="1" min="0.5" max="10" step="0.5"></label>
@@ -213,7 +219,14 @@
    <div id="sStats"></div>
    <div class="list" id="sList"></div>
   </div>
-  <div class="card" style="--i:4">
+  <div class="card watch" style="--i:4" id="watchCard">
+   <h2 data-i="watch_h"></h2>
+   <p class="mut" data-i="watch_intro"></p>
+   <label><span data-i="watch_pick"></span><select id="watchSel"><option value="samsung">Samsung Galaxy Watch</option><option value="wearos">Wear OS / Pixel Watch</option><option value="fitbit">Fitbit</option><option value="huawei">Huawei / Honor</option><option value="xiaomi">Xiaomi / Amazfit / Redmi</option><option value="garmin">Garmin</option></select></label>
+   <ol id="watchSteps" class="wsteps"></ol>
+   <p class="mut" style="font-size:12px" id="watchNote"></p>
+  </div>
+  <div class="card" style="--i:5">
    <h2 data-i="backup"></h2>
    <p class="mut" data-i="backup_intro"></p>
    <div class="row"><button class="btn soft" type="button" id="bCopy" data-i="copy"></button><button class="btn soft" type="button" id="bDown" data-i="download"></button><button class="btn soft" type="button" id="bImp" data-i="restore"></button><button class="btn soft" type="button" id="bCsv" data-i="csv_file"></button></div>
@@ -224,13 +237,13 @@
 
 <!-- ABOUT -->
 <section id="v-about" class="view wrap" hidden>
- <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v2.9</small></h1>
+ <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v3.0</small></h1>
  <div class="grid aboutGrid">
   <div class="card"><h3 data-i="about_what_h"></h3><p data-i="about_what"></p></div>
   <div class="card"><h3 data-i="about_start"></h3><ol class="aboutList"><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><button class="btn soft sm" type="button" id="welAgain" data-i="about_tour"></button></div>
   <div class="card"><h3 data-i="about_by"></h3><p class="byName">FitPros</p><a class="igBtn" href="https://www.instagram.com/fitfitpros" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>@fitfitpros</span></a></div>
   <div class="card"><h3 data-i="about_soon"></h3><ul class="aboutList"><li data-i="soon_1"></li><li data-i="soon_2"></li><li data-i="soon_3"></li></ul></div>
-  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v2.9</p></div>
+  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v3.0</p></div>
  </div>
 </section>
 
@@ -274,7 +287,7 @@
   <li>Protein 1.2–1.6 g/kg; water ≈ 35 ml/kg; 1 kg fat ≈ 7,700 kcal. Energy use: Compendium of Physical Activities (MET).</li>
   <li>WHO Guidelines on Physical Activity, 2020.</li>
  </ul></details>
- <p class="mut" style="margin-top:8px"><span class="adm-only" hidden>SehatFit 3D · v2.9 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · </span><span class="nadm">Created by </span>FitPros · <button type="button" class="lnk" data-sec data-i="sec_btn"></button></p>
+ <p class="mut" style="margin-top:8px"><span class="adm-only" hidden>SehatFit 3D · v3.0 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · </span><span class="nadm">Created by </span>FitPros · <button type="button" class="lnk" data-sec data-i="sec_btn"></button></p>
 <dialog id="secDlg" class="card" style="max-width:34em"><h3 id="secT"></h3><ul id="secL" style="line-height:1.55;padding-inline-start:1.2em"></ul><form method="dialog"><button class="btn wide" id="secC"></button></form></dialog>
 </footer>
 
