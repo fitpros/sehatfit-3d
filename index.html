@@ -270,6 +270,7 @@ body.lock{overflow:hidden}
 .start ol{margin:6px 0}
 .annBar{display:flex;align-items:center;gap:10px;max-width:1180px;margin:10px auto 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#ffc414 26%,var(--card));font-size:15px}
 .annBar[hidden]{display:none}.annBar .grow{flex:1;white-space:pre-line}.annBar .ai{font-size:20px}.annBar .x{position:static;background:none;border:0;font-size:22px;cursor:pointer;color:inherit;line-height:1}
+.admSum{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-bottom:12px}.admSum h3{margin:0 0 2px;font-size:16px}.admChart{width:100%;height:auto;display:block;color:var(--ink);margin-top:4px}
 .admCards{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));margin-bottom:10px}
 .admTools{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:12px;align-items:start}
 .admTools textarea{width:100%;font:inherit;border-radius:10px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:inherit;resize:vertical}
@@ -510,13 +511,13 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
 
 <!-- ABOUT -->
 <section id="v-about" class="view wrap" hidden>
- <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v2.4</small></h1>
+ <h1 class="vh"><span data-i="about_h"></span> <small class="sub">v2.5</small></h1>
  <div class="grid aboutGrid">
   <div class="card"><h3 data-i="about_what_h"></h3><p data-i="about_what"></p></div>
   <div class="card"><h3 data-i="about_start"></h3><ol class="aboutList"><li data-i="wel_1"></li><li data-i="wel_2"></li><li data-i="wel_3"></li></ol><button class="btn soft sm" type="button" id="welAgain" data-i="about_tour"></button></div>
   <div class="card"><h3 data-i="about_by"></h3><p class="byName">FitPros</p><a class="igBtn" href="https://www.instagram.com/fitfitpros" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>@fitfitpros</span></a></div>
   <div class="card"><h3 data-i="about_soon"></h3><ul class="aboutList"><li data-i="soon_1"></li><li data-i="soon_2"></li><li data-i="soon_3"></li></ul></div>
-  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v2.4</p></div>
+  <div class="card"><p class="disc"><b data-i="important"></b> <span data-i="disclaimer"></span></p><p class="mut" style="margin-top:8px">SehatFit 3D · v2.5</p></div>
  </div>
 </section>
 
@@ -560,7 +561,7 @@ label.chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:1
   <li>Protein 1.2–1.6 g/kg; water ≈ 35 ml/kg; 1 kg fat ≈ 7,700 kcal. Energy use: Compendium of Physical Activities (MET).</li>
   <li>WHO Guidelines on Physical Activity, 2020.</li>
  </ul></details>
- <p class="mut" style="margin-top:8px">SehatFit 3D · v2.4 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · Engineer Imran · FitPros</p>
+ <p class="mut" style="margin-top:8px">SehatFit 3D · v2.5 · <button type="button" class="lnk" data-go="about" data-i="about_h"></button> · Engineer Imran · FitPros</p>
 </footer>
 
 <nav class="tabs" data-ia="sections">
@@ -1063,7 +1064,15 @@ cb_h:["آپ کے جسم کی شکل","Your body shape","شكل جسمك","Votre 
 cb_note:["یہ آپ کے نمبروں سے بنی ایک اندازاً 3D تصویر ہے۔ ہر جسم مختلف ہوتا ہے۔ گھمانے کے لیے انگلی سے کھینچیں، اور ہدف والی شکل بھی دیکھیں۔","A rough 3D picture from your numbers. Every body is different. Drag to turn it, and tap Goal to see your goal shape.","صورة ثلاثية الأبعاد تقريبية من أرقامك. كل جسم مختلف. اسحب لتدويرها، واضغط الهدف لرؤية شكل هدفك.","Une image 3D approximative d’après vos chiffres. Chaque corps est différent. Faites glisser pour la tourner et touchez Objectif pour voir votre silhouette cible.","Rakamlarınızdan yaklaşık bir 3D görünüm. Her beden farklıdır. Döndürmek için sürükleyin, hedef şeklinizi görmek için Hedef'e dokunun.","Примерная 3D-фигура по вашим данным. Все тела разные. Потяните, чтобы повернуть, и нажмите «Цель», чтобы увидеть фигуру цели."],
 forgot_pw:["پاس ورڈ بھول گئے؟","Forgot password?","نسيت كلمة المرور؟","Mot de passe oublié ?","Şifremi unuttum","Забыли пароль?"],
 reset_need_email:["پہلے اوپر اپنی ای میل لکھیں، پھر \"پاس ورڈ بھول گئے؟\" دبائیں۔","First type your email above, then tap \"Forgot password?\".","اكتب بريدك أولاً في الأعلى، ثم اضغط \"نسيت كلمة المرور؟\".","Saisissez d’abord votre e-mail ci-dessus, puis touchez « Mot de passe oublié ? ».","Önce yukarıya e-postanızı yazın, sonra \"Şifremi unuttum\"a dokunun.","Сначала введите почту выше, затем нажмите «Забыли пароль?»."],
-reset_sent:["اگر {0} پر اکاؤنٹ ہے تو نیا پاس ورڈ بنانے کی ای میل بھیج دی ہے۔ Spam بھی دیکھیں۔","If {0} has an account, a reset email is on its way. Check Spam too.","إذا كان لـ {0} حساب، فقد أُرسل بريد لإعادة التعيين. تحقق من البريد العشوائي أيضاً.","Si {0} a un compte, un e-mail de réinitialisation est envoyé. Vérifiez aussi les spams.","{0} için hesap varsa sıfırlama e-postası gönderildi. Spam klasörünü de kontrol edin.","Если у {0} есть аккаунт, письмо для сброса отправлено. Проверьте и «Спам»."]
+reset_sent:["اگر {0} پر اکاؤنٹ ہے تو نیا پاس ورڈ بنانے کی ای میل بھیج دی ہے۔ Spam بھی دیکھیں۔","If {0} has an account, a reset email is on its way. Check Spam too.","إذا كان لـ {0} حساب، فقد أُرسل بريد لإعادة التعيين. تحقق من البريد العشوائي أيضاً.","Si {0} a un compte, un e-mail de réinitialisation est envoyé. Vérifiez aussi les spams.","{0} için hesap varsa sıfırlama e-postası gönderildi. Spam klasörünü de kontrol edin.","Если у {0} есть аккаунт, письмо для сброса отправлено. Проверьте и «Спам»."],
+adm_today:["آج ایکٹو یوزرز","Active today","النشطون اليوم","Actifs aujourd’hui","Bugün aktif","Активны сегодня"],
+adm_daily14:["ہر دن کتنے یوزرز آئے، پچھلے 14 دن","Users active each day, last 14 days","المستخدمون النشطون يومياً، آخر 14 يوماً","Utilisateurs actifs par jour, 14 derniers jours","Her gün aktif kullanıcı, son 14 gün","Активные по дням, 14 дней"],
+adm_signups14:["نئے سائن اپ، پچھلے 14 دن","New sign-ups, last 14 days","تسجيلات جديدة، آخر 14 يوماً","Nouvelles inscriptions, 14 derniers jours","Yeni kayıtlar, son 14 gün","Новые регистрации, 14 дней"],
+adm_bmi8:["اوسط BMI، پچھلے 8 ہفتے","Average BMI, last 8 weeks","متوسط BMI، آخر 8 أسابيع","IMC moyen, 8 dernières semaines","Ortalama BMI, son 8 hafta","Средний ИМТ, 8 недель"],
+adm_bmi_change:["شروع سے اوسط BMI میں تبدیلی: {0}","Average BMI change since start: {0}","متوسط تغير BMI منذ البداية: {0}","Variation moyenne de l’IMC depuis le début : {0}","Başlangıçtan beri ortalama BMI değişimi: {0}","Среднее изменение ИМТ с начала: {0}"],
+adm_8w_ago:["8 ہفتے پہلے","8 weeks ago","قبل 8 أسابيع","il y a 8 sem.","8 hafta önce","8 нед. назад"],
+adm_this_week:["یہ ہفتہ","This week","هذا الأسبوع","Cette semaine","Bu hafta","Эта неделя"],
+adm_no_bmi:["ابھی وزن کا ریکارڈ کافی نہیں۔","Not enough weight records yet.","لا توجد سجلات وزن كافية بعد.","Pas encore assez de pesées.","Henüz yeterli kilo kaydı yok.","Пока мало записей веса."]
 };
 function t(k,...a){const r=TX[k];let s=r?(r[LI[LANG]]||r[1]):k;return a.length?s.replace(/\{(\d)\}/g,(m,i)=>a[i]!=null?a[i]:''):s}
 function applyLang(){
@@ -1582,100 +1591,161 @@ function loop(now){
 }
 
 /* ---------- realistic human (MakeHuman CC0 mesh) driven by the procedural rig ----------
-   models/<female|male>.bin: built by tools/build_mh.py from MakeHuman CC0 assets (mesh, targets, skeleton, weights).
-   The old shape-based figure stays as the fallback if a model can't load. */
+   models/<female|male>.bin is built by tools/build_mh.py from MakeHuman CC0 assets (mesh, targets, skeleton, weights).
+   Clothes and hair are thin shells over the body; their edges (hems, neckline, hairline) are drawn in the shader
+   from the body's rest shape, so they stay clean whatever the mesh triangles are. The old shape-based figure stays
+   as the fallback if a model can't load. */
 const HUM={cur:null,cache:{},want:null,old:null};
 const MUSID=['','chest','back','abs','glute','delt','traps','uarm','farm','thigh','calf'];
 function humFetch(g){
  if(!HUM.cache[g])HUM.cache[g]=fetch('models/'+g+'.bin').then(r=>{if(!r.ok)throw new Error('http');return r.arrayBuffer()}).then(b=>humBuild(b,g)).catch(()=>{delete HUM.cache[g];return null});
  return HUM.cache[g];
 }
+const lin=h=>new T.Color(h).convertSRGBToLinear();
+/* shared GLSL: regions on the rest (bind-pose) body, in model space */
+const HUM_GLSL=`
+uniform vec3 uEyeL,uEyeR,uMouth,uHead,uNeck,uShL,uElL,uShR,uElR,uHip,uKnee,uAnk;uniform float uFem;
+float hairLine(vec3 p){float ey=uEyeL.y;float a=abs(atan(p.x,p.z-uHead.z))/3.14159;
+ float fr=ey+mix(.066,.06,uFem),sd=ey+.03,bk=ey+mix(-.05,-.075,uFem);
+ float y=mix(fr,sd,smoothstep(.12,.45,a));return mix(y,bk,smoothstep(.55,.85,a));}
+float isHair(vec3 p){if(p.y<uNeck.y+.03)return 0.;if(abs(p.x)>.066&&p.y<uEyeL.y+.03)return 0.;return step(hairLine(p),p.y);}
+float armT(vec3 p,vec3 sh,vec3 el,out float r){vec3 A=normalize(el-sh);float t=dot(p-sh,A);r=length((p-sh)-A*t);return t;}
+float isTop(vec3 p){
+ float rl,rr;float tl=armT(p,uShL,uElL,rl),tr=armT(p,uShR,uElR,rr);
+ bool armL=tl>.025&&rl<.075,armR=tr>.025&&rr<.075;
+ float hem=uHip.y+mix(.03,.06,uFem);if(p.y<hem)return 0.;
+ if(uFem<.5){if(armL)return step(tl,.125);if(armR)return step(tr,.125);}
+ else{if(armL||armR)return 0.;if(abs(p.x)>abs(uShL.x)-.035&&p.y>uShL.y-.085)return 0.;}
+ float front=clamp((p.z-uNeck.z)/.06,0.,1.)*(1.-smoothstep(.03,.075,abs(p.x)));
+ float back=clamp((uNeck.z-p.z)/.06,0.,1.)*(1.-smoothstep(.03,.08,abs(p.x)));
+ float nl=uNeck.y-.012-mix(.03,.075,uFem)*front-mix(.0,.03,uFem)*back;
+ if(uFem>.5&&abs(p.x)>.075&&p.y>uShL.y-.02)return 0.;
+ return step(p.y,nl);}
+float isBottom(vec3 p){float top=uHip.y+.085;float bot=uFem<.5?uKnee.y+.075:uAnk.y+.16;return step(bot,p.y)*step(p.y,top);}
+float isShoe(vec3 p){return step(p.y,uAnk.y+.028);}
+`;
+function humMat(kind,U,opts){
+ const m=new T.MeshStandardMaterial(Object.assign({skinning:true,morphTargets:true,morphNormals:true,roughness:.6,metalness:0},opts||{}));
+ m.onBeforeCompile=sh=>{for(const k in U)sh.uniforms[k]=U[k];
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float muscle;uniform float hlOn[12];varying float vOn;varying vec3 vRest;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvOn=hlOn[int(muscle+.5)];vRest=position;');
+  const frag=`{float on=smoothstep(.25,.75,vOn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.77,.08),.55*on);totalEmissiveRadiance+=vec3(1.,.64,0.)*hlAmt*on;}`;
+  let pre='';
+  if(kind==='body')pre=`{vec3 p=vRest;
+   for(int s=0;s<2;s++){vec3 e=s==0?uEyeL:uEyeR;float dx=(p.x-e.x)*sign(e.x),dy=p.y-e.y;
+    float yc=.0205+.0045*(1.-pow((dx-.004)/.022,2.));float th=mix(.0036,.0026,uFem)*(1.-.55*smoothstep(-.005,.024,dx));
+    float b=smoothstep(th,th*.45,abs(dy-yc))*smoothstep(-.019,-.013,dx)*smoothstep(.027,.02,dx)*step(e.z-.025,p.z);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.012,.009),b*.92);}
+   {vec3 m=uMouth;float dx=p.x-m.x,dy=p.y-m.y;float w=mix(.0235,.022,uFem);float hh=dy>0.?.0052:.0064;float d=(dx*dx)/(w*w)+(dy*dy)/(hh*hh);
+    float l=smoothstep(1.,.72,d)*step(m.z-.016,p.z);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.12,.1),vec3(.5,.12,.14),uFem),l*mix(.4,.6,uFem));}
+   float hz=isHair(p)*smoothstep(.0,.012,p.y-hairLine(p));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.009,.008),hz*.85);}`;
+  if(kind==='hair')pre=`{vec3 p=vRest;if(isHair(p)<.5)discard;float a=atan(p.x,p.z-uHead.z);
+   float st=.82+.18*sin(a*140.+p.y*40.)*sin(a*57.+p.y*90.);diffuseColor.rgb*=st;}`;
+  if(kind==='top')pre=`{vec3 p=vRest;if(isTop(p)<.5)discard;
+   float rl,rr;float tl=armT(p,uShL,uElL,rl),tr=armT(p,uShR,uElR,rr);
+   float hemB=smoothstep(.018,.008,p.y-(uHip.y+mix(.03,.06,uFem)));float sl=uFem<.5?max(smoothstep(.1,.115,tl)*step(rl,.075),smoothstep(.1,.115,tr)*step(rr,.075)):0.;
+   diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,max(hemB,sl));}`;
+  if(kind==='bottom')pre=`{vec3 p=vRest;if(isBottom(p)<.5)discard;float side=smoothstep(.012,.004,abs(abs(p.x)-(abs(uHip.x)+.075)))*step(abs(p.z-uHip.z),.03);
+   diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,side*.9);}`;
+  if(kind==='shoe')pre=`{vec3 p=vRest;if(isShoe(p)<.5)discard;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.035,.045),step(p.y,.016));
+   diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,smoothstep(.004,.0,abs(p.y-.03))*.9);}`;
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float hlAmt;uniform vec3 uAcc;varying float vOn;varying vec3 vRest;'+HUM_GLSL)
+   .replace('#include <color_fragment>','#include <color_fragment>\n'+pre)
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(kind==='hair'||kind==='shoe'?'':frag))};
+ m.customProgramCacheKey=()=>'sfHuman-'+kind;m.userData.kind=kind;
+ return m;
+}
 function humBuild(buf,g){
- const dv=new DataView(buf),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));
+ const hl=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));
  let o=4+hl;const n=H.v,nt=H.t;const take=(Ctor,len)=>{const a=new Ctor(buf.slice(o,o+len*Ctor.BYTES_PER_ELEMENT));o+=len*Ctor.BYTES_PER_ELEMENT;o+=(4-o%4)%4;return a};
  const qp=take(Int16Array,n*3),md=H.morphs.map(()=>take(Int16Array,n*3)),idx=take(Uint16Array,nt*3),si=take(Uint8Array,n*4),sw=take(Uint8Array,n*4),col=take(Uint8Array,n*3),mus=take(Uint8Array,n);
- const Jw=H.joints,jp=k=>Jw[k][0];
- // scale so the leg (hip to ankle) is as long as the rig's leg: floors, benches and pedals stay where they are
+ const Jw=H.joints,jp0=k=>Jw[k][0];
  const d3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
- const sc=.85/(d3(jp('thigh.L'),jp('shin.L'))+d3(jp('shin.L'),jp('foot.L')));
+ const sc=.85/(d3(jp0('thigh.L'),jp0('shin.L'))+d3(jp0('shin.L'),jp0('foot.L')));
+ const V3=a=>new T.Vector3(a[0],a[1],a[2]).multiplyScalar(sc);
  const pos=new Float32Array(n*3);for(let i=0;i<n*3;i++)pos[i]=qp[i]*H.qp*sc;
  const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.BufferAttribute(pos,3));
- geo.setIndex(new T.BufferAttribute(idx,1));
- geo.setAttribute('skinIndex',new T.Uint8BufferAttribute(si,4));
- geo.setAttribute('skinWeight',new T.Uint8BufferAttribute(sw,4,true));
+ geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setIndex(new T.BufferAttribute(idx,1));
+ geo.setAttribute('skinIndex',new T.Uint8BufferAttribute(si,4));geo.setAttribute('skinWeight',new T.Uint8BufferAttribute(sw,4,true));
  geo.setAttribute('color',new T.Uint8BufferAttribute(col,3,true));
- geo.setAttribute('muscle',new T.BufferAttribute(new Float32Array(mus),1));
- geo.computeVertexNormals();
- const nrm=geo.attributes.normal.array;
+ const musF=new Float32Array(n);for(let i=0;i<n;i++)musF[i]=mus[i]===11?0:mus[i];geo.setAttribute('muscle',new T.BufferAttribute(musF,1));
+ geo.computeVertexNormals();const nrm=geo.attributes.normal.array;
  const mp=[],mn=[];
  for(const m of md){const d=new Float32Array(n*3);for(let i=0;i<n*3;i++)d[i]=m[i]*H.qd*sc;
   const tg=new T.BufferGeometry();const p2=new Float32Array(n*3);for(let i=0;i<n*3;i++)p2[i]=pos[i]+d[i];tg.setAttribute('position',new T.BufferAttribute(p2,3));tg.setIndex(geo.index);tg.computeVertexNormals();
   const dn=tg.attributes.normal.array,nd=new Float32Array(n*3);for(let i=0;i<n*3;i++)nd[i]=dn[i]-nrm[i];tg.dispose();
   mp.push(new T.BufferAttribute(d,3));mn.push(new T.BufferAttribute(nd,3))}
  geo.morphAttributes.position=mp;geo.morphAttributes.normal=mn;geo.morphTargetsRelative=true;
- // material: vertex colours + yellow glow on the muscles that the exercise works
- const U={hlOn:{value:new Float32Array(12)},hlAmt:{value:.5}};
- const mat=new T.MeshStandardMaterial({vertexColors:true,skinning:true,morphTargets:true,morphNormals:true,roughness:.58,metalness:0});
- mat.onBeforeCompile=sh=>{sh.uniforms.hlOn=U.hlOn;sh.uniforms.hlAmt=U.hlAmt;
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float muscle;uniform float hlOn[12];varying float vOn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOn=hlOn[int(muscle+.5)];');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float hlAmt;varying float vOn;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
- {float on=smoothstep(.25,.75,vOn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.77,.08),.55*on);totalEmissiveRadiance+=vec3(1.,.64,0.)*hlAmt*on;}`)};
- mat.customProgramCacheKey=()=>'sfHuman';
- // bones: rest = no rotation, placed at the MakeHuman joint heads
- const bones=H.bones.map(()=>new T.Bone()),wpos=H.bones.map(b=>new T.Vector3(...jp(b)).multiplyScalar(sc));
+ // landmarks for the painted regions
+ const fem=g==='female'?1:0,L={eyeL:V3(H.eyes.L),eyeR:V3(H.eyes.R),mouth:V3(jp0('mouth')),head:V3(jp0('head')),neck:V3(jp0('neck')),shL:V3(jp0('uarm.L')),elL:V3(jp0('farm.L')),shR:V3(jp0('uarm.R')),elR:V3(jp0('farm.R')),hip:V3(jp0('thigh.L')),knee:V3(jp0('shin.L')),ank:V3(jp0('foot.L'))};
+ const U={hlOn:{value:new Float32Array(12)},hlAmt:{value:.5},uFem:{value:fem},uAcc:{value:lin(0xff6b1a)},
+  uEyeL:{value:L.eyeL},uEyeR:{value:L.eyeR},uMouth:{value:L.mouth},uHead:{value:L.head},uNeck:{value:L.neck},uShL:{value:L.shL},uElL:{value:L.elL},uShR:{value:L.shR},uElR:{value:L.elR},uHip:{value:L.hip},uKnee:{value:L.knee},uAnk:{value:L.ank}};
+ const mat=humMat('body',U,{vertexColors:true,roughness:.56});
+ const bones=H.bones.map(()=>new T.Bone()),wpos=H.bones.map(b=>V3(jp0(b)));
  H.bones.forEach((b,i)=>{const p=H.parent[i];if(p==null){bones[i].position.copy(wpos[i])}else{const pi=H.bones.indexOf(p);bones[pi].add(bones[i]);bones[i].position.copy(wpos[i]).sub(wpos[pi])}});
  const mesh=new T.SkinnedMesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
- mesh.add(bones[0]);mesh.bind(new T.Skeleton(bones));
- mesh.morphTargetInfluences=[0,0,0];
- const bi=k=>H.bones.indexOf(k);
- // eyes (white, iris, pupil), so the face looks alive
- const eyeW=new T.MeshStandardMaterial({color:0xf4f1ec,roughness:.25}),iris=new T.MeshStandardMaterial({color:g==='female'?0x5a3a22:0x3b2a1d,roughness:.3}),pup=new T.MeshBasicMaterial({color:0x080808});
+ mesh.add(bones[0]);mesh.bind(new T.Skeleton(bones));mesh.morphTargetInfluences=[0,0,0];
+ const bi=k=>H.bones.indexOf(k),dom=i=>H.bones[si[i*4]].split('.')[0];
+ // JS twin of the GLSL hairline (shell thickness fades to zero at the hairline)
+ const ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
+ const hairLine=(x,y,z)=>{const ey=L.eyeL.y,a=Math.abs(Math.atan2(x,z-L.head.z))/Math.PI;
+  const fr=ey+(fem?.06:.066),sd=ey+.03,bk=ey+(fem?-.075:-.05);const yy=fr+(sd-fr)*ss(.12,.45,a);return yy+(bk-yy)*ss(.55,.85,a)};
+ const shells=[];
+ const shell=(kind,sel,off,matOpts)=>{
+  const map=new Int32Array(n).fill(-1),P=[],S=[],W=[],M=[],MP=[[],[],[]],MN=[[],[],[]],I=[];let k=0;
+  for(let t=0;t<nt;t++){const a=idx[t*3],b=idx[t*3+1],c=idx[t*3+2];if(!(sel(a)&&sel(b)&&sel(c)))continue;
+   for(const v of [a,b,c]){if(map[v]<0){map[v]=k++;const f=off(v);for(let j=0;j<3;j++)P.push(pos[v*3+j]+nrm[v*3+j]*f);for(let j=0;j<4;j++){S.push(si[v*4+j]);W.push(sw[v*4+j])}M.push(musF[v]);
+     for(let q=0;q<3;q++)for(let j=0;j<3;j++){MP[q].push(mp[q].array[v*3+j]);MN[q].push(mn[q].array[v*3+j])}}I.push(map[v])}}
+  if(!k)return null;
+  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(P,3));sg.setAttribute('skinIndex',new T.Uint8BufferAttribute(S,4));sg.setAttribute('skinWeight',new T.Uint8BufferAttribute(W,4,true));sg.setAttribute('muscle',new T.Float32BufferAttribute(M,1));
+  sg.setIndex(I);sg.computeVertexNormals();sg.morphAttributes.position=MP.map(a=>new T.Float32BufferAttribute(a,3));sg.morphAttributes.normal=MN.map(a=>new T.Float32BufferAttribute(a,3));sg.morphTargetsRelative=true;
+  const sm=new T.SkinnedMesh(sg,humMat(kind,U,matOpts));sm.castShadow=true;sm.receiveShadow=true;sm.frustumCulled=false;sm.morphTargetInfluences=[0,0,0];mesh.add(sm);sm.bind(mesh.skeleton);shells.push(sm);return sm};
+ const px=i=>pos[i*3],py=i=>pos[i*3+1],pz=i=>pos[i*3+2];
+ // hair: thicker on top, thin at the hairline
+ shell('hair',i=>(dom(i)==='head'||dom(i)==='neck')&&py(i)>hairLine(px(i),py(i),pz(i))-.02&&py(i)>L.neck.y+.02,
+  i=>{const h=py(i)-hairLine(px(i),py(i),pz(i));const ramp=Math.max(0,Math.min(1,h/.03));const top=Math.max(0,Math.min(1,(py(i)-L.eyeL.y-.05)/.05));return ramp*(fem?.009+.006*top:.0045+.011*top+(pz(i)>L.head.z+.04?.004*top:0))},
+  {color:lin(fem?0x16110e:0x120e0c),roughness:.5});
+ shell('top',i=>['chest','spine','clav','neck','uarm','hips'].includes(dom(i)),()=>fem?.0035:.005,{color:lin(fem?0xe2405f:0x1f3a5f),roughness:.78});
+ shell('bottom',i=>['hips','thigh','shin','spine'].includes(dom(i)),()=>fem?.003:.0055,{color:lin(fem?0x15161b:0x17191e),roughness:.82});
+ shell('shoe',i=>['foot','shin'].includes(dom(i))&&py(i)<L.ank.y+.05,()=>.006,{color:lin(0xf1f2f4),roughness:.55});
+ mesh.userData.shells=shells;
+ // eyes (white, iris, pupil)
+ const eyeW=new T.MeshStandardMaterial({color:lin(0xf2efe9),roughness:.2}),iris=new T.MeshStandardMaterial({color:lin(fem?0x4a2c17:0x3a2414),roughness:.25}),pup=new T.MeshBasicMaterial({color:0x050505});
  const headB=bones[bi('head')];
- for(const s of ['L','R']){const e=new T.Vector3(...H.eyes[s]).multiplyScalar(sc).sub(wpos[bi('head')]);const gq=new T.Group();gq.position.copy(e);headB.add(gq);
-  const r=.0118*sc;const ball=new T.Mesh(new T.SphereGeometry(r,20,14),eyeW);gq.add(ball);
-  const ir=new T.Mesh(new T.CircleGeometry(r*.5,20),iris);ir.position.z=r*.985;gq.add(ir);
-  const pp=new T.Mesh(new T.CircleGeometry(r*.22,14),pup);pp.position.z=r*.99;gq.add(pp)}
- // hair: a thin shell over the scalp, plus a ponytail for the female character
- const hairMat=new T.MeshStandardMaterial({color:0x1c140e,roughness:.85,skinning:true,morphTargets:true,morphNormals:true});
- {const isH=i=>mus[i]===11;const off=g==='female'?.009:.004;
-  const map=new Int32Array(n).fill(-1),hp=[],hs=[],hw=[],hm=[[],[],[]],hmn=[[],[],[]],ti=[];let k=0;
-  for(let t=0;t<nt;t++){const a=idx[t*3],b=idx[t*3+1],c=idx[t*3+2];if(!(isH(a)&&isH(b)&&isH(c)))continue;
-   for(const v of [a,b,c]){if(map[v]<0){map[v]=k++;for(let j=0;j<3;j++)hp.push(pos[v*3+j]+nrm[v*3+j]*off);for(let j=0;j<4;j++){hs.push(si[v*4+j]);hw.push(sw[v*4+j])}
-     for(let m=0;m<3;m++)for(let j=0;j<3;j++){hm[m].push(mp[m].array[v*3+j]);hmn[m].push(mn[m].array[v*3+j])}}ti.push(map[v])}}
-  if(k){const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(hp,3));hg.setAttribute('skinIndex',new T.Uint8BufferAttribute(hs,4));hg.setAttribute('skinWeight',new T.Uint8BufferAttribute(hw,4,true));hg.setIndex(ti);hg.computeVertexNormals();
-   hg.morphAttributes.position=hm.map(a=>new T.Float32BufferAttribute(a,3));hg.morphAttributes.normal=hmn.map(a=>new T.Float32BufferAttribute(a,3));hg.morphTargetsRelative=true;
-   const hair=new T.SkinnedMesh(hg,hairMat);hair.castShadow=true;hair.frustumCulled=false;hair.morphTargetInfluences=[0,0,0];mesh.add(hair);hair.bind(mesh.skeleton);mesh.userData.hair=hair}}
- if(g==='female'){const hd=wpos[bi('head')],tl=new T.Vector3(...Jw.head[1]).multiplyScalar(sc);const top=tl.y-hd.y;
-  const pt=new T.Group();pt.position.set(0,top*.55,-.085*sc);pt.rotation.x=.5;headB.add(pt);
-  const tie=new T.Mesh(new T.CylinderGeometry(.016,.016,.02,12),new T.MeshStandardMaterial({color:0xe2405f,roughness:.5}));pt.add(tie);
-  const tail=new T.Mesh(new T.CylinderGeometry(.03,.008,.2,14),hairMat.clone());tail.material.skinning=false;tail.material.morphTargets=false;tail.material.morphNormals=false;tail.position.y=-.1;tail.scale.z=.7;tail.castShadow=true;pt.add(tail);
-  const bun=new T.Mesh(new T.SphereGeometry(.03,14,10),tail.material);bun.position.y=.006;bun.scale.set(1,.8,.85);pt.add(bun)}
- // map rig joints -> bones; A = rotation that turns the MakeHuman rest limb into the rig's rest limb
+ for(const s of ['L','R']){const e=V3(H.eyes[s]).sub(wpos[bi('head')]);const gq=new T.Group();gq.position.copy(e);headB.add(gq);
+  const r=.0118*sc;gq.add(new T.Mesh(new T.SphereGeometry(r,20,14),eyeW));
+  const ir=new T.Mesh(new T.CircleGeometry(r*.56,24),iris);ir.position.z=r*.975;gq.add(ir);
+  const pp=new T.Mesh(new T.CircleGeometry(r*.24,16),pup);pp.position.z=r*.982;gq.add(pp)}
+ // female ponytail: a tapered tube that hangs from the back of the head
+ if(fem){const hd=wpos[bi('head')],top=V3(Jw.head[1]).y-hd.y;
+  const pts=[[0,top*.62,-.092],[0,top*.5,-.125],[0,top*.22,-.138],[0,-top*.1,-.128],[0,-top*.45,-.112],[0,-top*.8,-.1]].map(a=>new T.Vector3(a[0],a[1],a[2]*sc));
+  const cv=new T.CatmullRomCurve3(pts),seg=24,rad=10,R0=.033,pg=[],ig=[];
+  for(let i=0;i<=seg;i++){const u=i/seg,c=cv.getPoint(u),tg=cv.getTangent(u),nx=new T.Vector3(1,0,0),ny=new T.Vector3().crossVectors(tg,nx).normalize();
+   const r=R0*(u<.12?.7+2.5*u:1-.8*Math.pow((u-.12)/.88,1.3));for(let j=0;j<=rad;j++){const a=j/rad*Math.PI*2;pg.push(c.x+nx.x*Math.cos(a)*r+ny.x*Math.sin(a)*r*.75,c.y+nx.y*Math.cos(a)*r+ny.y*Math.sin(a)*r*.75,c.z+nx.z*Math.cos(a)*r+ny.z*Math.sin(a)*r*.75)}}
+  for(let i=0;i<seg;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=a+rad+1;ig.push(a,b,a+1,b,b+1,a+1)}
+  const tgeo=new T.BufferGeometry();tgeo.setAttribute('position',new T.Float32BufferAttribute(pg,3));tgeo.setIndex(ig);tgeo.computeVertexNormals();
+  const tail=new T.Mesh(tgeo,new T.MeshStandardMaterial({color:lin(0x16110e),roughness:.5}));tail.castShadow=true;headB.add(tail);mesh.userData.tail=tail;
+  const tie=new T.Mesh(new T.TorusGeometry(.017,.0055,8,18),new T.MeshStandardMaterial({color:lin(0xe2405f),roughness:.5}));tie.position.copy(cv.getPoint(.16));tie.lookAt(cv.getPoint(.16).add(cv.getTangent(.16)));headB.add(tie)}
  const map=[];
  const link=(bk,j,childJ,mhChild,useParentA)=>map.push({i:bi(bk),j,childJ,mhChild,useParentA});
  link('hips',B.root);link('spine',B.spine);link('chest',B.chest);link('neck',B.neck);link('head',B.head);
  [['L',0],['R',1]].forEach(([s,i])=>{link('clav.'+s,B.chest);link('uarm.'+s,B.sh[i],B.el[i],'farm.'+s);link('farm.'+s,B.el[i],B.hd[i],'hand.'+s);link('hand.'+s,B.hd[i],null,null,true);
   link('thigh.'+s,B.hip[i],B.kn[i],'shin.'+s);link('shin.'+s,B.kn[i],B.an[i],'foot.'+s);link('foot.'+s,B.an[i],null,null,true)});
  const parentIdx=H.parent.map(p=>p==null?-1:H.bones.indexOf(p));
- const hum={g,H,sc,mesh,bones,wpos,map,parentIdx,U,jp:k=>new T.Vector3(...jp(k)).multiplyScalar(sc),jt:k=>new T.Vector3(...Jw[k][1]).multiplyScalar(sc)};
- return hum;
+ return {g,H,sc,mesh,bones,wpos,map,parentIdx,U,jp:k=>V3(jp0(k)),jt:k=>V3(Jw[k][1])};
 }
 /* move the rig's joints to the model's proportions (the poses and IK then fit the model) */
-const RIG={shy:.245,shx:.215,hipx:.095,hipy:-.04};
+const RIG={shy:.245,shx:.215,hipx:.095,hipy:-.04,shz:0};
 function rigDims(h){
- const P=h?h.jp:null;
- if(!h){UA=.29;FA=.26;TH=.43;SH=.42;STAND=.965;RIG.shy=.245;RIG.shx=.215;RIG.hipx=.095;RIG.hipy=-.04;
+ if(!h){UA=.29;FA=.26;TH=.43;SH=.42;STAND=.965;RIG.shy=.245;RIG.shx=.215;RIG.hipx=.095;RIG.hipy=-.04;RIG.shz=0;
   B.spine.position.set(0,.05,0);B.chest.position.set(0,.22,0);B.neck.position.set(0,.29,0);B.head.position.set(0,.17,0);}
- else{
+ else{const P=h.jp;
   const hip=P('thigh.L'),kn=P('shin.L'),an=P('foot.L'),sh=P('uarm.L'),el=P('farm.L'),wr=P('hand.L'),root=P('hips'),sp=P('spine'),ch=P('chest'),nk=P('neck'),hd=P('head');
   TH=hip.distanceTo(kn);SH=kn.distanceTo(an);UA=sh.distanceTo(el);FA=el.distanceTo(wr);
   STAND=hip.y+.04;RIG.hipy=-.04;RIG.hipx=hip.x;
-  const rz=root.z;
-  B.spine.position.set(0,sp.y-STAND,sp.z-rz);B.chest.position.set(0,ch.y-sp.y,ch.z-sp.z);B.neck.position.set(0,nk.y-ch.y,nk.z-ch.z);B.head.position.set(0,hd.y-nk.y,hd.z-nk.z);
-  RIG.shy=sh.y-ch.y;RIG.shx=sh.x;RIG.shz=sh.z-ch.z;
- }
- for(const i of [0,1]){const s=S[i];B.sh[i].position.set(s*RIG.shx,RIG.shy,h?RIG.shz:0);B.el[i].position.set(0,-UA,0);B.hd[i].position.set(0,-FA,0);
+  B.spine.position.set(0,sp.y-STAND,sp.z-root.z);B.chest.position.set(0,ch.y-sp.y,ch.z-sp.z);B.neck.position.set(0,nk.y-ch.y,nk.z-ch.z);B.head.position.set(0,hd.y-nk.y,hd.z-nk.z);
+  RIG.shy=sh.y-ch.y;RIG.shx=sh.x;RIG.shz=sh.z-ch.z;}
+ for(const i of [0,1]){const s=S[i];B.sh[i].position.set(s*RIG.shx,RIG.shy,RIG.shz);B.el[i].position.set(0,-UA,0);B.hd[i].position.set(0,-FA,0);
   B.hip[i].position.set(s*RIG.hipx,RIG.hipy,0);B.kn[i].position.set(0,-TH,0);B.an[i].position.set(0,-SH,0)}
 }
 function humOldBody(show){
@@ -1687,17 +1757,15 @@ function humUse(h){
  HUM.cur=h;
  if(!h){humOldBody(true);rigDims(null);if(B.bun)B.bun.visible=BODY.sex==='f';return}
  scene.add(h.mesh);humOldBody(false);rigDims(h);resetPose();B.root.updateMatrixWorld(true);
- // rest frames of the rig and the A rotations
  const q=new T.Quaternion(),v1=new T.Vector3(),v2=new T.Vector3();
  for(const m of h.map){m.j.getWorldQuaternion(q);m.inv0=q.clone().invert();m.A=new T.Quaternion();
   if(m.childJ){const a=m.j.getWorldPosition(new T.Vector3()),b=m.childJ.getWorldPosition(new T.Vector3());v2.subVectors(b,a).normalize();
    v1.subVectors(h.jp(m.mhChild),h.wpos[m.i]).normalize();m.A.setFromUnitVectors(v1,v2)}}
  for(const m of h.map)if(m.useParentA){const p=h.map.find(x=>x.i===h.parentIdx[m.i]);if(p)m.A.copy(p.A)}
  h.hipOff=h.wpos[0].clone().applyMatrix4(new T.Matrix4().copy(B.root.matrixWorld).invert());
- // heart icon just in front of the chest
  if(HEART){const c=B.chest.getWorldPosition(new T.Vector3()),hy=c.y+(h.jp('uarm.L').y-c.y)*.6,pa=h.mesh.geometry.attributes.position.array;let fz=c.z+.1;
   for(let i=0;i<pa.length;i+=3)if(Math.abs(pa[i]-.06)<.05&&Math.abs(pa[i+1]-hy)<.06&&pa[i+2]>fz)fz=pa[i+2];
-  HEART.position.set(.06,hy-c.y,fz-c.z+.02);HEART.scale.setScalar(.75)}
+  HEART.position.set(.06,hy-c.y,fz-c.z+.025);HEART.scale.setScalar(.75)}
  setHL(HLNOW);humMorph();
 }
 const QW=[];let _q=null,_qi=null;
@@ -1709,8 +1777,9 @@ function humSync(){
 function humMorph(){
  const h=HUM.cur;if(!h)return;const bmi=Math.max(15,Math.min(45,+BODY.bmi||23));
  const inf=[Math.max(0,Math.min(1,(23-bmi)/5.5)),Math.max(0,Math.min(1.7,(bmi-23)/10)),Math.max(0,Math.min(1.2,(bmi-25)/9))*(h.g==='male'?1:.75)];
- h.mesh.morphTargetInfluences=inf;if(h.mesh.userData.hair)h.mesh.userData.hair.morphTargetInfluences=inf;
- const age=+BODY.age||30,g2=Math.max(0,Math.min(1,(age-45)/30));const hm=h.mesh.userData.hair;if(hm)hm.material.color.setRGB(.11+.5*g2,.08+.5*g2,.055+.5*g2);
+ h.mesh.morphTargetInfluences=inf;for(const s of h.mesh.userData.shells)s.morphTargetInfluences=inf;
+ const age=+BODY.age||30,g2=Math.max(0,Math.min(1,(age-45)/30)),hc=lin(h.g==='female'?0x16110e:0x120e0c).lerp(lin(0xb8b4ae),g2*.8);
+ for(const s of h.mesh.userData.shells)if(s.material.userData.kind==='hair')s.material.color.copy(hc);if(h.mesh.userData.tail)h.mesh.userData.tail.material.color.copy(hc);
 }
 let HLNOW=[];
 function humWant(sex){const g=sex==='f'?'female':'male';if(HUM.want===g)return;HUM.want=g;humFetch(g).then(h=>{if(HUM.want!==g)return;if(h)humUse(h);else humUse(null)})}
@@ -1772,7 +1841,13 @@ async function fbInit(){
 function dump(){const o={app:'SehatFit3D',v:2};for(const k of DATAK)o[k]=store.get(k,null);return o}
 function summary(){const R=RNOW();const a=me()||{};const last=[...weights.map(x=>x.d),...cardio.map(x=>x.d),...sessions.map(x=>x.d),...food.map(x=>x.d)].sort().pop()||'';
  const vt=tests.filter(x=>x.vo2).slice(-1)[0];
- return {name:a.name||'',email:a.email||'',created:a.created||'',lastActive:a.last||a.created||'',sex:P.sex,age:num(P.age),heightCm:Math.round(R.h),weightKg:Math.round(curKg()*10)/10,bmi:R.ok?Math.round(R.bmi*10)/10:null,goalKcal:Math.round(R.goal),goal:num(P.goal),targetKg:num(P.target),waistCm:num(P.waist),workouts:sessions.length+cardio.length,lastLog:last,vo2max:vt?Math.round(vt.vo2*10)/10:null,lang:LANG,emailOk:P.emailOk!==false}}
+ return {name:a.name||'',email:a.email||'',created:a.created||'',lastActive:a.last||a.created||'',sex:P.sex,age:num(P.age),heightCm:Math.round(R.h),weightKg:Math.round(curKg()*10)/10,bmi:R.ok?Math.round(R.bmi*10)/10:null,goalKcal:Math.round(R.goal),goal:num(P.goal),targetKg:num(P.target),waistCm:num(P.waist),workouts:sessions.length+cardio.length,lastLog:last,vo2max:vt?Math.round(vt.vo2*10)/10:null,lang:LANG,emailOk:P.emailOk!==false,...trendSum(R,a)}}
+/* small history for the admin summary: active days (last 14) and BMI at the end of each of the last 8 weeks */
+function trendSum(R,a){const m=R.h/100,days=new Set([...weights.map(x=>x.d),...cardio.map(x=>x.d),...sessions.map(x=>x.d),...food.map(x=>x.d),...Object.keys(water||{}).filter(d=>water[d]>0)]);if(a.last)days.add(String(a.last).slice(0,10));
+ const act=lastDays(14).map(d=>days.has(d)?'1':'0').join('');const ws=weights.slice().sort((x,y)=>x.d<y.d?-1:1);
+ const bAt=d=>{let k=null;for(const w of ws)if(w.d<=d)k=w.kg;else break;return k&&m?Math.round(k/(m*m)*10)/10:null};
+ const bmiW=[];for(let i=7;i>=0;i--)bmiW.push(bAt(addDays(today(),-7*i)));
+ return {act14:act,act14d:today(),bmiW,bmiStart:ws.length&&m?Math.round(ws[0].kg/(m*m)*10)/10:null}}
 let syncT=null;
 function queueSync(){if(!UID)return;const a=me();if(a){a.last=new Date().toISOString();GS.set('accounts',accounts)}
  if(!online())return;clearTimeout(syncT);syncT=setTimeout(pushRemote,2500)}
@@ -2319,10 +2394,23 @@ function drawAdmin(){
  const nNew=adminRows.filter(r=>dOf(r.created)===td).length,nWk=adminRows.filter(r=>dOf(r.created)>=wk).length,nIn=adminRows.filter(isInact).length,bm=adminRows.filter(r=>r.bmi);
  const card=(v,k)=>`<div class="card"><div class="mid n">${v}</div><p class="mut">${k}</p></div>`;
  const elig=rows.filter(mailable);const allOn=elig.length&&elig.every(r=>adminSel.has(r.email));
- el.innerHTML=`<div class="grid admCards">${card(adminRows.length,t('users'))}${card(nNew,t('adm_new_today'))}${card(nWk,t('adm_new_week'))}${card(adminRows.length-nIn,t('adm_active_3'))}${card(nIn,t('adm_inactive_3'))}${card(bm.length?fmt(bm.reduce((a,r)=>a+r.bmi,0)/bm.length,1):'–',t('avg_bmi'))}</div>
+ el.innerHTML=admSummary()+`<div class="grid admCards">${card(adminRows.length,t('users'))}${card(nNew,t('adm_new_today'))}${card(nWk,t('adm_new_week'))}${card(adminRows.length-nIn,t('adm_active_3'))}${card(nIn,t('adm_inactive_3'))}${card(bm.length?fmt(bm.reduce((a,r)=>a+r.bmi,0)/bm.length,1):'–',t('avg_bmi'))}</div>
  <div class="tbl"><table><thead><tr><th><input type="checkbox" id="amAll" ${allOn?'checked':''} aria-label="${t('adm_sel_all')}"></th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${mailable(r)?`<input type="checkbox" data-sel="${esc(r.email)}" ${adminSel.has(r.email)?'checked':''} aria-label="${esc(r.email)}">`:'–'}</td>${cols.map(c=>`<td class="${['name','email','status'].includes(c[0])?'':'n'}">${cell(r,c[0])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${t('no_users')}</td></tr>`}</tbody></table></div>`;
  amInfo();
 }
+function admSummary(){
+ const R=adminRows,td=today(),D=lastDays(14);
+ const actOn=(r,d)=>{if(r.act14&&r.act14d){const k=14-1-Math.round((new Date(r.act14d)-new Date(d))/864e5);return k>=0&&k<14&&r.act14[k]==='1'}return lastDay(r)===d};
+ const sign=D.map(d=>R.filter(r=>dOf(r.created)===d).length),act=D.map(d=>R.filter(r=>actOn(r,d)).length);
+ const wk=[];for(let i=0;i<8;i++){const v=R.map(r=>Array.isArray(r.bmiW)?r.bmiW[i]:null).filter(x=>x>0);wk.push(v.length?v.reduce((a,b)=>a+b,0)/v.length:null)}
+ const both=R.filter(r=>r.bmiStart>0&&r.bmi>0),chg=both.length?both.reduce((a,r)=>a+r.bmi-r.bmiStart,0)/both.length:null;
+ const bars=(arr,col)=>{const mx=Math.max(1,...arr);return `<svg class="admChart" viewBox="0 0 280 90" role="img"><g>${arr.map((v,i)=>{const h=v/mx*64;return `<rect x="${i*20+3}" y="${72-h}" width="14" height="${Math.max(h,1)}" rx="3" fill="${col}" opacity="${i===arr.length-1?1:.7}"/>${v?`<text x="${i*20+10}" y="${68-h}" text-anchor="middle" font-size="9" fill="currentColor">${v}</text>`:''}`}).join('')}</g><text x="2" y="86" font-size="9" fill="currentColor" opacity=".6">${dLabel(D[0])}</text><text x="278" y="86" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">${dLabel(D[13])}</text></svg>`};
+ const vals=wk.filter(x=>x!=null),lo=vals.length?Math.min(...vals)-.5:20,hi=vals.length?Math.max(...vals)+.5:30;
+ const pts=wk.map((v,i)=>v==null?null:[10+i*37,70-(v-lo)/(hi-lo||1)*60]);
+ const line=vals.length?`<svg class="admChart" viewBox="0 0 280 90" role="img"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.filter(Boolean).map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')}"/>${pts.map((p,i)=>p?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--acc)"/><text x="${p[0].toFixed(1)}" y="${(p[1]-7).toFixed(1)}" text-anchor="middle" font-size="9" fill="currentColor">${fmt(wk[i],1)}</text>`:'').join('')}<text x="2" y="86" font-size="9" fill="currentColor" opacity=".6">${t('adm_8w_ago')}</text><text x="278" y="86" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">${t('adm_this_week')}</text></svg>`:`<p class="mut">${t('adm_no_bmi')}</p>`;
+ return `<div class="grid admSum"><div class="card"><h3>${t('adm_today')}: <span class="n">${act[13]}</span></h3><p class="mut">${t('adm_daily14')}</p>${bars(act,'var(--sky)')}</div>
+ <div class="card"><h3>${t('adm_signups14')}: <span class="n">${sign.reduce((a,b)=>a+b,0)}</span></h3>${bars(sign,'var(--acc)')}</div>
+ <div class="card"><h3>${t('adm_bmi8')}</h3>${line}${chg!=null?`<p class="mut">${t('adm_bmi_change',(chg>0?'+':'')+fmt(chg,1))}</p>`:''}</div></div>`}
 function amList(){const ok=new Set(adminRows.filter(mailable).map(r=>r.email));return [...adminSel].filter(e=>ok.has(e))}
 function amInfo(){const n=amList().length,off=adminRows.filter(r=>r.email&&r.emailOk===false).length;$('#amInfo').textContent=t('adm_sel_n',n)+(off?' · '+t('adm_optout_n',off):'')}
 function amOpen(kind){const L=amList();if(!L.length)return toast(t('adm_pick_first'));const sub=$('#amSub').value.trim(),body=$('#amBody').value,E=encodeURIComponent;
@@ -2334,7 +2422,7 @@ function hideAnn(){const el=$('#annBar');if(el){el.hidden=true;el.innerHTML=''}}
 async function showAnn(){const el=$('#annBar');if(!el)return;let a=null;try{a=await annGet()}catch(e){}
  if(!a||!a.text||!UID||GS.get('annSeen.'+UID,null)===a.at){hideAnn();return}
  el.innerHTML=`<span class="ai" aria-hidden="true">📣</span><span class="grow">${esc(a.text)}</span><button type="button" class="x" id="annX" aria-label="${t('close')}">×</button>`;el.dataset.at=a.at||'';el.hidden=false}
-const ADMK=['name','email','created','lastActive','sex','age','heightCm','weightKg','bmi','goalKcal','goal','targetKg','waistCm','vo2max','workouts','lastLog','lang','emailOk'];
+const ADMK=['name','email','created','lastActive','sex','age','heightCm','weightKg','bmi','bmiStart','goalKcal','goal','targetKg','waistCm','vo2max','workouts','lastLog','lang','emailOk'];
 const adminCSV=()=>toCSV([ADMK,...adminRows.map(r=>ADMK.map(x=>r[x]))]);
 function bindAdmin(){
  $('#adminQ').addEventListener('input',drawAdmin);$('#adminF').addEventListener('change',drawAdmin);

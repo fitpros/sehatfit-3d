@@ -152,7 +152,13 @@ def build(gender, muscle, prop):
     col, hairm = colours(Pu, joints, gender, eyes, mouth, dom)
     mus = muscles(Pu, Wu, joints)
     mus[hairm] = 11  # 11 = hair (never highlighted)
+    joints['mouth'] = (mouth.tolist(), mouth.tolist())
+    col[:] = col[0] * 0 + colours_skin(gender)
     return Pu, [d[used] for d in D], order.astype(np.uint8), wq.astype(np.uint8), col, joints, eyes, eyes_t, mus
+
+def colours_skin(gender):
+    c = np.array([196, 142, 108]) if gender == 'male' else np.array([214, 160, 128])
+    return np.round((c / 255.0) ** 2.2 * 255).astype(np.uint8)
 
 def colours(Pu, J, gender, eyes, mouth, dom):
     SK_ = np.array([198, 140, 105]) if gender == 'male' else np.array([214, 160, 125])

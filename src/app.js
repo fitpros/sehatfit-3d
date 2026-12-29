@@ -56,7 +56,13 @@ async function fbInit(){
 function dump(){const o={app:'SehatFit3D',v:2};for(const k of DATAK)o[k]=store.get(k,null);return o}
 function summary(){const R=RNOW();const a=me()||{};const last=[...weights.map(x=>x.d),...cardio.map(x=>x.d),...sessions.map(x=>x.d),...food.map(x=>x.d)].sort().pop()||'';
  const vt=tests.filter(x=>x.vo2).slice(-1)[0];
- return {name:a.name||'',email:a.email||'',created:a.created||'',lastActive:a.last||a.created||'',sex:P.sex,age:num(P.age),heightCm:Math.round(R.h),weightKg:Math.round(curKg()*10)/10,bmi:R.ok?Math.round(R.bmi*10)/10:null,goalKcal:Math.round(R.goal),goal:num(P.goal),targetKg:num(P.target),waistCm:num(P.waist),workouts:sessions.length+cardio.length,lastLog:last,vo2max:vt?Math.round(vt.vo2*10)/10:null,lang:LANG,emailOk:P.emailOk!==false}}
+ return {name:a.name||'',email:a.email||'',created:a.created||'',lastActive:a.last||a.created||'',sex:P.sex,age:num(P.age),heightCm:Math.round(R.h),weightKg:Math.round(curKg()*10)/10,bmi:R.ok?Math.round(R.bmi*10)/10:null,goalKcal:Math.round(R.goal),goal:num(P.goal),targetKg:num(P.target),waistCm:num(P.waist),workouts:sessions.length+cardio.length,lastLog:last,vo2max:vt?Math.round(vt.vo2*10)/10:null,lang:LANG,emailOk:P.emailOk!==false,...trendSum(R,a)}}
+/* small history for the admin summary: active days (last 14) and BMI at the end of each of the last 8 weeks */
+function trendSum(R,a){const m=R.h/100,days=new Set([...weights.map(x=>x.d),...cardio.map(x=>x.d),...sessions.map(x=>x.d),...food.map(x=>x.d),...Object.keys(water||{}).filter(d=>water[d]>0)]);if(a.last)days.add(String(a.last).slice(0,10));
+ const act=lastDays(14).map(d=>days.has(d)?'1':'0').join('');const ws=weights.slice().sort((x,y)=>x.d<y.d?-1:1);
+ const bAt=d=>{let k=null;for(const w of ws)if(w.d<=d)k=w.kg;else break;return k&&m?Math.round(k/(m*m)*10)/10:null};
+ const bmiW=[];for(let i=7;i>=0;i--)bmiW.push(bAt(addDays(today(),-7*i)));
+ return {act14:act,act14d:today(),bmiW,bmiStart:ws.length&&m?Math.round(ws[0].kg/(m*m)*10)/10:null}}
 let syncT=null;
 function queueSync(){if(!UID)return;const a=me();if(a){a.last=new Date().toISOString();GS.set('accounts',accounts)}
  if(!online())return;clearTimeout(syncT);syncT=setTimeout(pushRemote,2500)}
@@ -603,10 +609,23 @@ function drawAdmin(){
  const nNew=adminRows.filter(r=>dOf(r.created)===td).length,nWk=adminRows.filter(r=>dOf(r.created)>=wk).length,nIn=adminRows.filter(isInact).length,bm=adminRows.filter(r=>r.bmi);
  const card=(v,k)=>`<div class="card"><div class="mid n">${v}</div><p class="mut">${k}</p></div>`;
  const elig=rows.filter(mailable);const allOn=elig.length&&elig.every(r=>adminSel.has(r.email));
- el.innerHTML=`<div class="grid admCards">${card(adminRows.length,t('users'))}${card(nNew,t('adm_new_today'))}${card(nWk,t('adm_new_week'))}${card(adminRows.length-nIn,t('adm_active_3'))}${card(nIn,t('adm_inactive_3'))}${card(bm.length?fmt(bm.reduce((a,r)=>a+r.bmi,0)/bm.length,1):'–',t('avg_bmi'))}</div>
+ el.innerHTML=admSummary()+`<div class="grid admCards">${card(adminRows.length,t('users'))}${card(nNew,t('adm_new_today'))}${card(nWk,t('adm_new_week'))}${card(adminRows.length-nIn,t('adm_active_3'))}${card(nIn,t('adm_inactive_3'))}${card(bm.length?fmt(bm.reduce((a,r)=>a+r.bmi,0)/bm.length,1):'–',t('avg_bmi'))}</div>
  <div class="tbl"><table><thead><tr><th><input type="checkbox" id="amAll" ${allOn?'checked':''} aria-label="${t('adm_sel_all')}"></th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${mailable(r)?`<input type="checkbox" data-sel="${esc(r.email)}" ${adminSel.has(r.email)?'checked':''} aria-label="${esc(r.email)}">`:'–'}</td>${cols.map(c=>`<td class="${['name','email','status'].includes(c[0])?'':'n'}">${cell(r,c[0])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${t('no_users')}</td></tr>`}</tbody></table></div>`;
  amInfo();
 }
+function admSummary(){
+ const R=adminRows,td=today(),D=lastDays(14);
+ const actOn=(r,d)=>{if(r.act14&&r.act14d){const k=14-1-Math.round((new Date(r.act14d)-new Date(d))/864e5);return k>=0&&k<14&&r.act14[k]==='1'}return lastDay(r)===d};
+ const sign=D.map(d=>R.filter(r=>dOf(r.created)===d).length),act=D.map(d=>R.filter(r=>actOn(r,d)).length);
+ const wk=[];for(let i=0;i<8;i++){const v=R.map(r=>Array.isArray(r.bmiW)?r.bmiW[i]:null).filter(x=>x>0);wk.push(v.length?v.reduce((a,b)=>a+b,0)/v.length:null)}
+ const both=R.filter(r=>r.bmiStart>0&&r.bmi>0),chg=both.length?both.reduce((a,r)=>a+r.bmi-r.bmiStart,0)/both.length:null;
+ const bars=(arr,col)=>{const mx=Math.max(1,...arr);return `<svg class="admChart" viewBox="0 0 280 90" role="img"><g>${arr.map((v,i)=>{const h=v/mx*64;return `<rect x="${i*20+3}" y="${72-h}" width="14" height="${Math.max(h,1)}" rx="3" fill="${col}" opacity="${i===arr.length-1?1:.7}"/>${v?`<text x="${i*20+10}" y="${68-h}" text-anchor="middle" font-size="9" fill="currentColor">${v}</text>`:''}`}).join('')}</g><text x="2" y="86" font-size="9" fill="currentColor" opacity=".6">${dLabel(D[0])}</text><text x="278" y="86" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">${dLabel(D[13])}</text></svg>`};
+ const vals=wk.filter(x=>x!=null),lo=vals.length?Math.min(...vals)-.5:20,hi=vals.length?Math.max(...vals)+.5:30;
+ const pts=wk.map((v,i)=>v==null?null:[10+i*37,70-(v-lo)/(hi-lo||1)*60]);
+ const line=vals.length?`<svg class="admChart" viewBox="0 0 280 90" role="img"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.filter(Boolean).map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')}"/>${pts.map((p,i)=>p?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--acc)"/><text x="${p[0].toFixed(1)}" y="${(p[1]-7).toFixed(1)}" text-anchor="middle" font-size="9" fill="currentColor">${fmt(wk[i],1)}</text>`:'').join('')}<text x="2" y="86" font-size="9" fill="currentColor" opacity=".6">${t('adm_8w_ago')}</text><text x="278" y="86" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">${t('adm_this_week')}</text></svg>`:`<p class="mut">${t('adm_no_bmi')}</p>`;
+ return `<div class="grid admSum"><div class="card"><h3>${t('adm_today')}: <span class="n">${act[13]}</span></h3><p class="mut">${t('adm_daily14')}</p>${bars(act,'var(--sky)')}</div>
+ <div class="card"><h3>${t('adm_signups14')}: <span class="n">${sign.reduce((a,b)=>a+b,0)}</span></h3>${bars(sign,'var(--acc)')}</div>
+ <div class="card"><h3>${t('adm_bmi8')}</h3>${line}${chg!=null?`<p class="mut">${t('adm_bmi_change',(chg>0?'+':'')+fmt(chg,1))}</p>`:''}</div></div>`}
 function amList(){const ok=new Set(adminRows.filter(mailable).map(r=>r.email));return [...adminSel].filter(e=>ok.has(e))}
 function amInfo(){const n=amList().length,off=adminRows.filter(r=>r.email&&r.emailOk===false).length;$('#amInfo').textContent=t('adm_sel_n',n)+(off?' · '+t('adm_optout_n',off):'')}
 function amOpen(kind){const L=amList();if(!L.length)return toast(t('adm_pick_first'));const sub=$('#amSub').value.trim(),body=$('#amBody').value,E=encodeURIComponent;
@@ -618,7 +637,7 @@ function hideAnn(){const el=$('#annBar');if(el){el.hidden=true;el.innerHTML=''}}
 async function showAnn(){const el=$('#annBar');if(!el)return;let a=null;try{a=await annGet()}catch(e){}
  if(!a||!a.text||!UID||GS.get('annSeen.'+UID,null)===a.at){hideAnn();return}
  el.innerHTML=`<span class="ai" aria-hidden="true">📣</span><span class="grow">${esc(a.text)}</span><button type="button" class="x" id="annX" aria-label="${t('close')}">×</button>`;el.dataset.at=a.at||'';el.hidden=false}
-const ADMK=['name','email','created','lastActive','sex','age','heightCm','weightKg','bmi','goalKcal','goal','targetKg','waistCm','vo2max','workouts','lastLog','lang','emailOk'];
+const ADMK=['name','email','created','lastActive','sex','age','heightCm','weightKg','bmi','bmiStart','goalKcal','goal','targetKg','waistCm','vo2max','workouts','lastLog','lang','emailOk'];
 const adminCSV=()=>toCSV([ADMK,...adminRows.map(r=>ADMK.map(x=>r[x]))]);
 function bindAdmin(){
  $('#adminQ').addEventListener('input',drawAdmin);$('#adminF').addEventListener('change',drawAdmin);
