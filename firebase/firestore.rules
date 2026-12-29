@@ -8,18 +8,32 @@ service cloud.firestore {
         && request.auth.token.email == 'fitfitpros@gmail.com'
         && request.auth.token.email_verified == true;
     }
+    function isSelf(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    // A user's record may hold only these fields, with sane types and sizes.
+    function validUser() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['summary', 'data', 'updated'])
+        && (!('summary' in d) || (d.summary is map && d.summary.size() < 80))
+        && (!('data' in d) || (d.data is string && d.data.size() < 700000))
+        && (!('updated' in d) || d.updated is timestamp);
+    }
     // Each user's record lives at users/{their uid}.
     match /users/{uid} {
-      // A user can read and write only their own record.
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-      // The owner can read every user's record (admin panel, sheet sync).
+      // A user can read, write and delete only their own record.
+      allow read, delete: if isSelf(uid);
+      allow create, update: if isSelf(uid) && validUser();
+      // The owner (admin) can read every user's record (admin panel, backup), but cannot change them.
       allow read: if isOwner();
     }
     // Owner's announcement banner: any signed-in user can read it,
     // only the owner can write it.
     match /meta/announce {
       allow read: if request.auth != null;
-      allow write: if isOwner();
+      allow write: if isOwner()
+        && request.resource.data.keys().hasOnly(['text', 'at'])
+        && request.resource.data.text is string && request.resource.data.text.size() < 600;
     }
     // Everything else is closed.
     match /{document=**} {

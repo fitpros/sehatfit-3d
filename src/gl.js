@@ -118,9 +118,13 @@ function buildEquip(){
  // bike
  const bk=EQ.bike=new T.Group();scene.add(bk);
  rod(bk,V(0,.05,-.58),V(0,.05,.62),.035,MAT.dark);rod(bk,V(-.26,.035,-.58),V(.26,.035,-.58),.03,MAT.dark);rod(bk,V(-.26,.035,.62),V(.26,.035,.62),.03,MAT.dark);
- rod(bk,V(0,.05,-.5),V(0,.86,-.29),.032,MAT.dark2);box(bk,.2,.055,.27,MAT.seat,0,.885,-.28);
- rod(bk,V(0,.05,.55),V(0,1.04,.35),.032,MAT.dark2);rod(bk,V(-.25,1.07,.33),V(.25,1.07,.33),.018,MAT.metal);rod(bk,V(0,1.04,.35),V(0,1.07,.33),.02,MAT.dark2);
- for(const s of S)box(bk,.05,.05,.12,MAT.seat,s*.24,1.07,.33);
+ // frame tubes; the saddle and the handlebar sit on posts that slide up or down to fit the rider
+ rod(bk,V(0,.05,-.5),V(0,.72,-.31),.034,MAT.dark2);rod(bk,V(0,.05,.55),V(0,.82,.38),.034,MAT.dark2);rod(bk,V(0,.38,.12),V(0,.6,-.36),.026,MAT.dark2);
+ const sg=bk.userData.seat=new T.Group();sg.position.set(0,.91,-.3);bk.add(sg);rod(sg,V(0,-.34,-.005),V(0,-.03,0),.024,MAT.metal);
+ {const sd=mesh(sg,new T.SphereGeometry(.1,24,12),MAT.seat);sd.scale.set(1.15,.28,1.05);sd.position.set(0,-.018,-.03);
+  const sn=mesh(sg,new T.SphereGeometry(.05,18,10),MAT.seat);sn.scale.set(.9,.5,2.6);sn.position.set(0,-.016,.07);}
+ const hg=bk.userData.bar=new T.Group();hg.position.set(0,1.07,.33);bk.add(hg);rod(hg,V(0,-.36,.06),V(0,-.02,.0),.024,MAT.metal);
+ rod(hg,V(-.25,0,0),V(.25,0,0),.018,MAT.metal);for(const s of S){const gp=mesh(hg,new T.CylinderGeometry(.021,.021,.12,14),MAT.seat);gp.rotation.z=Math.PI/2;gp.position.set(s*.25,0,0)}
  rod(bk,V(0,.38,.12),V(0,.05,-.25),.028,MAT.dark2);
  fly=new T.Group();fly.position.set(0,.4,.42);bk.add(fly);const fw=mesh(fly,new T.CylinderGeometry(.22,.22,.05,40),MAT.dark2);fw.rotation.z=Math.PI/2;
  const fw2=mesh(fly,new T.BoxGeometry(.055,.04,.4),MAT.acc);
@@ -202,7 +206,7 @@ const POSE={
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.02),-1);flat(i);B.sh[i].rotation.set(-lean+RD(72*f),0,S[i]*RD(6));B.el[i].rotation.x=-RD(6+80*f)}}},
  rfly:{dur:2.8,eq:['db'],hl:['back','traps','delt'],cam:{yaw:2.35,pitch:.35,y:.85,d:3},pose(t){const f=wave(t,.4,.12,.45);const lean=RD(55);B.root.position.set(0,.89,-.08);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(30);
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,.02),-1);flat(i);B.sh[i].rotation.set(-lean,0,S[i]*RD(6+70*f));B.el[i].rotation.x=-RD(14)}}},
- shrug:{dur:2.2,eq:['db'],hl:['traps'],cam:{yaw:2.55,pitch:.18,y:1.25,d:2.6},pose(t){const f=wave(t,.38,.18,.4);arms((i,s)=>{B.sh[i].position.y=RIG.shy+.05*f;B.sh[i].rotation.z=s*RD(4);B.el[i].rotation.x=-RD(4)});B.neck.position.y=.29+.012*f}},
+ shrug:{dur:2.2,eq:['db'],hl:['traps'],cam:{yaw:2.55,pitch:.18,y:1.25,d:2.6},pose(t){const f=wave(t,.38,.18,.4);arms((i,s)=>{B.sh[i].position.y=RIG.shy+.065*f;B.sh[i].rotation.z=s*RD(4);B.el[i].rotation.x=-RD(4)});B.neck.position.y=.29+.012*f}},
  rdl:{dur:3,eq:['db'],hl:['thigh','glute','back'],cam:{yaw:1.3,pitch:.12,y:.8,d:3},pose(t){const f=wave(t,.45,.08,.42);const lean=RD(4+56*f);B.root.position.set(0,.955-.07*f,-.2*f);B.spine.rotation.x=lean;B.neck.rotation.x=-RD(10*f);
   for(const i of [0,1]){ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,.075,0),-1);flat(i);B.sh[i].rotation.set(-lean-RD(4),0,S[i]*RD(5));B.el[i].rotation.x=0}}},
  squat:{dur:2.8,eq:[],hl:['thigh','glute'],cam:{yaw:1.05,pitch:.12,y:.75,d:3.1},pose(t){const f=wave(t,.45,.1,.4);const lean=RD(6+34*f);B.root.position.set(0,STAND-.01-.42*f,-.17*f);B.spine.rotation.x=lean;B.neck.rotation.x=-lean*.6;
@@ -229,15 +233,18 @@ const POSE={
   for(const i of [0,1]){const q=p+i*Math.PI;const hx=-RD(30*Math.sin(q));B.hip[i].rotation.x=hx;const k=RD(18+65*Math.pow(Math.max(0,Math.sin(q+1.15)),1.2));B.kn[i].rotation.x=k;B.an[i].rotation.x=-(hx+k)*.55;
    B.sh[i].rotation.set(RD(32*Math.sin(q)),0,S[i]*RD(8));B.el[i].rotation.x=-RD(88)}
   const off=(clk*1.6)%.17;stripes.forEach((o,k)=>{o.position.z=-.8+((k*.17+off)%1.7)})}},
- bike:{dur:1.1,count:'s',eq:['bike'],hl:['thigh','calf','heart'],cam:{yaw:1.3,pitch:.12,y:.75,d:3.2},pose(t){const p=-t*Math.PI*2;B.root.position.set(0,.935,-.27);B.spine.rotation.x=RD(24);B.neck.rotation.x=-RD(18);
+ bike:{dur:1.1,count:'s',eq:['bike'],hl:['thigh','calf','heart'],cam:{yaw:1.3,pitch:.12,y:.75,d:3.2},pose(t){const p=-t*Math.PI*2;
+  // bike fit: saddle height so the knee is just short of straight at the bottom of the stroke
+  const L=TH+SH,dz=.33,hy=.282+Math.sqrt(Math.max(.01,Math.pow(.93*L,2)-dz*dz)),hz=-.24;B.root.position.set(0,hy,hz);B.spine.rotation.x=RD(16);B.neck.rotation.x=-RD(12);
+  if(EQ.bike&&EQ.bike.userData.seat){EQ.bike.userData.seat.position.set(0,hy-.085,hz-.03);EQ.bike.userData.bar.position.set(0,hy+.17,.3)}
   crank.rotation.x=Math.PI/2-p;fly.rotation.x=-t*Math.PI*6;
   for(const i of [0,1]){const q=p+i*Math.PI;const pz=.12+.17*Math.cos(q),py=.38+.17*Math.sin(q);pedB[i].position.set(S[i]*.12,py,pz);
-   ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,py+.072,pz-.03),-1);flat(i);B.an[i].rotation.x+=RD(8);ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.22,1.08,.33),1);B.hd[i].rotation.x=RD(-20)}}},
- ell:{dur:1.3,count:'s',eq:['ell'],hl:['thigh','uarm','heart'],cam:{yaw:1.15,pitch:.12,y:.95,d:3.4},pose(t){const p=-t*Math.PI*2;B.root.position.set(0,1.15+.015*Math.sin(2*p),.08);B.spine.rotation.x=RD(5);
+   ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,py+.072,pz-.03),-1);flat(i);B.an[i].rotation.x+=RD(8);ik(B.sh[i],B.el[i],UA,FA,V(S[i]*.235,hy+.175,.27),1);B.hd[i].rotation.x=RD(-20)}}},
+ ell:{dur:1.3,count:'s',eq:['ell'],hl:['thigh','uarm','heart'],cam:{yaw:1.15,pitch:.12,y:.95,d:3.4},pose(t){const p=-t*Math.PI*2;const hy=.36+.95*(TH+SH),hx=Math.max(.2,RIG.shx+.06);B.root.position.set(0,hy+.015*Math.sin(2*p),.06);B.spine.rotation.x=RD(6);B.neck.rotation.x=-RD(4);B.root.updateMatrixWorld(true);B.sh[0].getWorldPosition(tmpV);const gy=tmpV.y-.1;
   for(const i of [0,1]){const q=p+i*Math.PI;const pz=.1+.2*Math.cos(q),py=.28+.06*Math.sin(q);pedE[i].position.set(S[i]*.12,py,pz);
    setRod(links[i],V(S[i]*.12,py+.02,pz-.16),V(S[i]*.17,.3,-.48));
    ik(B.hip[i],B.kn[i],TH,SH,V(S[i]*.095,py+.08,pz-.04),-1);flat(i);
-   const a=-.2*Math.cos(q);handles[i].rotation.x=a;tmpV.set(S[i]*.27,.72+.6*Math.cos(a),.44+.6*Math.sin(a));const g=tmpV.clone();
+   const a=-.2*Math.cos(q);handles[i].position.set(S[i]*hx,gy-.6,.44);handles[i].rotation.x=a;tmpV.set(S[i]*hx,gy-.6+.6*Math.cos(a),.44+.6*Math.sin(a)-.025);const g=tmpV.clone();
    ik(B.sh[i],B.el[i],UA,FA,g,1);B.hd[i].rotation.x=RD(-15)}}}
 };
 

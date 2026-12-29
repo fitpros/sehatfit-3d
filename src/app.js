@@ -48,7 +48,7 @@ const authMsg=e=>{const c=e&&e.code||'';return t(c==='auth/email-already-in-use'
 function isAdmin(){const u=online()&&FB.ready&&FB.auth&&FB.auth.currentUser;return !!(u&&u.email&&SF_CONFIG.adminEmails.includes(String(u.email).toLowerCase()))}
 async function fbInit(){
  if(!online()||FB.ready)return FB.ready;if(FB.p)return FB.p;FB.p=(async()=>{
- const v='https://www.gstatic.com/firebasejs/10.12.2/';
+ const v='https://www.gstatic.com/firebasejs/10.14.1/';
  try{await loadScript(v+'firebase-app-compat.js');await loadScript(v+'firebase-auth-compat.js');await loadScript(v+'firebase-firestore-compat.js');
   firebase.initializeApp(SF_CONFIG.firebase);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.ready=true;if(FB.auth.onAuthStateChanged)FB.auth.onAuthStateChanged(u=>{if(u)showAnn();else hideAnn();adminOnly()})}catch(e){FB.ready=false;FB.off=true}
  return FB.ready})();return FB.p;
@@ -550,7 +550,7 @@ function drawWiz(){
  const D=WZ.draft,s=WZ.step;let h='';
  if(s===0)h=`<h2>SehatFit 3D</h2><p class="mut">${t('pick_lang')}</p><div class="wLangs">${LANGS.map(([c,n])=>`<button type="button" data-wl="${c}" aria-pressed="${c===LANG}" lang="${c}">${n}</button>`).join('')}</div><button class="btn wide" type="button" data-wn>${t('create_profile')}</button><button class="btn soft wide" type="button" data-wlogin>${t("have_profile")}</button>`;
  if(s===1)h=`<h2>${t('wz_acct')}</h2><form id="wF" class="f1"><label>${t('name')}<input id="wName" autocomplete="name" required maxlength="60"></label><label>${t('email')}<input type="email" id="wEmail" autocomplete="email" required maxlength="120"></label>${online()?`<label>${t('password')}<input type="password" id="wPw" autocomplete="new-password" minlength="6" required></label>`:''}<label class="chk"><input type="checkbox" id="wMail" checked><span>${t('email_ok_lab')}</span></label><p class="mut sm">${t('email_ok_note')}</p>
-  <p class="privacy">${t(online()?'privacy_online':'privacy_local')}</p><button class="btn wide" type="submit">${t('next')}</button></form><button class="btn soft wide" type="button" data-wlogin>${t("have_profile")}</button>`;
+  <p class="privacy">${t(online()?'privacy_online':'privacy_local')} <button type="button" class="lnk" data-sec>${t('sec_btn')}</button></p><button class="btn wide" type="submit">${t('next')}</button></form><button class="btn soft wide" type="button" data-wlogin>${t("have_profile")}</button>`;
  if(s===2)h=`<h2>${t('wz_body')}</h2><form id="wF" class="f1"><div class="field">${t('sex')}<div class="seg" data-wk="sex"><button type="button" data-v="m" aria-pressed="${D.sex==='m'}">${t('male')}</button><button type="button" data-v="f" aria-pressed="${D.sex==='f'}">${t('female')}</button></div></div>
   <label>${t('age')}<input type="number" inputmode="numeric" id="wAge" min="12" max="100" value="${D.age}" required></label>
   <label>${t('height_cm')}<input type="number" inputmode="decimal" id="wH" min="100" max="250" value="${Math.round(hCm(D))}" required></label>
@@ -654,6 +654,9 @@ const ADMK=['name','email','created','lastActive','sex','age','heightCm','weight
 const adminCSV=()=>toCSV([ADMK,...adminRows.map(r=>ADMK.map(x=>r[x]))]);
 function bindAdmin(){
  $('#adminQ').addEventListener('input',drawAdmin);$('#adminF').addEventListener('change',drawAdmin);
+ $('#adminBackup').addEventListener('click',async()=>{if(!isAdmin())return;try{if(!await fbInit())throw new Error('net');const q=await FB.db.collection('users').get();
+  const out={app:'SehatFit3D',backup:new Date().toISOString(),users:q.docs.map(d=>{const x=d.data();return {uid:d.id,summary:x.summary||{},data:x.data||null,updated:x.updated&&x.updated.toDate?x.updated.toDate().toISOString():null}})};
+  download('sehatfit-backup-'+today()+'.json',JSON.stringify(out),'application/json');toast(t('backup_done',out.users.length))}catch(err){toast(t('load_fail'))}});
  $('#adminCsv').addEventListener('click',()=>download('sehatfit-users-'+today()+'.csv',adminCSV(),'text/csv'));
  $('#adminCopy').addEventListener('click',async()=>{const x=[ADMK,...adminRows.map(r=>ADMK.map(k=>r[k]==null?'':String(r[k]).replace(/\t|\n/g,' ')))].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(x);toast(t('copied_sheet'))}catch(err){toast(t('copy_fail'))}});
  $('#adminOut').addEventListener('change',e=>{const c=e.target;if(c.id==='amAll'){for(const r of adminShown().filter(mailable))c.checked?adminSel.add(r.email):adminSel.delete(r.email);drawAdmin();return}if(c.dataset.sel){c.checked?adminSel.add(c.dataset.sel):adminSel.delete(c.dataset.sel);amInfo()}});
@@ -704,6 +707,7 @@ $('#acct').addEventListener('click',acctPanel);
 $('#welOk').addEventListener('click',()=>{GS.set('welcomed',1);$('#welcome').hidden=true});
 $('#welAgain').addEventListener('click',()=>{GS.del('welcomed');location.hash='dashboard';go('dashboard')});
 try{USE.start()}catch(e){}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-sec]'))return;const d=$('#secDlg');if(!d)return;$('#secT').textContent=t('sec_title');$('#secL').innerHTML=t('sec_items').split('|').map(x=>'<li>'+esc(x)+'</li>').join('');$('#secC').textContent=t('close');if(d.showModal)d.showModal();else d.setAttribute('open','')});
 const glOk=initGL();if(glOk){humOldBody(false);humWant(P.sex)}
 if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fitGL);ro.observe($('#stageDash'));ro.observe($('#stageEx'));ro.observe($('#stageCalc'));cur=(Math.max(0,planInfo().n-1))%EXD.length}
 else $$('.stage .ph').forEach(p=>{p.removeAttribute('data-i');p.textContent=t('no_webgl')});

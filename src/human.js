@@ -7,7 +7,7 @@
 const HUM={cur:null,cache:{},want:null,old:null};
 const MUSID=['','chest','back','abs','glute','delt','traps','uarm','farm','thigh','calf'];
 function humFetch(g){
- if(!HUM.cache[g])HUM.cache[g]=fetch('models/'+g+'.bin?v=28').then(r=>{if(!r.ok)throw new Error('http');return r.arrayBuffer()}).then(b=>humBuild(b,g)).catch(()=>{delete HUM.cache[g];return null});
+ if(!HUM.cache[g])HUM.cache[g]=fetch('models/'+g+'.bin?v=29').then(r=>{if(!r.ok)throw new Error('http');return r.arrayBuffer()}).then(b=>humBuild(b,g)).catch(()=>{delete HUM.cache[g];return null});
  return HUM.cache[g];
 }
 const lin=h=>new T.Color(h).convertSRGBToLinear();
@@ -15,19 +15,18 @@ const lin=h=>new T.Color(h).convertSRGBToLinear();
 const HUM_GLSL=`
 uniform vec3 uEyeL,uEyeR,uMouth,uHead,uNeck,uShL,uElL,uShR,uElR,uHip,uKnee,uAnk;uniform float uFem;
 float hairLine(vec3 p){float ey=uEyeL.y;float a=abs(atan(p.x,p.z-uHead.z))/3.14159;
- float fr=ey+mix(.066,.058,uFem),sd=ey+mix(.01,-.004,uFem),bk=ey+mix(-.05,-.075,uFem);
+ float fr=ey+mix(.058,.05,uFem),sd=ey+mix(.01,-.004,uFem),bk=ey+mix(-.05,-.075,uFem);
  float y=mix(fr,sd,smoothstep(.12,.45,a));return mix(y,bk,smoothstep(.55,.85,a));}
 float isHair(vec3 p){if(p.y<uNeck.y+.03)return 0.;float a=abs(atan(p.x,p.z-uHead.z))/3.14159;if(abs(p.x)>.062&&a>.5&&a<.74&&p.y<uEyeL.y+.016)return 0.;return step(hairLine(p),p.y);}
 float armT(vec3 p,vec3 sh,vec3 el,out float r){vec3 A=normalize(el-sh);float t=dot(p-sh,A);r=length((p-sh)-A*t);return t;}
 float isTop(vec3 p){
  float rl,rr;float tl=armT(p,uShL,uElL,rl),tr=armT(p,uShR,uElR,rr);
  bool armL=tl>.025&&rl<.075,armR=tr>.025&&rr<.075;
- float hem=uHip.y+mix(.03,.06,uFem);if(p.y<hem)return 0.;
- if(uFem<.5){if(armL)return step(tl,.125);if(armR)return step(tr,.125);}
- else{if(armL||armR)return 0.;if(abs(p.x)>abs(uShL.x)-.035&&p.y>uShL.y-.085)return 0.;}
+ float hem=uHip.y+mix(.03,-.012,uFem);if(p.y<hem)return 0.;
+ float sL=mix(.125,.105,uFem);if(armL)return step(tl,sL);if(armR)return step(tr,sL);
  float front=clamp((p.z-uNeck.z)/.06,0.,1.)*(1.-smoothstep(.03,.075,abs(p.x)));
  float back=clamp((uNeck.z-p.z)/.06,0.,1.)*(1.-smoothstep(.03,.08,abs(p.x)));
- float nl=uNeck.y-.012-mix(.03,.075,uFem)*front-mix(.0,.03,uFem)*back;
+ float nl=uNeck.y-.012-mix(.03,.042,uFem)*front-mix(.0,.012,uFem)*back;
  return step(p.y,nl);}
 float isBottom(vec3 p){float top=uHip.y+.085;float bot=uFem<.5?uKnee.y+.075:uAnk.y+.16;return step(bot,p.y)*step(p.y,top);}
 float isShoe(vec3 p){return step(p.y,uAnk.y+.028);}
@@ -39,19 +38,22 @@ function humMat(kind,U,opts){
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvOn=hlOn[int(muscle+.5)];vRest=position;');
   const frag=`{float on=smoothstep(.25,.75,vOn);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.77,.08),.55*on);totalEmissiveRadiance+=vec3(1.,.64,0.)*hlAmt*on;}`;
   let pre='';
-  if(kind==='body')pre=`{vec3 p=vRest;
+  if(kind==='body')pre=`{vec3 p=vRest;if(uFem>.5&&p.z>uNeck.z&&length(vec2((abs(p.x)-.085)/.065,(p.y-uShL.y+.11)/.065))<1.&&isTop(p)>.5)discard;
    for(int s=0;s<2;s++){vec3 e=s==0?uEyeL:uEyeR;float dx=(p.x-e.x)*sign(e.x),dy=p.y-e.y;
     float yc=.0205+.0045*(1.-pow((dx-.004)/.022,2.));float th=mix(.0036,.0026,uFem)*(1.-.55*smoothstep(-.005,.024,dx));
     float b=smoothstep(th,th*.45,abs(dy-yc))*smoothstep(-.019,-.013,dx)*smoothstep(.027,.02,dx)*step(e.z-.025,p.z);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.012,.009),b*.92);}
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.012,.009),b*.92);
+    if(uFem>.5){float ly=.0058+.0022*(1.-pow((dx-.001)/.016,2.))+max(0.,dx-.012)*.35;float ln=smoothstep(.0016,.0006,abs(dy-ly))*smoothstep(-.015,-.011,dx)*smoothstep(.02,.016,dx)*step(e.z-.02,p.z);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.015,.012),ln*.85);
+     float ch=smoothstep(.022,.0,length(vec2(dx-.022,dy+.03)))*step(e.z-.04,p.z);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.04,.9,.9),ch*.55);}}
    {vec3 m=uMouth;float dx=p.x-m.x,dy=p.y-m.y;float w=mix(.0235,.022,uFem);float hh=dy>0.?.0052:.0064;float d=(dx*dx)/(w*w)+(dy*dy)/(hh*hh);
-    float l=smoothstep(1.,.72,d)*step(m.z-.016,p.z);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.12,.1),vec3(.5,.12,.14),uFem),l*mix(.4,.6,uFem));}
+    float l=smoothstep(1.,.72,d)*step(m.z-.016,p.z);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.12,.1),vec3(.62,.16,.2),uFem),l*mix(.4,.7,uFem));}
    float hz=isHair(p)*smoothstep(.0,.012,p.y-hairLine(p));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.009,.008),hz*.85);}`;
   if(kind==='hair')pre=`{vec3 p=vRest;if(isHair(p)<.5)discard;float th=atan(p.y-uEyeL.y+.02,p.x);
    float st=.78+.12*sin(th*190.+sin(p.z*60.)*2.)+.1*sin(th*73.+p.z*25.);diffuseColor.rgb*=st;}`;
   if(kind==='top')pre=`{vec3 p=vRest;if(isTop(p)<.5)discard;
    float rl,rr;float tl=armT(p,uShL,uElL,rl),tr=armT(p,uShR,uElR,rr);
-   float hemB=smoothstep(.018,.008,p.y-(uHip.y+mix(.03,.06,uFem)));float sl=uFem<.5?max(smoothstep(.1,.115,tl)*step(rl,.075),smoothstep(.1,.115,tr)*step(rr,.075)):0.;
+   float hemB=smoothstep(.018,.008,p.y-(uHip.y+mix(.03,-.012,uFem)));float sL=mix(.125,.105,uFem);float sl=max(smoothstep(sL-.025,sL-.012,tl)*step(rl,.075),smoothstep(sL-.025,sL-.012,tr)*step(rr,.075));
    diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,max(hemB,sl));}`;
   if(kind==='bottom')pre=`{vec3 p=vRest;if(isBottom(p)<.5)discard;float side=smoothstep(.012,.004,abs(abs(p.x)-(abs(uHip.x)+.075)))*step(abs(p.z-uHip.z),.03);
    diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,side*.9);}`;
@@ -97,7 +99,7 @@ function humBuild(buf,g){
  // JS twin of the GLSL hairline (shell thickness fades to zero at the hairline)
  const ss=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
  const hairLine=(x,y,z)=>{const ey=L.eyeL.y,a=Math.abs(Math.atan2(x,z-L.head.z))/Math.PI;
-  const fr=ey+(fem?.058:.066),sd=ey+(fem?-.004:.01),bk=ey+(fem?-.075:-.05);const yy=fr+(sd-fr)*ss(.12,.45,a);return yy+(bk-yy)*ss(.55,.85,a)};
+  const fr=ey+(fem?.05:.058),sd=ey+(fem?-.004:.01),bk=ey+(fem?-.075:-.05);const yy=fr+(sd-fr)*ss(.12,.45,a);return yy+(bk-yy)*ss(.55,.85,a)};
  const shells=[];
  const shell=(kind,sel,off,matOpts)=>{
   const map=new Int32Array(n).fill(-1),P=[],S=[],W=[],M=[],MP=[[],[],[]],MN=[[],[],[]],I=[];let k=0;
@@ -105,15 +107,22 @@ function humBuild(buf,g){
    for(const v of [a,b,c]){if(map[v]<0){map[v]=k++;const f=off(v);for(let j=0;j<3;j++)P.push(pos[v*3+j]+nrm[v*3+j]*f);for(let j=0;j<4;j++){S.push(si[v*4+j]);W.push(sw[v*4+j])}M.push(musF[v]);
      for(let q=0;q<3;q++)for(let j=0;j<3;j++){MP[q].push(mp[q].array[v*3+j]);MN[q].push(mn[q].array[v*3+j])}}I.push(map[v])}}
   if(!k)return null;
+  const it=(matOpts&&matOpts.smooth)||0;if(it){const nb=Array.from({length:k},()=>new Set());for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
+   const step=f=>{const Q=P.slice();for(let v=0;v<k;v++){const N=nb[v];if(!N.size)continue;let x=0,y=0,z=0;for(const u of N){x+=Q[u*3];y+=Q[u*3+1];z+=Q[u*3+2]}const c=1/N.size;P[v*3]+=f*(x*c-Q[v*3]);P[v*3+1]+=f*(y*c-Q[v*3+1]);P[v*3+2]+=f*(z*c-Q[v*3+2])}};
+   for(let r=0;r<it;r++){step(.5);step(-.53)}
+   if(matOpts.flat){const R=[];for(let v=0;v<k;v++){const w=matOpts.flat(P[v*3],P[v*3+1],P[v*3+2]);if(w>0)R.push([v,w])}
+    for(let r=0;r<3;r++){const Q=P.slice();for(const [v,w] of R){let sx=0,sy=0,sz=0,sw=0;const x=Q[v*3],y=Q[v*3+1],z=Q[v*3+2];
+     for(let u=0;u<k;u++){const dx=Q[u*3]-x,dy=Q[u*3+1]-y;if(dx*dx+dy*dy>.0009)continue;const dz=Q[u*3+2]-z;if(Math.abs(dz)>.05)continue;const g=Math.exp(-(dx*dx+dy*dy)/.00018);sx+=g*Q[u*3];sy+=g*Q[u*3+1];sz+=g*Q[u*3+2];sw+=g}
+     if(sw>0){P[v*3+2]+=w*(sz/sw-z)}}}}}
   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(P,3));sg.setAttribute('skinIndex',new T.Uint8BufferAttribute(S,4));sg.setAttribute('skinWeight',new T.Uint8BufferAttribute(W,4,true));sg.setAttribute('muscle',new T.Float32BufferAttribute(M,1));
-  sg.setIndex(I);sg.computeVertexNormals();sg.morphAttributes.position=MP.map(a=>new T.Float32BufferAttribute(a,3));sg.morphAttributes.normal=MN.map(a=>new T.Float32BufferAttribute(a,3));sg.morphTargetsRelative=true;
-  const sm=new T.SkinnedMesh(sg,humMat(kind,U,matOpts));sm.castShadow=true;sm.receiveShadow=true;sm.frustumCulled=false;sm.morphTargetInfluences=[0,0,0];mesh.add(sm);sm.bind(mesh.skeleton);shells.push(sm);return sm};
+  sg.setIndex(I);sg.computeVertexNormals();sg.morphAttributes.position=MP.map(a=>new T.Float32BufferAttribute(a,3));sg.morphTargetsRelative=true;
+  const mo=Object.assign({},matOpts,{morphNormals:false});delete mo.smooth;delete mo.flat;const sm=new T.SkinnedMesh(sg,humMat(kind,U,mo));sm.castShadow=true;sm.receiveShadow=true;sm.frustumCulled=false;sm.morphTargetInfluences=[0,0,0];mesh.add(sm);sm.bind(mesh.skeleton);shells.push(sm);return sm};
  const px=i=>pos[i*3],py=i=>pos[i*3+1],pz=i=>pos[i*3+2];
  // hair: thicker on top, thin at the hairline
  shell('hair',i=>(dom(i)==='head'||dom(i)==='neck')&&py(i)>hairLine(px(i),py(i),pz(i))-.02&&py(i)>L.neck.y+.02,
   i=>{const h=py(i)-hairLine(px(i),py(i),pz(i));const ramp=Math.max(0,Math.min(1,h/(fem?.05:.03)));const top=Math.max(0,Math.min(1,(py(i)-L.eyeL.y-.05)/.05));return ramp*(fem?.009+.006*top:.0045+.011*top+(pz(i)>L.head.z+.04?.004*top:0))},
   {color:lin(fem?0x16110e:0x120e0c),roughness:.72});
- shell('top',i=>['chest','spine','clav','neck','uarm','hips'].includes(dom(i)),()=>fem?.0035:.005,{color:lin(fem?0xe2405f:0x1f3a5f),roughness:.78});
+ shell('top',i=>['chest','spine','clav','neck','uarm','hips','thigh'].includes(dom(i)),()=>fem?.0085:.0078,{color:lin(fem?0x137a8c:0x1f3a5f),roughness:.8,smooth:fem?12:12,flat:(x,y,z)=>{const yc=L.shL.y-.11,d=Math.hypot((Math.abs(x)-.085)/.06,(y-yc)/.06);if(fem&&z>L.neck.z&&d<1)return Math.pow(1-d,.5);return z>L.neck.z-.03&&Math.abs(x)<.11&&y>L.hip.y+.04&&y<yc-.03?(fem?.7:.45):0}});
  shell('bottom',i=>['hips','thigh','shin','spine'].includes(dom(i)),()=>fem?.003:.0055,{color:lin(fem?0x15161b:0x17191e),roughness:.82});
  shell('shoe',i=>['foot','shin'].includes(dom(i))&&py(i)<L.ank.y+.05,()=>.006,{color:lin(0xf1f2f4),roughness:.55});
  mesh.userData.shells=shells;
@@ -160,7 +169,8 @@ function humBuild(buf,g){
   {const js=[bi('f12.'+s),bi('f13.'+s)],td=new T.Vector3().subVectors(th,wpos[js[0]]).normalize();let tax=across.clone();{const lineD=v=>{const q=v.clone().sub(C);q.addScaledVector(across,-q.dot(across));return q.length()};const tp=th.clone().sub(wpos[js[0]]);const dp=lineD(wpos[js[0]].clone().add(tp.clone().applyAxisAngle(tax,.5))),dn=lineD(wpos[js[0]].clone().add(tp.clone().applyAxisAngle(tax,-.5)));if(dn<dp)tax.negate()}
    close(js,th,tax,[2.2,1.2],HGRIP.rho*sc*.9,1)}
   grip.push({fdir,nP,across,fp:fp.clone().sub(hd),bones:bones2,hand:bi('hand.'+s),pos:C.clone().sub(hd),q:new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),across)})}
- return {g,H,sc,mesh,bones,wpos,map,parentIdx,U,fingers,grip,jp:k=>V3(jp0(k)),jt:k=>V3(Jw[k][1])};
+ const clav=['L','R'].map(s=>({i:bi('clav.'+s),len:wpos[bi('uarm.'+s)].distanceTo(wpos[bi('clav.'+s)])}));
+ return {clav,g,H,sc,mesh,bones,wpos,map,parentIdx,U,fingers,grip,jp:k=>V3(jp0(k)),jt:k=>V3(Jw[k][1])};
 }
 /* move the rig's joints to the model's proportions (the poses and IK then fit the model) */
 const RIG={shy:.245,shx:.215,hipx:.095,hipy:-.04,shz:0};
@@ -199,8 +209,11 @@ function humUse(h){
 const HGRIP={r:.016,f:.004,n:.036,rho:.011};
 const QW=[];let _q=null,_qi=null,_qf=null;
 function humSync(){
- const h=HUM.cur;if(!h)return;if(!_q){_q=new T.Quaternion();_qi=new T.Quaternion()}B.root.updateMatrixWorld(true);
+ const h=HUM.cur;if(!h)return;if(HEART)HEART.visible=false;if(!_q){_q=new T.Quaternion();_qi=new T.Quaternion()}B.root.updateMatrixWorld(true);
  for(const m of h.map){m.j.getWorldQuaternion(_q);_q.multiply(m.inv0).multiply(m.A);(QW[m.i]||(QW[m.i]=new T.Quaternion())).copy(_q)}
+ // shoulder lift (shrugs, breathing): the rig moves the shoulder joint up; turn that into a clavicle rotation
+ if(h.clav)for(let k=0;k<2;k++){const c=h.clav[k],dy=B.sh[k].position.y-RIG.shy;if(Math.abs(dy)<1e-4||!QW[c.i])continue;if(!_qi)_qi=new T.Quaternion();
+  B.chest.getWorldQuaternion(_qi);const ax=new T.Vector3(0,0,1).applyQuaternion(_qi);const rq=new T.Quaternion().setFromAxisAngle(ax,S[k]*Math.atan2(dy,c.len));QW[c.i].premultiply(rq)}
  const PZ=POSE[EXD[cur].id]||{};if(PZ.hand&&mode==='ex'&&h.grip.length)for(let k=0;k<2;k++){const G=h.grip[k],o=PZ.hand,f=new T.Vector3(...o.f).normalize(),n=new T.Vector3(...o.n);n.addScaledVector(f,-n.dot(f)).normalize();
   const mr=new T.Matrix4().makeBasis(G.fdir,G.nP,new T.Vector3().crossVectors(G.fdir,G.nP)),mt=new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n));
   (QW[G.hand]||(QW[G.hand]=new T.Quaternion())).setFromRotationMatrix(mt.multiply(mr.transpose()))}

@@ -118,7 +118,7 @@ for f in F:
         for b in f:
             if a != b: NB[a].add(b)
 BREAST = None
-def smooth_chest(Pin, it=120):
+def smooth_chest(Pin, it=60):
     global BREAST
     P = Pin.copy()
     if BREAST is None:
@@ -126,26 +126,35 @@ def smooth_chest(Pin, it=120):
         # vertices around the breast joints
         c = [jpos(Pin, 'breast.%s____tail' % s_) for s_ in 'LR']
         d = np.min([np.linalg.norm(Pin - cc, axis=1) for cc in c], axis=0)
-        BREAST = np.where(d < 0.75)[0]  # decimetres
+        BREAST = np.where(d < 1.1)[0]  # decimetres
         BREAST = BREAST[np.isin(BREAST, used)]
-    w = np.clip(1 - np.min([np.linalg.norm(Pin[BREAST] - jpos(Pin, 'breast.%s____tail' % s_), axis=1) for s_ in "LR"], axis=0) / 0.75, 0, 1) ** 0.35
+    w = np.clip(1 - np.min([np.linalg.norm(Pin[BREAST] - jpos(Pin, 'breast.%s____tail' % s_), axis=1) for s_ in "LR"], axis=0) / 1.1, 0, 1) ** 0.25
     nb = [list(NB[i]) for i in BREAST]
     for _ in range(it):
         avg = np.array([P[n].mean(axis=0) for n in nb])
         P[BREAST] += (avg - P[BREAST]) * 0.5 * w[:, None]
+    import sys as _s; print('chest smooth', len(BREAST), float(np.abs(P-Pin).max()), file=_s.stderr)
     return P
 
 def build(gender, muscle, prop):
     extra = tgt('breast/breast-point-decr', 1.0) if gender == 'female' and has('breast/breast-point-decr') else 0
+    FACE = {'female': {'head/head-oval': .55, 'cheek/l-cheek-bones-incr': .35, 'cheek/r-cheek-bones-incr': .35, 'chin/chin-width-decr': .45,
+                       'nose/nose-scale-horiz-decr': .35, 'nose/nose-point-width-decr': .3, 'nose/nose-scale-vert-decr': .15,
+                       'mouth/mouth-lowerlip-volume-incr': .45, 'mouth/mouth-upperlip-volume-incr': .35, 'mouth/mouth-cupidsbow-incr': .4, 'mouth/mouth-angles-up': .25,
+                       'eyes/l-eye-scale-incr': .25, 'eyes/r-eye-scale-incr': .25, 'eyes/l-eye-corner2-up': .3, 'eyes/r-eye-corner2-up': .3,
+                       'eyebrows/eyebrows-angle-up': .25, 'neck/neck-scale-horiz-decr': .25},
+            'male': {'head/head-square': .35, 'chin/chin-width-incr': .3, 'chin/chin-prominent-incr': .3, 'cheek/l-cheek-bones-incr': .3, 'cheek/r-cheek-bones-incr': .3,
+                     'nose/nose-scale-horiz-decr': .15, 'eyebrows/eyebrows-trans-down': .2, 'mouth/mouth-angles-up': .15, 'eyes/l-eye-scale-incr': .1, 'eyes/r-eye-scale-incr': .1}}
+    extra = extra + sum((tgt(k, w) for k, w in FACE[gender].items() if has(k)), np.zeros((NV, 3)))
     base = V + macro(gender, muscle, 0.5, prop) + extra
     thin = V + macro(gender, muscle, 0.0, prop) + extra
     heavy = V + macro(gender, muscle, 1.0, prop) + extra
     belly = tgt('stomach/stomach-pregnant-incr', 0.35)
     # MakeHuman units are decimetres; y up, character faces +z. Put feet on y=0.
     s = 0.1
-    P = base * s; ymin = P[used, 1].min(); P[:, 1] -= ymin
     if gender == 'female':  # smooth the chest under the sports top (no visible nipples)
         base, thin, heavy = (smooth_chest(a) for a in (base, thin, heavy))
+    P = base * s; ymin = P[used, 1].min(); P[:, 1] -= ymin
     D = [(thin - base) * s, (heavy - base) * s, belly * s]
     joints = {k: (jpos(P, HEADJ[k]).tolist(), jpos(P, TAILJ[k]).tolist()) for k in BN}
     for s_ in 'LR':
