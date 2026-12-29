@@ -1,3 +1,4 @@
+let camHold=null;/* weight journey: hold the camera at a side view so the belly change shows */
 /* ---------- 3D engine (three.js r128) ---------- */
 const GL={ok:false};
 const S=[1,-1],TM=.135;let UA=.29,FA=.26,TH=.43,SH=.42,STAND=.965;
@@ -269,7 +270,7 @@ function loop(now){
  if(!canvas.isConnected||document.hidden||!canvas.offsetParent)return;
  const id=EXD[cur].id,d=POSE[id];
  if(playing){phase+=dt*speed/d.dur;clk+=dt*speed;exClock+=dt*speed;while(phase>=1){phase-=1;reps++}}
- if(autoRot&&!dragging)yaw+=dt*(mode==='ex'?.35:.22);
+ if(camHold!=null&&!dragging){const T2=Math.PI*2,tg=camHold+T2*Math.round((yaw-camHold)/T2);yaw+=(tg-yaw)*Math.min(1,dt*3)}else if(autoRot&&!dragging)yaw+=dt*(mode==='ex'?.35:.22);
  resetPose();if(mode==='calc')idlePose(now/1000);else d.pose(phase);bodyPosture();humSync();
  MAT.hl.emissiveIntensity=.35+.3*Math.sin(now/240);if(HUM.cur)HUM.cur.U.hlAmt.value=.3+.22*Math.sin(now/240);
  placeCam();renderer.render(scene,camera);

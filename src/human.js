@@ -55,7 +55,7 @@ function humMat(kind,U,opts){
    float rl,rr;float tl=armT(p,uShL,uElL,rl),tr=armT(p,uShR,uElR,rr);
    float hemB=smoothstep(.018,.008,p.y-(uHip.y+mix(.03,-.012,uFem)));float sL=mix(.125,.105,uFem);float sl=max(smoothstep(sL-.025,sL-.012,tl)*step(rl,.075),smoothstep(sL-.025,sL-.012,tr)*step(rr,.075));
    diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,max(hemB,sl));}`;
-  if(kind==='bottom')pre=`{vec3 p=vRest;if(isBottom(p)<.5)discard;float side=smoothstep(.012,.004,abs(abs(p.x)-(abs(uHip.x)+.075)))*step(abs(p.z-uHip.z),.03);
+  if(kind==='bottom')pre=`{vec3 p=vRest;if(isBottom(p)<.5)discard;if(isTop(p)>.5&&p.y>uHip.y+mix(.03,-.012,uFem)+.02)discard;float side=smoothstep(.012,.004,abs(abs(p.x)-(abs(uHip.x)+.075)))*step(abs(p.z-uHip.z),.03);
    diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,side*.9);}`;
   if(kind==='shoe')pre=`{vec3 p=vRest;if(isShoe(p)<.5)discard;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.035,.045),step(p.y,.016));
    diffuseColor.rgb=mix(diffuseColor.rgb,uAcc,smoothstep(.004,.0,abs(p.y-.03))*.9);}`;
@@ -225,7 +225,7 @@ function humSync(){
 }
 function humMorph(){
  const h=HUM.cur;if(!h)return;const bmi=Math.max(15,Math.min(45,+BODY.bmi||23));
- const inf=[Math.max(0,Math.min(1,(23-bmi)/5.5)),Math.max(0,Math.min(1.7,(bmi-23)/10)),Math.max(0,Math.min(1.2,(bmi-25)/9))*(h.g==='male'?1:.75)];
+ const inf=[Math.max(0,Math.min(1,(23-bmi)/5.5)),Math.max(0,Math.min(1.9,(bmi-23)/8)),Math.max(0,Math.min(2.2,(bmi-24)/5))*(h.g==='male'?1:.8)];
  h.mesh.morphTargetInfluences=inf;for(const s of h.mesh.userData.shells)s.morphTargetInfluences=inf;
  const age=+BODY.age||30,g2=Math.max(0,Math.min(1,(age-45)/30)),hc=lin(h.g==='female'?0x16110e:0x120e0c).lerp(lin(0xb8b4ae),g2*.8);
  for(const s of h.mesh.userData.shells)if(s.material.userData.kind==='hair')s.material.color.copy(hc);if(h.mesh.userData.tail)h.mesh.userData.tail.material.color.copy(hc);

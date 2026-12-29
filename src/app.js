@@ -242,11 +242,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(!
 document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('bodyKg'))return;const w=barOf(e.target),st=BM[w],R=w==='calc'?calc(P):RNOW();st.m='pick';st.kg=+e.target.value;const m=R.h/100,bar=e.target.closest('.bodyBar');bar.querySelector('.bodyOut').textContent=`${fmt(st.kg,1)} kg · BMI ${fmt(st.kg/(m*m),1)}`;bar.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed','false'));setBody(bodyFor(st.kg,R,st))});
 /* weight journey: tap a point, or play from the first weight to now, and the 3D body changes with it */
 let wPlayT=null;
+let camT;const camSide=ms=>{if(typeof camHold==='undefined')return;camHold=1.05;clearTimeout(camT);if(ms)camT=setTimeout(()=>{camHold=null},ms)};
 const wShow=kg=>{BM.dash.m='pick';BM.dash.kg=Math.round(kg*2)/2;renderBodyBar(null,'dash')};
-document.addEventListener('click',e=>{const pt=e.target.closest('[data-wpt]');if(pt){wShow(+pt.dataset.wpt);$('#stageDash')&&$('#stageDash').scrollIntoView({behavior:'smooth',block:'center'});return}
+document.addEventListener('click',e=>{const pt=e.target.closest('[data-wpt]');if(pt){wShow(+pt.dataset.wpt);camSide(5000);$('#stageDash')&&$('#stageDash').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(!e.target.closest('[data-wplay]'))return;const sw=weights.slice().sort((a,b)=>a.d<b.d?-1:1);if(sw.length<2)return;clearInterval(wPlayT);
- $('#stageDash')&&$('#stageDash').scrollIntoView({behavior:'smooth',block:'center'});const a=sw[0].kg,b=sw[sw.length-1].kg,t0=performance.now(),dur=3500;
- wPlayT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/dur);wShow(a+(b-a)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2));if(k>=1){clearInterval(wPlayT);BM.dash.m='now';BM.dash.kg=null;setTimeout(()=>renderBodyBar(null,'dash'),1200)}},60)});
+ $('#stageDash')&&$('#stageDash').scrollIntoView({behavior:'smooth',block:'center'});const a=sw[0].kg,b=sw[sw.length-1].kg,t0=performance.now(),dur=3500;camSide(0);
+ wPlayT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/dur);wShow(a+(b-a)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2));if(k>=1){clearInterval(wPlayT);BM.dash.m='now';BM.dash.kg=null;camSide(2500);setTimeout(()=>renderBodyBar(null,'dash'),1200)}},60)});
 /* daily reminders: water, workout, weight. In the Android app they are scheduled with the phone's own
    notifications (they come even when the app is closed). On the website they can only show while a tab is open. */
 const REM_DEF={water:{on:false,every:2,from:'09:00',to:'21:00'},work:{on:false,at:'17:00'},weight:{on:false,at:'08:00',weekly:true}};
