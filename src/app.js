@@ -62,7 +62,15 @@ function trendSum(R,a){const m=R.h/100,days=new Set([...weights.map(x=>x.d),...c
  const act=lastDays(14).map(d=>days.has(d)?'1':'0').join('');const ws=weights.slice().sort((x,y)=>x.d<y.d?-1:1);
  const bAt=d=>{let k=null;for(const w of ws)if(w.d<=d)k=w.kg;else break;return k&&m?Math.round(k/(m*m)*10)/10:null};
  const bmiW=[];for(let i=7;i>=0;i--)bmiW.push(bAt(addDays(today(),-7*i)));
- return {act14:act,act14d:today(),bmiW,bmiStart:ws.length&&m?Math.round(ws[0].kg/(m*m)*10)/10:null}}
+ const pl=USE.plat,D=lastDays(14);
+ return {act14:act,act14d:today(),bmiW,bmiStart:ws.length&&m?Math.round(ws[0].kg/(m*m)*10)/10:null,['use_'+pl]:D.map(d=>Math.round((USE.get(d).s||0)/60)),['ses_'+pl]:D.map(d=>USE.get(d).n||0),['use_'+pl+'_d']:today()}}
+/* time in the app: seconds while the page is open and visible, per day, on this device (web or phone app). Only the admin panel shows it. */
+const USE={plat:(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'app':'web',last:0,pushed:0,hid:0,
+ get(d){return GS.get('use.'+d,null)||{s:0,n:0}},
+ tick(){const now=Date.now(),vis=document.visibilityState==='visible';if(vis&&this.last){const dt=Math.min(30,(now-this.last)/1000);const d=today(),o=this.get(d);o.s=Math.round((o.s||0)+dt);GS.set('use.'+d,o)}this.last=vis?now:0;
+  if(vis&&now-this.pushed>300000){this.pushed=now;pushRemote()}},
+ start(){const d=today(),o=this.get(d);o.n=(o.n||0)+1;GS.set('use.'+d,o);this.last=document.visibilityState==='visible'?Date.now():0;this.pushed=Date.now();setInterval(()=>this.tick(),15000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){this.tick();this.last=0;this.hid=Date.now();pushRemote()}else{if(Date.now()-this.hid>1800000){const d=today(),o=this.get(d);o.n=(o.n||0)+1;GS.set('use.'+d,o)}this.last=Date.now()}})}};
 let syncT=null;
 function queueSync(){if(!UID)return;const a=me();if(a){a.last=new Date().toISOString();GS.set('accounts',accounts)}
  if(!online())return;clearTimeout(syncT);syncT=setTimeout(pushRemote,2500)}
@@ -613,6 +621,10 @@ function drawAdmin(){
  <div class="tbl"><table><thead><tr><th><input type="checkbox" id="amAll" ${allOn?'checked':''} aria-label="${t('adm_sel_all')}"></th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${mailable(r)?`<input type="checkbox" data-sel="${esc(r.email)}" ${adminSel.has(r.email)?'checked':''} aria-label="${esc(r.email)}">`:'–'}</td>${cols.map(c=>`<td class="${['name','email','status'].includes(c[0])?'':'n'}">${cell(r,c[0])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length+1}" class="empty">${t('no_users')}</td></tr>`}</tbody></table></div>`;
  amInfo();
 }
+function useCard(R,D,bars){const at=(r,pl,d)=>{const a=r['use_'+pl],d0=r['use_'+pl+'_d'];if(!Array.isArray(a)||!d0)return 0;const k=13-Math.round((new Date(d0)-new Date(d))/864e5);return k>=0&&k<14?+a[k]||0:0};
+ const tot=D.map(d=>R.reduce((x,r)=>x+at(r,'web',d)+at(r,'app',d),0)),td=D[13],web=R.reduce((x,r)=>x+at(r,'web',td),0),app=R.reduce((x,r)=>x+at(r,'app',td),0),
+  users=R.filter(r=>at(r,'web',td)+at(r,'app',td)>0).length,avg=users?Math.round((web+app)/users):0;
+ return `<div class="card"><h3>${t('adm_use_today')}: <span class="n">${web+app}</span> ${t('adm_min')}</h3><p class="mut">${t('adm_use_avg',avg)} · ${t('adm_use_split',web,app)}</p><p class="mut">${t('adm_use14')}</p>${bars(tot,'#2ecc71')}</div>`}
 function admSummary(){
  const R=adminRows,td=today(),D=lastDays(14);
  const actOn=(r,d)=>{if(r.act14&&r.act14d){const k=14-1-Math.round((new Date(r.act14d)-new Date(d))/864e5);return k>=0&&k<14&&r.act14[k]==='1'}return lastDay(r)===d};
@@ -625,6 +637,7 @@ function admSummary(){
  const line=vals.length?`<svg class="admChart" viewBox="0 0 280 90" role="img"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.filter(Boolean).map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')}"/>${pts.map((p,i)=>p?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--acc)"/><text x="${p[0].toFixed(1)}" y="${(p[1]-7).toFixed(1)}" text-anchor="middle" font-size="9" fill="currentColor">${fmt(wk[i],1)}</text>`:'').join('')}<text x="2" y="86" font-size="9" fill="currentColor" opacity=".6">${t('adm_8w_ago')}</text><text x="278" y="86" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">${t('adm_this_week')}</text></svg>`:`<p class="mut">${t('adm_no_bmi')}</p>`;
  return `<div class="grid admSum"><div class="card"><h3>${t('adm_today')}: <span class="n">${act[13]}</span></h3><p class="mut">${t('adm_daily14')}</p>${bars(act,'var(--sky)')}</div>
  <div class="card"><h3>${t('adm_signups14')}: <span class="n">${sign.reduce((a,b)=>a+b,0)}</span></h3>${bars(sign,'var(--acc)')}</div>
+ ${useCard(R,D,bars)}
  <div class="card"><h3>${t('adm_bmi8')}</h3>${line}${chg!=null?`<p class="mut">${t('adm_bmi_change',(chg>0?'+':'')+fmt(chg,1))}</p>`:''}</div></div>`}
 function amList(){const ok=new Set(adminRows.filter(mailable).map(r=>r.email));return [...adminSel].filter(e=>ok.has(e))}
 function amInfo(){const n=amList().length,off=adminRows.filter(r=>r.email&&r.emailOk===false).length;$('#amInfo').textContent=t('adm_sel_n',n)+(off?' · '+t('adm_optout_n',off):'')}
@@ -690,6 +703,7 @@ bindProfile();bindFit();bindEx();bindTimer();bindPlanner();bindPlan();bindDiet()
 $('#acct').addEventListener('click',acctPanel);
 $('#welOk').addEventListener('click',()=>{GS.set('welcomed',1);$('#welcome').hidden=true});
 $('#welAgain').addEventListener('click',()=>{GS.del('welcomed');location.hash='dashboard';go('dashboard')});
+try{USE.start()}catch(e){}
 const glOk=initGL();if(glOk){humOldBody(false);humWant(P.sex)}
 if(glOk){$$('.stage .ph').forEach(p=>p.remove());const ro=new ResizeObserver(fitGL);ro.observe($('#stageDash'));ro.observe($('#stageEx'));ro.observe($('#stageCalc'));cur=(Math.max(0,planInfo().n-1))%EXD.length}
 else $$('.stage .ph').forEach(p=>{p.removeAttribute('data-i');p.textContent=t('no_webgl')});

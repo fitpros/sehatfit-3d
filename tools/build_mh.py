@@ -66,16 +66,21 @@ KEEP = {
  'shin.L': ['lowerleg01.L', 'lowerleg02.L'], 'shin.R': ['lowerleg01.R', 'lowerleg02.R'],
  'foot.L': ['foot.L'], 'foot.R': ['foot.R'],
  'head': ['head'],
- 'fing.L': ['finger2-1.L', 'finger3-1.L', 'finger4-1.L', 'finger5-1.L'], 'fing.R': ['finger2-1.R', 'finger3-1.R', 'finger4-1.R', 'finger5-1.R'],
- 'fing2.L': ['finger2-2.L', 'finger3-2.L', 'finger4-2.L', 'finger5-2.L', 'finger2-3.L', 'finger3-3.L', 'finger4-3.L', 'finger5-3.L'],
- 'fing2.R': ['finger2-2.R', 'finger3-2.R', 'finger4-2.R', 'finger5-2.R', 'finger2-3.R', 'finger3-3.R', 'finger4-3.R', 'finger5-3.R'],
- 'thumb.L': ['finger1-2.L', 'finger1-3.L'], 'thumb.R': ['finger1-2.R', 'finger1-3.R'],
 }
+for s_ in 'LR':
+    for n in range(1, 6):
+        for g in range(1, 4):
+            if n == 1 and g == 1: continue
+            KEEP['f%d%d.%s' % (n, g, s_)] = ['finger%d-%d.%s' % (n, g, s_)]
 PARENT = {'hips': None, 'spine': 'hips', 'chest': 'spine', 'neck': 'chest', 'head': 'neck'}
 for s in 'LR':
     PARENT.update({'clav.' + s: 'chest', 'uarm.' + s: 'clav.' + s, 'farm.' + s: 'uarm.' + s, 'hand.' + s: 'farm.' + s,
                    'thigh.' + s: 'hips', 'shin.' + s: 'thigh.' + s, 'foot.' + s: 'shin.' + s,
-                   'fing.' + s: 'hand.' + s, 'fing2.' + s: 'fing.' + s, 'thumb.' + s: 'hand.' + s})
+                   })
+    for n in range(1, 6):
+        for g in range(1, 4):
+            if n == 1 and g == 1: continue
+            PARENT['f%d%d.%s' % (n, g, s)] = 'hand.' + s if g == 1 or (n == 1 and g == 2) else 'f%d%d.%s' % (n, g - 1, s)
 BN = list(KEEP)  # bone order
 owner = {}
 for k, lst in KEEP.items():
@@ -113,7 +118,7 @@ for f in F:
         for b in f:
             if a != b: NB[a].add(b)
 BREAST = None
-def smooth_chest(Pin, it=40):
+def smooth_chest(Pin, it=120):
     global BREAST
     P = Pin.copy()
     if BREAST is None:
@@ -121,9 +126,9 @@ def smooth_chest(Pin, it=40):
         # vertices around the breast joints
         c = [jpos(Pin, 'breast.%s____tail' % s_) for s_ in 'LR']
         d = np.min([np.linalg.norm(Pin - cc, axis=1) for cc in c], axis=0)
-        BREAST = np.where(d < 0.62)[0]  # decimetres
+        BREAST = np.where(d < 0.75)[0]  # decimetres
         BREAST = BREAST[np.isin(BREAST, used)]
-    w = np.clip(1 - np.min([np.linalg.norm(Pin[BREAST] - jpos(Pin, 'breast.%s____tail' % s_), axis=1) for s_ in 'LR'], axis=0) / 0.62, 0, 1) ** 0.35
+    w = np.clip(1 - np.min([np.linalg.norm(Pin[BREAST] - jpos(Pin, 'breast.%s____tail' % s_), axis=1) for s_ in "LR"], axis=0) / 0.75, 0, 1) ** 0.35
     nb = [list(NB[i]) for i in BREAST]
     for _ in range(it):
         avg = np.array([P[n].mean(axis=0) for n in nb])
@@ -143,10 +148,6 @@ def build(gender, muscle, prop):
         base, thin, heavy = (smooth_chest(a) for a in (base, thin, heavy))
     D = [(thin - base) * s, (heavy - base) * s, belly * s]
     joints = {k: (jpos(P, HEADJ[k]).tolist(), jpos(P, TAILJ[k]).tolist()) for k in BN}
-    for k in BN:  # finger groups pivot on the average knuckle
-        if k.startswith('fing'):
-            heads = [jpos(P, SK['bones'][b]['head']) for b in KEEP[k] if b.split('-')[1].startswith('1' if k.startswith('fing.') else '2')]
-            joints[k] = (np.mean(heads, axis=0).tolist(), joints[k][1])
     for s_ in 'LR':
         joints['k2.' + s_] = (jpos(P, SK['bones']['finger2-1.' + s_]['head']).tolist(),) * 2
         joints['k5.' + s_] = (jpos(P, SK['bones']['finger5-1.' + s_]['head']).tolist(),) * 2

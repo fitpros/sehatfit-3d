@@ -7,7 +7,7 @@
 const HUM={cur:null,cache:{},want:null,old:null};
 const MUSID=['','chest','back','abs','glute','delt','traps','uarm','farm','thigh','calf'];
 function humFetch(g){
- if(!HUM.cache[g])HUM.cache[g]=fetch('models/'+g+'.bin').then(r=>{if(!r.ok)throw new Error('http');return r.arrayBuffer()}).then(b=>humBuild(b,g)).catch(()=>{delete HUM.cache[g];return null});
+ if(!HUM.cache[g])HUM.cache[g]=fetch('models/'+g+'.bin?v=28').then(r=>{if(!r.ok)throw new Error('http');return r.arrayBuffer()}).then(b=>humBuild(b,g)).catch(()=>{delete HUM.cache[g];return null});
  return HUM.cache[g];
 }
 const lin=h=>new T.Color(h).convertSRGBToLinear();
@@ -142,13 +142,24 @@ function humBuild(buf,g){
  const parentIdx=H.parent.map(p=>p==null?-1:H.bones.indexOf(p));
  // fingers: curl toward the palm; grip point and handle axis for dumbbells
  const fingers=[],grip=[];
- if(bi('fing.L')>=0)for(const s of ['L','R']){const hd=wpos[bi('hand.'+s)],k2=V3(jp0('k2.'+s)),k5=V3(jp0('k5.'+s)),tip=V3(jp0('tip3.'+s)),th=V3(jp0('thTip.'+s)),fp=wpos[bi('fing.'+s)];
-  const across=new T.Vector3().subVectors(k2,k5).normalize(),fdir=new T.Vector3().subVectors(tip,fp).normalize();
+ if(bi('f21.L')>=0)for(const s of ['L','R']){const hd=wpos[bi('hand.'+s)],k2=V3(jp0('k2.'+s)),k5=V3(jp0('k5.'+s)),tip=V3(jp0('tip3.'+s)),th=V3(jp0('thTip.'+s));
+  const fp=new T.Vector3();for(let n=2;n<6;n++)fp.add(wpos[bi('f'+n+'1.'+s)]);fp.multiplyScalar(.25);
+  const across=new T.Vector3().subVectors(k2,k5).normalize(),fdir=new T.Vector3().subVectors(tip,fp);fdir.addScaledVector(across,-fdir.dot(across)).normalize();
   let nP=new T.Vector3().crossVectors(fdir,across).normalize();if(nP.dot(new T.Vector3().subVectors(th,fp))<0)nP.negate();
-  const ax=new T.Vector3().crossVectors(fdir,nP).normalize();
-  const tdir=new T.Vector3().subVectors(th,wpos[bi('thumb.'+s)]).normalize(),tax=new T.Vector3().crossVectors(tdir,nP).normalize();
-  fingers.push({i:bi('fing.'+s),p:bi('hand.'+s),ax,k:1.35},{i:bi('fing2.'+s),p:bi('fing.'+s),ax,k:1.55},{i:bi('thumb.'+s),p:bi('hand.'+s),ax:tax,k:.85});
-  grip.push({hand:bi('hand.'+s),pos:fp.clone().addScaledVector(nP,.027*sc).addScaledVector(fdir,.012*sc).sub(hd),q:new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),across)})}
+  // handle: a bar across the palm; each finger closes joint by joint until it touches the bar, like a real hand
+  const R=HGRIP.r*sc,C=fp.clone().addScaledVector(fdir,HGRIP.f*sc).addScaledVector(nP,HGRIP.n*sc),bones2=[];
+  const segD=(a,b)=>{const ab=new T.Vector3().subVectors(b,a);let best=1e9;for(let t=0;t<=1.0001;t+=.1){const q=a.clone().addScaledVector(ab,t).sub(C);q.addScaledVector(across,-q.dot(across));best=Math.min(best,q.length())}return best};
+  const close=(js,tail,ax,caps,rho,wrap)=>{const P=js.map(j=>wpos[j].clone());P.push(tail.clone());const ang=[0,0,0].slice(0,js.length);
+   const pts=()=>{const out=[P[0].clone()],q=new T.Quaternion();let acc=0;for(let k=0;k<js.length;k++){acc+=ang[k];q.setFromAxisAngle(ax,acc);out.push(out[k].clone().add(new T.Vector3().subVectors(P[k+1],P[k]).applyQuaternion(q)))}return out};
+   const hitAt=()=>{const o=pts();for(let m=0;m<js.length;m++)if(segD(o[m],o[m+1])<R+rho)return true;return false};
+   if(wrap){let pen=false;while(ang[0]<caps[0]){ang[0]+=.02;const h=hitAt();if(h)pen=true;else if(pen){ang[0]+=.06;break}}if(!pen)ang[0]=0}
+   for(let k=wrap?1:0;k<js.length;k++){if(hitAt())break;while(ang[k]<caps[k]){ang[k]+=.02;if(hitAt()){ang[k]-=.02;break}}}
+   js.forEach((j,k)=>{fingers.push({i:j,p:k?js[k-1]:bi('hand.'+s),ax,a:ang[k],seg:wrap?3+k:k});bones2.push(j)})};
+  for(let n=2;n<6;n++){const js=[1,2,3].map(g=>bi('f'+n+g+'.'+s)),d=new T.Vector3().subVectors(wpos[js[1]],wpos[js[0]]).normalize();
+   close(js,V3(Jw['f'+n+'3.'+s][1]),new T.Vector3().crossVectors(d,nP).normalize(),[1.7,1.9,1.4],HGRIP.rho*sc*(n===5?.85:1))}
+  {const js=[bi('f12.'+s),bi('f13.'+s)],td=new T.Vector3().subVectors(th,wpos[js[0]]).normalize();let tax=across.clone();{const lineD=v=>{const q=v.clone().sub(C);q.addScaledVector(across,-q.dot(across));return q.length()};const tp=th.clone().sub(wpos[js[0]]);const dp=lineD(wpos[js[0]].clone().add(tp.clone().applyAxisAngle(tax,.5))),dn=lineD(wpos[js[0]].clone().add(tp.clone().applyAxisAngle(tax,-.5)));if(dn<dp)tax.negate()}
+   close(js,th,tax,[2.2,1.2],HGRIP.rho*sc*.9,1)}
+  grip.push({fdir,nP,across,fp:fp.clone().sub(hd),bones:bones2,hand:bi('hand.'+s),pos:C.clone().sub(hd),q:new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),across)})}
  return {g,H,sc,mesh,bones,wpos,map,parentIdx,U,fingers,grip,jp:k=>V3(jp0(k)),jt:k=>V3(Jw[k][1])};
 }
 /* move the rig's joints to the model's proportions (the poses and IK then fit the model) */
@@ -185,15 +196,19 @@ function humUse(h){
   HEART.position.set(.06,hy-c.y,fz-c.z+.025);HEART.scale.setScalar(.75)}
  setHL(HLNOW);humMorph();
 }
+const HGRIP={r:.016,f:.004,n:.036,rho:.011};
 const QW=[];let _q=null,_qi=null,_qf=null;
 function humSync(){
  const h=HUM.cur;if(!h)return;if(!_q){_q=new T.Quaternion();_qi=new T.Quaternion()}B.root.updateMatrixWorld(true);
  for(const m of h.map){m.j.getWorldQuaternion(_q);_q.multiply(m.inv0).multiply(m.A);(QW[m.i]||(QW[m.i]=new T.Quaternion())).copy(_q)}
+ const PZ=POSE[EXD[cur].id]||{};if(PZ.hand&&mode==='ex'&&h.grip.length)for(let k=0;k<2;k++){const G=h.grip[k],o=PZ.hand,f=new T.Vector3(...o.f).normalize(),n=new T.Vector3(...o.n);n.addScaledVector(f,-n.dot(f)).normalize();
+  const mr=new T.Matrix4().makeBasis(G.fdir,G.nP,new T.Vector3().crossVectors(G.fdir,G.nP)),mt=new T.Matrix4().makeBasis(f,n,new T.Vector3().crossVectors(f,n));
+  (QW[G.hand]||(QW[G.hand]=new T.Quaternion())).setFromRotationMatrix(mt.multiply(mr.transpose()))}
  const eq=(POSE[EXD[cur].id]||{}).eq||[],flat=['pushup','plank','climber','dips','bridge'].includes(EXD[cur].id)&&mode==='ex';
  const g=mode==='calc'||mode==='dash'&&!eq.length?.3:eq.some(e=>['db','tm','bike','ell'].includes(e))?1:flat?.02:.3;
- for(const f of h.fingers){if(!_qf)_qf=new T.Quaternion();_qf.setFromAxisAngle(f.ax,f.k*g+.12);(QW[f.i]||(QW[f.i]=new T.Quaternion())).copy(QW[f.p]).multiply(_qf)}
+ for(const f of h.fingers){if(!_qf)_qf=new T.Quaternion();_qf.setFromAxisAngle(f.ax,PZ.curl&&mode==='ex'?PZ.curl[f.seg]:f.a*g+.08*(1-g));(QW[f.i]||(QW[f.i]=new T.Quaternion())).copy(QW[f.p]).multiply(_qf)}
  for(let i=0;i<h.bones.length;i++){const b=h.bones[i],p=h.parentIdx[i];if(!QW[i])continue;if(p<0){b.quaternion.copy(QW[i]);b.position.copy(h.hipOff).applyMatrix4(B.root.matrixWorld)}else{_qi.copy(QW[p]).invert();b.quaternion.copy(_qi.multiply(QW[i]))}}
- if(h.grip.length)for(let k=0;k<2;k++){const db=DB[k];if(!db)continue;const gp=h.grip[k];if(db.parent!==h.bones[gp.hand])h.bones[gp.hand].add(db);db.position.copy(gp.pos);db.quaternion.copy(gp.q);db.scale.setScalar(.82)}
+ if(h.grip.length)for(let k=0;k<2;k++){const db=DB[k];if(!db)continue;const gp=h.grip[k];if(db.parent!==h.bones[gp.hand])h.bones[gp.hand].add(db);db.position.copy(gp.pos);db.quaternion.copy(gp.q);db.scale.setScalar(1)}
 }
 function humMorph(){
  const h=HUM.cur;if(!h)return;const bmi=Math.max(15,Math.min(45,+BODY.bmi||23));
